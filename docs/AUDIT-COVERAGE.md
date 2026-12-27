@@ -2057,3 +2057,14 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `scripts/test-native-local.mjs`（114 行，read）
 
+
+## 第 101 轮：发布收口检查（bin/check-release.mjs）
+
+覆盖率扫描的 `NEVER LOADED` 一栏（只判「测试有没有加载过该文件」，不依赖行级口径）指出五个文件从未被测试加载，其中 `bin/check-release.mjs` 是 pre-push 与发布前都要跑的收口判定。它支持 `--root`，所以能对着最小临时树逐项触发七条拒绝：组件数、targets 与 resolver 一致、os/cpu 推导、禁止隐性 shell 载荷依赖、禁止 postinstall 下载、多余 runtime target、缺失 runtime target。第八条断言的是**错误信息停在 payload 门**——这证明前面七项全过，比只断言「报错」强。
+
+**未覆盖并记录理由**：全部通过的路径需要真实 payload、三个协作子检查（native-runtime / check-types / gen-tool-contracts）与 IPC 摘要，伪造它们等于引入未经测试的假件。
+
+另记：写测试时 `tree()` 最初在 `mutate` 之后无条件重建 `runtime/win32-x64`，把「删掉该目录」这一被测前提自己抹掉了——辅助函数覆盖被测条件，与「假实现掩盖真实路径」是同一类错误。
+
+- `test/local/check-release-contract.test.mjs`（77 行，read）
+
