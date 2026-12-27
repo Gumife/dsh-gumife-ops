@@ -3094,7 +3094,32 @@ read-files 补两处真正会漏的判定：
 
 ### 全量结果（2026-12-28）
 
-`caught 332, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`。全量 `caught 328, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`（2026-12-28）。
+`caught 332, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`。
+
+## 第 159 轮：把变异指向「本来就该抓住它的那个文件」
+
+上一轮学到的判据是「变异的证明边界是它点名的文件」。这一轮把它当方法用：不再新建骨架，而是把 6 条变异直接指向 `test/local/tool-index.test.mjs`（168 行、19 个用例），**存活就说明那个文件真的没测到**。
+
+六条里三类结果：
+
+| 结果 | 条目 | 处理 |
+|---|---|---|
+| 抓住 | 描述长度上限、文件大小上限、重复 id | 重复 id 那条第一次是 `unlabeled`（gate 写成「two entries with the same id…」，用例名是「a duplicate id is refused」），改 gate 后归因正常 |
+| 存活 → 真缺口 | 上限边界、链接目录 | 各补一条断言后抓住 |
+| 等价变异 | `!capability(executor)` | 删除：`EXECUTORS` 就是 `[...FILE_TOOLS, ...PTC_TOOLS]`，而 `capability()` 只是 `byName.get()`，在该集合上恒为真，这道守卫在现有目录下不可达 |
+
+### 两处缺口的具体形状
+
+1. **上限只测了 257，没测 256**：`length > 256` 改成 `> 255` 仍然会把 257 拒掉，所以原断言看不出来。补「恰好 256 条必须通过」后，`> MAX_ENTRIES - 1` 立刻变红。第一次我写的变异是 `>= MAX_ENTRIES + 1`——那是同一个条件的另一种写法，**等价变异，不是缺口**。
+2. **链接目录没有用例**：文件符号链接在 Windows 需要提权，我最初写的用例 catch 掉失败直接 return，等于什么都没测（存活就是这样来的）。改成**目录联接**（junction，无需提权，`lstat` 同样报 `isSymbolicLink()`），并把断言放在**措辞**上：有守卫时报 `symbolic link`，去掉守卫则落到 `not a regular JSON file`——两种结果可区分，变异才真的被抓住。
+
+### 一个诚实的信号衰减
+
+`unlabeled 0` 只证明「那段文字出现在输出里」，不证明「那条用例失败了」——`node --test` 会打印所有用例名，`includes` 可能匹配到**通过**的那条。本轮 `index-description-unbounded` 与 `index-file-size-unbounded` 的 `detail` 都指向 junction 用例就是证据：文字在输出里，但它不是先红的那个。要让归因精确，得改成「失败行必须包含 gate」，那是下一次改动。
+
+### 全量结果（2026-12-28）
+
+`caught 337, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`。全量 `caught 328, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`（2026-12-28）。
 
 7 条全部 `caught 1`。其中两条第一次是 `unlabeled`：我把 gate 写成表内标签（`a negative seq is refused (the identity case table)`），而 `node --test` 只打印用例名。**表驱动用例里的逐行标签不会出现在失败输出里**——gate 只能写用例名或断言原文，这条与前面几轮的归因教训是同一条。
 
