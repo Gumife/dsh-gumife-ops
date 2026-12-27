@@ -1434,6 +1434,24 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/panel-paths.test.mjs'],
         gate: 'a relative workspace is refused',
     },
+    {
+        id: 'gc-symlink-owner-accepted',
+        what: 'a symlink in the cache counts as this user own entry, so a reclaim can reach through it',
+        file: 'lib/kernel/result-cache-gc.js',
+        find: 'if (info.isSymbolicLink())',
+        replace: 'if (false)',
+        command: ['--test', 'test/local/result-cache-gc-win32-owner.test.mjs'],
+        gate: 'a symlink is rejected there too',
+    },
+    {
+        id: 'gc-uid-consulted-on-win32',
+        what: 'the ownership check falls through to the uid rule on windows, so this user own cache is never reclaimed',
+        file: 'lib/kernel/result-cache-gc.js',
+        find: "if (platform === 'win32')",
+        replace: 'if (false)',
+        command: ['--test', 'test/local/result-cache-gc-win32-owner.test.mjs'],
+        gate: 'the uid is not consulted on windows',
+    },
 ];
 
 /**
