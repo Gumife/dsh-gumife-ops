@@ -3362,6 +3362,7 @@ async function main() {
         // A catch is only attributed when the gate text this entry names appears in the failing
         // output. Otherwise the suite went red for some other reason, and the label is a hope.
         let labeled = true;
+        let first;
         try {
             let next = null;
             if (item.find === undefined) {
