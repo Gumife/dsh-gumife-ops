@@ -2808,3 +2808,9 @@ read-files 补两处真正会漏的判定：
 
 5 条：`yes` 忽略 `dryRun` / 预览自称已删除 / 相对路径照收 / 不存在的可执行文件照收 / 没有文件也给出引擎名。
 
+### 全量结果与一次归因修正（2026-12-28）
+
+`caught 287, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 287`，`EXIT=0`。
+
+`shell-removal-ignores-dry-run` 第一次单跑是 **caught 但 unlabeled**：我把 gate 写成了断言文案（`the dry run outranks the confirmation`），而这条变异真正先打断的是同用例里更早的那条 `assert.ok(existsSync(directory))`。改成用例名后归因正常，`unlabeled` 回到 13——**gate 写用例名比写断言文案稳**：一条用例里可以有几个断言，先红的不一定是我以为的那个。
+
