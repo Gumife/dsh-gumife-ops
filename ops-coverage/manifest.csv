@@ -179,7 +179,7 @@ projections/native/line-encoding.js,11,read,directory closed file by file
 projections/native/ranges.js,61,read,directory closed file by file
 projections/native/read-dedup.js,199,read,directory closed file by file
 projections/native/read-evidence.js,43,read,directory closed file by file
-projections/native/read-observation.js,75,read,directory closed file by file
+projections/native/read-observation.js,84,read,directory closed file by file
 projections/native/render.js,258,read,directory closed file by file
 projections/native/result-render.js,38,read,directory closed file by file
 projections/native/result.js,66,read,directory closed file by file

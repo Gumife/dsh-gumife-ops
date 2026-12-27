@@ -92,13 +92,13 @@ As of: 2026-12-27T20:20
 
 ```
 js_files 288
-js_lines 38998
+js_lines 39007
 rust_files 191
 rust_lines 52086
 aux_files 370
-aux_lines 37884
-mutations 249
-mutated_files 93
+aux_lines 37981
+mutations 254
+mutated_files 94
 test_files 320
 tracked_files 1428
 ```

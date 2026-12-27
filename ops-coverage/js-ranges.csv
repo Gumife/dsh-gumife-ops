@@ -183,7 +183,7 @@ lib/projections/native/line-encoding.js,11,read,1-11
 lib/projections/native/ranges.js,61,read,1-61
 lib/projections/native/read-dedup.js,199,read,1-199
 lib/projections/native/read-evidence.js,43,read,1-43
-lib/projections/native/read-observation.js,75,read,1-75
+lib/projections/native/read-observation.js,84,read,1-84
 lib/projections/native/render.js,258,read,1-258
 lib/projections/native/result-render.js,38,read,1-38
 lib/projections/native/result.js,66,read,1-66

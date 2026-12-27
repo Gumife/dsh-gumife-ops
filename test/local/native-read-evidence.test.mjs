@@ -123,3 +123,55 @@ test('a symlinked file is never evidence, even when everything else matches', ()
     const value = { ...container('alpha'), items: [{ path: link, line: 1, text: 'alpha' }] };
     assert.equal(observeRead(tool, execFor(), resultFor(value)), undefined);
 });
+
+test('a file that vanished between the read and the stat is not evidence, and does not throw', () => {
+    // The caller wraps observeRead in a catch that forgets every read this agent recorded, so a
+    // throw here would turn one deleted file into "deduplicate nothing for the rest of the session".
+    const gone = join(dir, 'gone.txt');
+    writeFileSync(gone, 'gamma', 'utf8');
+    const value = { status: 'completed', revision: REV, bytes: 5, items: [{ path: gone, line: 1, text: 'gamma' }] };
+    rmSync(gone, { force: true });
+    let observation;
+    assert.doesNotThrow(() => { observation = observeRead(tool, execFor(), resultFor(value)); });
+    assert.equal(observation, undefined, 'a missing file proves nothing');
+});
+
+test('a batch read is evidence only when every sibling is, and the counters agree', () => {
+    const second = join(dir, 'batch.txt');
+    writeFileSync(second, 'beta', 'utf8');
+    const fileValue = (path, text, extra = {}) => ({
+        status: 'completed', revision: REV, bytes: Buffer.byteLength(text), items: [{ path, line: 1, text }], ...extra,
+    });
+    const batchTool = { name: 'ops_read_files', output: { render: (_args, value) => [{ type: 'text', text: exactJson(value.items) }] } };
+    const batchResult = (value) => ({ isError: false, value, content: batchTool.output.render({}, value) });
+    const batchExec = (extra = {}) => ({
+        name: 'ops_read_files', parent: undefined, agent: {}, signal: { aborted: false },
+        arguments: { files: [file, second] }, ...extra,
+    });
+    const batch = () => ({
+        status: 'completed', pending: 0, failed: 0,
+        items: [fileValue(file, 'alpha'), fileValue(second, 'beta')], nextIndex: 2,
+    });
+
+    const observation = observeRead(batchTool, batchExec(), batchResult(batch()));
+    assert.ok(observation, 'a batch where every file proves itself is evidence');
+    assert.ok(observation.key.includes('note.txt') && observation.key.includes('batch.txt'),
+        'the identity covers every file, not just the first');
+    assert.ok(observeRead(batchTool, batchExec(), batchResult({ ...batch(), status: 'partial' })),
+        'a partial batch is allowed when nothing failed and no index is outstanding');
+
+    const refusals = [
+        ['a pending file', { ...batch(), pending: 1 }],
+        ['a failed file', { ...batch(), failed: 1 }],
+        ['an index behind the items', { ...batch(), nextIndex: 1 }],
+        ['an empty batch', { ...batch(), items: [], nextIndex: 0 }],
+        ['a sibling with a bad revision', { ...batch(), items: [fileValue(file, 'alpha'), fileValue(second, 'beta', { revision: 'zz' })] }],
+        ['a sibling read as hex', { ...batch(), items: [fileValue(file, 'alpha'), { ...fileValue(second, 'beta'), items: [{ path: second, line: 1, text: 'beta', view: 'hex' }] }] }],
+    ];
+    for (const [label, value] of refusals)
+        assert.equal(observeRead(batchTool, batchExec(), batchResult(value)), undefined, label);
+
+    const fewerArguments = batchExec({ arguments: { files: [file] } });
+    assert.equal(observeRead(batchTool, fewerArguments, batchResult(batch())), undefined,
+        'the call must name as many files as the result answered with');
+});
