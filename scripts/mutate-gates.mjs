@@ -3132,7 +3132,7 @@ export const MUTATIONS = [
         file: "lib/profile-install.js",
         find: "if (/[\"\\r\\n&|<>%!]/.test(value))",
         replace: "if (false)",
-        command: ['--test', "test/local/profile-identity.test.mjs"],
+        command: ['--test', "test/local/profile-command-guards.test.mjs"],
         gate: "an install spec that quoting cannot carry is refused before any command is built"
     },
     {
@@ -3141,7 +3141,7 @@ export const MUTATIONS = [
         file: "lib/profile-install.js",
         find: "if (/[\"\\r\\n&|<>%!]/.test(value))",
         replace: "if (/[\"&|<>%!]/.test(value))",
-        command: ['--test', "test/local/profile-identity.test.mjs"],
+        command: ['--test', "test/local/profile-command-guards.test.mjs"],
         gate: "an install spec that quoting cannot carry is refused before any command is built"
     },
     {
@@ -3159,7 +3159,7 @@ export const MUTATIONS = [
         file: "lib/profile-install.js",
         find: "if (profile !== 'desktop' && profile !== 'web' && profile !== 'tui' && profile !== 'dsh-tui')",
         replace: "if (profile !== 'desktop' && profile !== 'tui' && profile !== 'dsh-tui')",
-        command: ['--test', "test/local/profile-identity.test.mjs"],
+        command: ['--test', "test/local/profile-command-guards.test.mjs"],
         gate: "the four documented profile names are accepted and a typo is refused"
     },
 
