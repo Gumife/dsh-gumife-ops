@@ -1281,6 +1281,24 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/pre-commit-hook.test.mjs'],
         gate: 'a scratch file cannot be committed, and the refusal names it',
     },
+    {
+        id: 'detect-curl-stdout-becomes-download',
+        what: 'curl -o - is reported as a disk download, so a streaming command is refused',
+        file: 'lib/download-guard/detect.js',
+        find: "if (output !== undefined && discarded(output))\n            return undefined;\n        if (output !== undefined)\n            return { rule: 'curl-output'",
+        replace: "if (false)\n            return undefined;\n        if (output !== undefined)\n            return { rule: 'curl-output'",
+        command: ['--test', 'test/local/download-detect.test.mjs'],
+        gate: 'the documented stdout spellings stay allowed',
+    },
+    {
+        id: 'detect-wget-stdout-becomes-download',
+        what: 'wget -qO- stops being recognised as stdout, so the documented pipe is refused',
+        file: 'lib/download-guard/detect.js',
+        find: "if (args.some(arg => arg === '-O-' || arg === '--output-document=-'",
+        replace: "if (false && args.some(arg => arg === '-O-' || arg === '--output-document=-'",
+        command: ['--test', 'test/local/download-detect.test.mjs'],
+        gate: 'the documented stdout spellings stay allowed',
+    },
 ];
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');

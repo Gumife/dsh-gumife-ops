@@ -2119,3 +2119,10 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/policy-render.test.mjs`（39 行，read）
 
+
+## 第 110 轮：下载守卫的检测方向
+
+`lib/download-guard/detect.js`（286 行 / 40 个判定）此前**没有任何测试导入它**，而它决定哪些 shell 调用被当作「下载落到磁盘」。模块文档写明：漏报只是维持现状，误报会拒绝一个正常命令，所以每条规则都要求写出文件的信号。这四条断言把两个方向都钉住，并配两条变异——都是打在误报一侧（`curl -o -` 与 `wget -qO-` 被误判为落盘）。
+
+- `test/local/download-detect.test.mjs`（37 行，read）
+
