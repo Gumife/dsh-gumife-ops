@@ -1479,6 +1479,33 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/result-cache-pending-settle.test.mjs'],
         gate: 'a granted temp directory is foreign, not a cache root',
     },
+    {
+        id: 'wsl-cross-distro-accepted',
+        what: 'a path from another distro is translated as if it belonged to ours, so an operation lands in the wrong root',
+        file: 'lib/execution/wsl-paths.js',
+        find: 'unc.distro.toLowerCase() === distro.toLowerCase() ? unc.file : undefined',
+        replace: 'unc.file',
+        command: ['--test', 'test/local/wsl-paths.test.mjs'],
+        gate: 'a path is only translated for the distro that owns it',
+    },
+    {
+        id: 'wsl-cursor-length-unbounded',
+        what: 'the cursor length bound is raised, so an oversized opaque cursor is parsed instead of refused',
+        file: 'lib/execution/wsl-paths.js',
+        find: 'value.length > 254',
+        replace: 'value.length > 9999',
+        command: ['--test', 'test/local/wsl-paths.test.mjs'],
+        gate: 'an overlong or malformed cursor is refused rather than parsed',
+    },
+    {
+        id: 'wsl-wrap-skips-validation',
+        what: 'a cursor is wrapped without checking that it can be read back, so an unreadable one is handed out',
+        file: 'lib/execution/wsl-paths.js',
+        find: 'if (!unwrapCursor(wrapped, identity))',
+        replace: 'if (false)',
+        command: ['--test', 'test/local/wsl-paths.test.mjs'],
+        gate: 'an overlong or malformed cursor is refused rather than parsed',
+    },
 ];
 
 /**
