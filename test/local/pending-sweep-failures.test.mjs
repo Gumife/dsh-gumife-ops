@@ -119,10 +119,12 @@ test('the reported byte total counts only what was actually freed', () => {
         const freed = join(tmpRoot, 'dsh-ops-bash-freed');
         const alsoFreed = join(tmpRoot, 'dsh-ops-bash-freed2');
         const stuck = join(tmpRoot, 'dsh-ops-bash-stuck');
-        for (const [directory, bytes] of [[freed, 'abc'], [alsoFreed, 'wxyz'], [stuck, 'defgh']]) {
+        // The plan orders by record time, so the fixture states the times instead of letting two
+        // writes land in the same millisecond on one machine and straddle it on another.
+        for (const [directory, bytes, at] of [[freed, 'abc', 1_000], [alsoFreed, 'wxyz', 2_000], [stuck, 'defgh', 3_000]]) {
             mkdirSync(directory);
             writeFileSync(join(directory, 'payload.tgz'), bytes);
-            recordPendingScratch({ root: pendingRoot(home), kind: 'bash', pinSha256: SHA, scratch: directory, reason: 'kept' });
+            recordPendingScratch({ root: pendingRoot(home), kind: 'bash', pinSha256: SHA, scratch: directory, reason: 'kept', now: () => at });
         }
         const result = sweepPendingScratch({
             home, tmpRoot, keepCount: 0, keepBytes: 0, keepAgeMs: 0,
@@ -132,7 +134,7 @@ test('the reported byte total counts only what was actually freed', () => {
                 rmSync(target, { recursive: true, force: true });
             },
         });
-        assert.deepEqual(result.removed, [freed, alsoFreed]);
+        assert.deepEqual(result.removed, [alsoFreed, freed], 'newest record first, and the stuck one never reaches the list');
         assert.equal(result.bytes, 7, 'the total is the sum of what was freed, and a failed removal adds nothing');
         assert.equal(result.kept.length, 1);
         assert.match(String(result.kept[0]), /^.*dsh-ops-bash-stuck\.reclaim-/u);
