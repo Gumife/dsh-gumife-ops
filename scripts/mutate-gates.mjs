@@ -1182,6 +1182,24 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/ptc-servability.test.mjs'],
         gate: 'an unadmitted replacement keeps the official name',
     },
+    {
+        id: 'sdk-request-dedupe-dropped',
+        what: 'the same API name twice reaches the loader twice, so the published set is sized by the request rather than by the pool',
+        file: 'lib/projections/ptc/loader.js',
+        find: 'return [...new Set(requested)];',
+        replace: 'return requested;',
+        command: ['--test', 'test/local/ptc-lazy-publication.test.mjs'],
+        gate: 'a request that names one API twice loads it once',
+    },
+    {
+        id: 'sdk-request-ceiling-loosened',
+        what: 'the documented 1-5 ceiling stops being enforced, so an oversized request is accepted',
+        file: 'lib/projections/ptc/loader.js',
+        find: 'input.tools.length > 5',
+        replace: 'input.tools.length > 50',
+        command: ['--test', 'test/local/ptc-lazy-publication.test.mjs'],
+        gate: 'a request above the ceiling is refused with the bound in the message',
+    },
 ];
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
