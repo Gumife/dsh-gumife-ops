@@ -43,6 +43,8 @@ const notReads = [
 test('commands that name a file are file work', () => {
     for (const command of reads)
         assert.equal(shellFileWork(command), true, command);
+    assert.equal(shellFileWork('rm -rf build'), true, 'deleting a tree touches files even when nothing is printed');
+    assert.equal(shellFileWork('mv a.txt b.txt'), true, 'a rename reads and writes the same file');
 });
 
 test('commands that only touch stdio or dynamic syntax are not', () => {
@@ -62,6 +64,7 @@ test('redirection into or out of a file is file work, a here-document is not', (
     assert.equal(shellFileWork('cat >> out'), true);
     assert.equal(shellFileWork('cat <<< "text"'), false);
     assert.equal(shellFileWork('cat <<EOF'), false);
+    assert.equal(shellFileWork('cat <<EOF\nwc -l a.txt'), false, 'a here-document body is data, not a second command');
 });
 
 test('an unrecognized flag is refused rather than guessed', () => {
