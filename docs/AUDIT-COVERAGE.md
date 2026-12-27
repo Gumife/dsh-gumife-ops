@@ -2555,3 +2555,28 @@ read-files 补两处真正会漏的判定：
 ### 全量结果（2026-12-28，第二次）
 
 `caught 219, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 219`，`EXIT=0`。6 条新变异单跑全部 `caught 1`，锚点修好后 `ratchet-gate-script-forgotten` 也是 `caught 1`。
+
+## 第 140 轮：紧凑渲染是一道闸门，不是格式器
+
+`lib/projections/native/ranges.js`（62 行 / 82 个判定）只有一个导出 `compactRanges`：它把多文件读结果渲染成紧凑格式，**但只有每个被请求的区间都“证据齐全”才渲染**，否则返回 `undefined` 让通用渲染器接管。此前只有一条断言（转义通知），闸门本身没测。
+
+闸门坏了不会抛错，它会给模型一份“看起来完整”的读取结果：被截断的结果渲染成整页、hex 视图被当成源码行重新编号、`offset` 越界时行号从 0 开始。模型据此改文件，改的是它没看见的那些行。
+
+新增 `test/local/compact-ranges-guards.test.mjs`（132 行 / 10 个用例），做法是**先建一个完全合法的基线，再一次只破坏一个前置条件**，断言回落为 `undefined`：
+
+| 层 | 断言什么 |
+|---|---|
+| 外层 | `reference` / `storageError` / `truncated` / `failed` / `pending` / `total` / `nextIndex` 任一不符即回落 |
+| 文件级 | `status` 非 completed、`error`、`truncatedBy`、`nextAction`、`metadataWarnings`、`lineCount` / `nextOffset` 非整数、相对路径、revision 非 sha256 |
+| 窗口 | `offset` / `limit` 必须 ≥1；`items.length`、`nextOffset`、`complete` 三者与窗口互相对账 |
+| 行级 | 行号连续、路径属于本文件、`text` 是字符串、非 hex 视图、未被行内截断、无逐行告警 |
+| 输出 | 共享父目录才出 `[Base:]` 并用 basename；单文件用全路径；空文件与空窗口文案不同；转义通知数的是行不是文件 |
+
+### 两个夹具陷阱（都是实测出来的）
+
+1. **外层 `items` 不是行**，而是每个文件的读结果（各自带 `items` 行数组）。第一版把行直接放外层，函数立刻回 `undefined`——闸门把它当“证据不全”拒了，这反而证明闸门在工作。
+2. **`complete` 由窗口算出**：`offset-1+expected >= lineCount`。所以“读到文件尾的空窗口”（`offset 9`、`lineCount 5`）必须 `complete: true`，写 `false` 会被拒；`expected` 也随 `lineCount` 变化，2 行的文件在 `limit 3` 下 `expected` 就是 2。夹具数学错一格，断言测的就不是它以为的那件事。
+
+### 变异
+
+8 条：partial 状态放行 / 外层截断守卫丢失 / offset 0 放行 / limit 0 放行 / complete 不再对账 / hex 视图当源码 / 单文件也加 Base 行 / 空文件与空窗口文案对调。

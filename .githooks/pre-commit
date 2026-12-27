@@ -59,3 +59,17 @@ if [ -f test/local/state-numbers.test.mjs ] && command -v node >/dev/null 2>&1; 
         fi
     fi
 fi
+
+# The coverage ratchet records which dense files have no mutant yet. It fails in both directions:
+# a file that loses coverage is a regression, and a file that gains coverage leaves a stale entry
+# that the next reader counts as debt. Round 59 improved coverage, forgot to recompute, and the
+# suite job went red five minutes later; the local run had only checked the ledger gates.
+if [ -f test/local/mutation-coverage-ratchet.test.mjs ] && command -v node >/dev/null 2>&1; then
+    if git diff --cached --name-only | grep -qE '^(scripts/|lib/|ops-coverage/|test/)'; then
+        if ! node --test test/local/mutation-coverage-ratchet.test.mjs >/dev/null 2>&1; then
+            echo "pre-commit: the mutation baseline no longer matches the tree" >&2
+            echo "pre-commit: node ops-coverage/mutation-baseline.mjs --write, then re-run the ratchet" >&2
+            exit 1
+        fi
+    fi
+fi
