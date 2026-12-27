@@ -2348,6 +2348,10 @@ read-files 补两处真正会漏的判定：
 
 第 8 条（预设表无条件解包）单跑 **survived**，实测 `customPresets(undefined)` 与 `customPresets({})` 都返回 `{}`，`Object.hasOwn(input, 'presets')` 为假的唯一输入就是键不存在，所以这条改不动行为——按等价变异删除，不留成假欠账。
 
+### 全量结果（2026-12-28）
+
+`caught 226, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 226`，`EXIT=0`。
+
 八条单跑全部 `caught 1`，全量 `caught 201, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 201`，`EXIT=0`（2026-12-28）。
 
 一处值得记的归因：`reclaim-target-counted-as-sibling` 被判红的是 dry-run 那条用例，不是专门写 target 的那条——跳过规则取反后 target 自己也进了候选，dry-run 用例期望 1 条决定，看到 2 条。同一个断言同时看住了两个入口，这不是巧合：它断言的是「这条决定不存在」，而不是「这条决定排第几」。
