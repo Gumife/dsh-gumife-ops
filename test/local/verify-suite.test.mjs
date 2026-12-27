@@ -93,6 +93,11 @@ test("a failing gate exits 1 and leaves the stamp alone", () => {
         quietly(() => main([], { root, stampFile, gates: [passing(calls, "suite"), passing(calls, "release")] }));
         const good = JSON.parse(readFileSync(stampFile, "utf8")).key;
         writeFileSync(join(root, "lib", "a.js"), "export const a = 3;\n");
+        // Same byte length as the fixture, so the key can only move on the timestamp. Pin it
+        // forward rather than trusting the clock: on a fast runner both writes land in one
+        // tick, the key does not move, the gates are skipped and this test reads 0.
+        const later = new Date(Date.now() + 2000);
+        utimesSync(join(root, "lib", "a.js"), later, later);
         const failingRun = [];
         const code = quietly(() => main([], { root, stampFile, gates: [failing(failingRun, "suite"), passing(failingRun, "release")] }));
         assert.equal(code, 1);
