@@ -1461,6 +1461,24 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/result-cache-gc-unknown-entry.test.mjs'],
         gate: 'one unrecognised entry makes the whole root unknown, and it is not removed',
     },
+    {
+        id: 'gc-root-budget-off-by-one',
+        what: 'the pass removes one root past the configured bound, so a tight budget still deletes more than asked',
+        file: 'lib/kernel/result-cache-gc.js',
+        find: 'if (outcome.removed >= options.maxRoots) {',
+        replace: 'if (outcome.removed > options.maxRoots) {',
+        command: ['--test', 'test/local/result-cache-gc-lock.test.mjs'],
+        gate: 'L27 the root bound still ends the pass',
+    },
+    {
+        id: 'gc-foreign-name-treated-as-ours',
+        what: 'a directory whose name the sweep does not recognise is treated as a cache root, so a foreign directory becomes settlable',
+        file: 'lib/kernel/result-cache-gc.js',
+        find: 'if (!RESULT_CACHE_ROOT_NAME.test(base) && !SHARD_NAME.test(base))',
+        replace: 'if (false)',
+        command: ['--test', 'test/local/result-cache-pending-settle.test.mjs'],
+        gate: 'a granted temp directory is foreign, not a cache root',
+    },
 ];
 
 /**
