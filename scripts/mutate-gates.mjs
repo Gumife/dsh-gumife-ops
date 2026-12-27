@@ -277,7 +277,7 @@ export const MUTATIONS = [
         find: 'const keyOf = () => pathKey + "|" + identityOf(binary);',
         replace: 'const keyOf = () => pathKey;',
         command: ['--test', 'test/local/persistent-bash-binary-identity.test.mjs'],
-        gate: 'a rebuilt binary must be served by a new parent',
+        gate: 'the same binary file keeps one parent, a changed file starts a new one',
     },
     {
         id: 'spill-age-ignored',
@@ -475,7 +475,7 @@ export const MUTATIONS = [
         find: "if (!HOISTING_TOOLS.has(tool) || data.path !== undefined || !Array.isArray(data.items) || data.items.length < 2)",
         replace: "if (!HOISTING_TOOLS.has(tool) || data.path !== undefined || !Array.isArray(data.items) || data.items.length < 1)",
         command: ['--test', 'test/local/item-path-hoist.test.mjs'],
-        gate: 'a one-row page keeps its only path',
+        gate: 'a one-line page and an envelope that already has a path are left alone',
     },
     {
         id: 'hoist-mixed-paths',
@@ -718,7 +718,7 @@ export const MUTATIONS = [
         find: '        ctx.tools;',
         replace: "        ctx.get('tools');",
         command: ['--test', 'test/local/deferred-teardown.test.mjs'],
-        gate: 'a scope that cannot resolve a service is a teardown',
+        gate: 'a live scope is not a teardown',
     },
     {
         id: 'usage-no-rotation',
@@ -1015,7 +1015,7 @@ export const MUTATIONS = [
         find: "            live.delete(state);\n            stats.instances = live.size;\n            announce();\n            disarmIdle(state);\n            settle(state, { kind: 'died', exitCode: state.exitCode, signal: outcome?.signal ?? null });",
         replace: "            live.delete(state)\n            stats.instances = live.size;\n            disarmIdle(state);\n            settle(state, { kind: 'died', exitCode: state.exitCode, signal: outcome?.signal ?? null });",
         command: ['--test', 'test/local/resident-worker.test.mjs'],
-        gate: 'a retired instance is written to the snapshot, not left at the old width',
+        gate: 'a death with no retirement reaches the snapshot too',
     },
     {
         id: 'storage-registry-unnarrowed',
@@ -1069,7 +1069,7 @@ export const MUTATIONS = [
         find: "const shown = sanitizeStreamText(endsAtStreamEnd",
         replace: "const shown = (endsAtStreamEnd",
         command: ['--test', 'test/local/bash-output-tail.test.mjs'],
-        gate: 'colour codes and carriage returns are removed from text output',
+        gate: 'a stream read through the collector is sanitized as well',
     },
 
     {
@@ -1558,7 +1558,7 @@ export const MUTATIONS = [
         find: '!path.isAbsolute(cwd)',
         replace: 'false',
         command: ['--test', 'test/local/panel-paths.test.mjs'],
-        gate: 'a relative workspace is refused',
+        gate: 'panel paths stay under the workspace, even for a rejected id',
     },
     {
         id: 'gc-symlink-owner-accepted',
@@ -1775,7 +1775,7 @@ export const MUTATIONS = [
         find: "if (entry.name === base)",
         replace: "if (entry.name !== base)",
         command: ['--test', "test/local/niubash-reclaim-decisions.test.mjs"],
-        gate: "the target itself and unrelated neighbours are not candidates",
+        gate: "a dry run reports the same decision without touching the disk",
     },
     {
         id: "reclaim-dry-run-touches-disk",
@@ -2027,7 +2027,7 @@ export const MUTATIONS = [
         find: "if (keys.includes('config') && keys.every(key => key === 'enabled' || key === 'config' || key === 'raw')) {",
         replace: "if (keys.every(key => key === 'enabled' || key === 'config' || key === 'raw')) {",
         command: ['--test', "test/local/merged-precedence.test.mjs"],
-        gate: "the resolved slice is refused instead of read back",
+        gate: "an explicit false wins over the default, and null means the default",
     },
     {
         id: "merged-flag-null-passes",
@@ -2261,7 +2261,7 @@ export const MUTATIONS = [
         find: "observed.length > 1 && observed.every",
         replace: "observed.length > 0 && observed.every",
         command: ['--test', "test/local/compact-ranges-guards.test.mjs"],
-        gate: "files under different parents are named in full and get no base line",
+        gate: "a fully evidenced range renders a header, the numbered lines and the revision footer",
     },
     {
         id: "ranges-empty-file-message-swapped",
@@ -2315,7 +2315,7 @@ export const MUTATIONS = [
         find: "|| block.text.includes('TruncatedBy: output-budget')",
         replace: "|| false",
         command: ['--test', "test/local/native-read-evidence.test.mjs"],
-        gate: "observeRead refuses output the trusted renderer did not produce",
+        gate: "output the host cut for budget is refused even when the renderer produced it",
     },
     {
         id: "options-unknown-key-ignored",
@@ -2485,7 +2485,7 @@ export const MUTATIONS = [
         find: "if (previous?.session === agent.session && previous.generation === value)",
         replace: "if (previous?.session === agent.session && previous.generation !== value)",
         command: ['--test', "test/local/read-dedup-state.test.mjs"],
-        gate: "a content generation change drops the evidence",
+        gate: "a repeated read of an unchanged file is answered with a notice",
     },
     {
         id: "dedup-repeated-call-id-trusted",
@@ -2512,7 +2512,7 @@ export const MUTATIONS = [
         find: "        || pr.filesTruncated || pr.issuesTruncated || pr.issues.some(issue => issue.truncated)",
         replace: "        || pr.issues.some(issue => issue.truncated)",
         command: ['--test', "test/local/review-snapshot.test.mjs"],
-        gate: "a truncated file list bounds the risk scan",
+        gate: "the packet says partial for every reason that bounds the evidence, and completed only when none does",
     },
     {
         id: "snapshot-merge-unknown-accepted",
@@ -2530,7 +2530,7 @@ export const MUTATIONS = [
         find: "                mergeable: pr.mergeable === 'MERGEABLE' ? true : pr.mergeable === 'CONFLICTING' ? false : null,",
         replace: "                mergeable: pr.mergeable === 'MERGEABLE' ? true : null,",
         command: ['--test', "test/local/review-snapshot.test.mjs"],
-        gate: "a stated conflict is an answer",
+        gate: "the packet says partial for every reason that bounds the evidence, and completed only when none does",
     },
     {
         id: "snapshot-base-match-without-verified-base",
@@ -2566,7 +2566,7 @@ export const MUTATIONS = [
         find: "            const latest = runs.sort((a, b) => text(b.created_at).localeCompare(text(a.created_at)))[0];",
         replace: "            const latest = runs.sort((a, b) => text(b.created_at).localeCompare(text(a.created_at))).at(-1);",
         command: ['--test', "test/local/review-snapshot.test.mjs"],
-        gate: "the newest matching run answers for the head, not the first listed",
+        gate: "the packet says partial for every reason that bounds the evidence, and completed only when none does",
     },
     {
         id: "shell-removal-ignores-dry-run",
@@ -2620,7 +2620,7 @@ export const MUTATIONS = [
         find: "if (state.openFailed || state.capped)",
         replace: "if (state.openFailed)",
         command: ['--test', "test/local/panel-cap-resume.test.mjs"],
-        gate: "a log that reaches its byte ceiling is sealed once, and the rest is counted",
+        gate: "a log that was already sealed is never reopened for appending",
     },
     {
         id: "panel-resume-forgets-size",
