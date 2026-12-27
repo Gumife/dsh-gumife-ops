@@ -2148,3 +2148,10 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 - `scripts/session-brief.mjs`（56 行，read）
 - `test/local/state-card.test.mjs`（25 行，read）
 
+
+## 第 115 轮：变异本身必须可解析
+
+发现两条「假 caught」：变异后文件语法就坏了，测试因模块解析失败而红，与断言无关。一条是我上一轮写的（字符类 `._-/` 是降序区间，正则非法），一条是既有条目（替换把对象字面量截断）。两条都改成保持语义、且仍可解析的替换；并新增守卫，逐条把变异写进临时文件后 `node --check`。
+
+- `test/local/mutation-mutants-parse.test.mjs`（33 行，read）
+
