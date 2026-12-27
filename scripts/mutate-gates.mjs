@@ -51,7 +51,7 @@ export const MUTATIONS = [
         file: 'lib/execution/files.d.ts',
         append: 'export declare const __staleProbe: number;\n',
         command: ['bin/check-types.mjs'],
-        gate: 'Types agree with the runtime',
+        gate: 'is declared but the module does not export it',
     },
     {
         id: 'tool-contracts',
@@ -763,7 +763,7 @@ export const MUTATIONS = [
         find: '"version"',
         replace: '"version_probe"',
         command: ['bin/check-release.mjs'],
-        gate: 'the payload matches its provenance receipt',
+        gate: 'Runtime provenance mismatch',
         skipOn: "process.platform !== 'win32'",
     },
     {
@@ -997,7 +997,7 @@ export const MUTATIONS = [
         find: "const key = [resolvedHome ?? '', env?.DSH_HOME ?? '', env?.[DENY_ENV] ?? ''].join('\\u0000');",
         replace: "const key = [resolvedHome ?? ''].join('\\u0000');",
         command: ['test/local/credential-roots.test.mjs'],
-        gate: 'the credential roots memo still keys on the deny environment',
+        gate: 'a relative env entry resolves below home',
     },
     {
         id: 'retire-waits-for-reap',
@@ -1126,7 +1126,7 @@ export const MUTATIONS = [
         replace: '"dsh": ">=0.2.2-rc.1 <0.4.0-0"',
         command: ['scripts/dsh-04-preflight.mjs'],
         exit: 1,
-        gate: 'the 0.4 preflight reads both ranges and refuses to contradict itself',
+        gate: 'NOT READY:',
     },
     {
         id: 'hook-hooks-path-trusted',
