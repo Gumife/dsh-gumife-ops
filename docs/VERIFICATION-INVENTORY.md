@@ -122,6 +122,22 @@
 
 替代做法：把其中能独立成纯函数的部分抽出来测（已做：`requestedIndexQuery`、`ptcVisibility`、`requiredModeFor`、`proxyFor`）。
 
+### 第二类：本机缺 peer 依赖，模块根本装不进 node
+
+判据：模块顶层 `import` 了只声明为 peer/devDependency、而本仓库 `node_modules` 里不存在的包，因此**任何** `import` 都会 `ERR_MODULE_NOT_FOUND`。这类不需要假宿主，只需要一次导入就能证伪：
+
+```
+node -e "import('./lib/client/row-form.js')"
+# import=FAIL ERR_MODULE_NOT_FOUND Cannot find package 'react'
+```
+
+| 模块 | 判定数 | 阻塞点 |
+|---|---|---|
+| `lib/client/row-form.js` | 67 | 顶层 `import { jsx } from "react/jsx-runtime"` + `useEffect/useMemo/useState` |
+| `lib/client/detail.js` | 81 | 拆分后剩下的 JSX 组件（纯函数已移入 `detail-view.js` 并有测试） |
+
+替代做法与 `detail-view.js` 同法：**把纯逻辑抽到不依赖 react 的文件里再测**。`row-form` 的纯逻辑（`groupsFor`/`bundleGates`/`changedFields`/`executorOps`/`readRowValues`）已经在 `lib/client/row-schema.js`，且 `test/local/row-schema-executor.test.mjs` 覆盖了其中三条判定；剩下的是组件内的 UI 条件（哪些开关置灰、卡片展开态），要测它们就得先有一个 react 运行时——那是本仓库不打算背的成本。
+
 
 ## 变异体的 `gate` 字段是什么
 
