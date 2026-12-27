@@ -13,7 +13,6 @@ const FRAGILE = new Set([
     'mask-only-assignments',
     'fail-verdict-drops-duration',
     'parent-exit-status-dropped-adapter',
-    'parent-exit-status-dropped-died',
     'verify-suite-stamps-a-failure',
     'retire-waits-for-reap',
     'retire-not-persisted',

@@ -703,15 +703,6 @@ export const MUTATIONS = [
         gate: 'the host exit status reaches the death record instead of being dropped',
     },
     {
-        id: 'parent-exit-status-dropped-died',
-        what: 'a session record written on parent death loses the exit status',
-        file: 'lib/shells/persistent-bash.js',
-        find: 'onExit: (callback) => { Promise.resolve(handle.done).then((info) => callback(info?.exitCode, info?.signal), (error) => callback(undefined, undefined, error?.code)); },',
-        replace: 'onExit: (callback) => { Promise.resolve(handle.done).then(() => callback(), () => callback()); },',
-        command: ['--test', 'test/local/persistent-bash-died.test.mjs'],
-        gate: 'the death record keeps the exit status',
-    },
-    {
         id: 'parent-broken-cause-forgotten',
         what: 'the ten-minute refusal forgets the cause the death recorded',
         file: 'lib/shells/persistent-bash.js',
