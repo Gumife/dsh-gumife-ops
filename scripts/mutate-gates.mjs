@@ -2718,7 +2718,7 @@ function firstFailureLine(output) {
     const lines = output.split('\n').map((row) => row.trim()).filter((row) => row !== '');
     // A failure line, never a passing one: the passing lines of the same run say nothing about the mutation.
     return lines.find((row) => /^(✖|not ok)/u.test(row))
-        ?? lines.find((row) => /STALE|drift|mismatch|Error:|cannot |failed/u.test(row) && !/^✔/u.test(row));
+        ?? lines.find((row) => /stale|drift|mismatch|error:|cannot |failed/iu.test(row) && !/^✔/u.test(row));
 }
 
 async function main() {
