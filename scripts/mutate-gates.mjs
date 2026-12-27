@@ -1910,7 +1910,7 @@ export const MUTATIONS = [
         find: "    \"lib/client.js\": 403,",
         replace: "",
         command: ['--test', "test/local/mutation-coverage-ratchet.test.mjs"],
-        gate: "every dense lib file either has a mutant or is a recorded blind spot",
+        gate: "every dense file either has a mutant or is a recorded blind spot",
     },
     {
         id: "ratchet-stale-entry-kept",
@@ -1919,7 +1919,7 @@ export const MUTATIONS = [
         find: "  \"files\": {",
         replace: "  \"files\": {\n    \"lib/config.js\": 147,",
         command: ['--test', "test/local/mutation-coverage-ratchet.test.mjs"],
-        gate: "every dense lib file either has a mutant or is a recorded blind spot",
+        gate: "every dense file either has a mutant or is a recorded blind spot",
     },
     {
         id: "ratchet-threshold-drift",
