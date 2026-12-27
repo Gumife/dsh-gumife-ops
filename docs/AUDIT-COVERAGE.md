@@ -3140,7 +3140,22 @@ read-files 补两处真正会漏的判定：
 
 改完 `unlabeled` 18 → 3 → **1**。
 
-### 剩下的 1 条是已知限制，不是待办
+### ## 第 161 轮：把最后一条「说不出话」的变异改到能归因
+
+上一轮收紧判据后仍有 1 条 `unlabeled`：`anchor-cache`。它不是门禁不打印，而是**命令形状**错了——`command: ['test/local/authority-anchor-cache.test.mjs']`（裸文件路径，不带 `--test`），执行时模块级 `assert` 直接抛栈，没有 `✖` 行可匹配。
+
+同一文件里还有第二个问题：所有断言都写在模块作用域，所以即使加了 `--test`，失败也只会出现在文件作用域上——**能证明这个文件坏了，不能证明哪条断言坏了**。
+
+改法两步：
+
+1. `test/local/authority-anchor-cache.test.mjs` 重写为 3 个具名用例（缓存命中 / 锚点解析不加 `realpath` / 锚点指向改变后必须重解析），`realpathSync` 的替换收进 `try/finally` 里，不再泄漏到别的用例；junction 不可用的平台用 `t.skip` 显式跳过，不再静默通过。
+2. 两条变异改 `['--test', …]` 并按用例名归因（`a repeated anchor must come from the cache, not the filesystem`、`an anchor whose path now points elsewhere must be re-resolved`）。
+
+### 全量结果（2026-12-28）
+
+`caught 337, survived 0, harness-error 0, skipped 0`，**输出中没有 `unlabeled` 行**。至此 337 条变异每一条的失败行里都能找到它登记的那句话——这是本项目第一次做到。
+
+### 一条仍然存在的限制
 
 `anchor-cache` 的门禁是**只返回退出码**的脚本（`detail` 一直是 `exit 1`），它没有任何文本可供归因。把 gate 写成 `exit 1` 能让数字变 0，但那是拿报告的措辞当证据——所以留着它并写明：**这条变异能证明「脚本拒绝了」，不能证明「哪条断言拒绝了」**。要它变绿，得先让那个脚本在失败时打印原因。
 
