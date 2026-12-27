@@ -1,189 +1,240 @@
 /**
- * A sweep decides which kept scratch directories may be deleted. Every branch here is a
- * different answer to "is this directory ours, and may we still have it?", and the wrong one is
- * either a deletion of something that is not ours or a tree that stays on disk forever.
+ * `planPendingSweep` decides which kept scratch directories may be deleted. Every wrong answer
+ * has a cost: refuse one and the disk fills, accept one and the sweep removes a directory that
+ * was never ours. The existing tests cover the record round trip and the gone-directory discard,
+ * but not the ownership ladder itself, and the ladder is what authorizes a delete.
  *
- * The order matters and is pinned: a record is first asked whether the directory still exists
- * (a dead record is dropped, not reported as unverified forever), and only then whether the
- * path is canonical, one segment under the temporary root, named with this module's prefix, and
- * a real directory. Measuring happens last, so a record pointing outside our ownership never
- * costs a recursive walk.
+ * The order matters and is pinned here: existence is decided first, so a record naming a path
+ * that no longer exists is `gone` rather than `unverified` (otherwise a dead entry lives forever),
+ * then the path must already be canonical, one segment below the temporary root, named with this
+ * module's prefix, and a plain directory. Only then does the retention budget apply.
  */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { planPendingSweep, pendingRoot } from '../../lib/cli/pending-scratch.js';
+import { planPendingSweep, recordPendingScratch } from '../../lib/cli/pending-scratch.js';
 
+const ROOT_DIR = path.resolve(import.meta.dirname, '..', '..');
+const work = path.join(ROOT_DIR, '.scratch');
+fs.mkdirSync(work, { recursive: true });
 const PIN = 'a'.repeat(64);
 
 function fixture() {
-    const tmpRoot = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'pending-sweep-')));
-    const home = path.join(tmpRoot, 'home');
-    const root = pendingRoot(home);
-    fs.mkdirSync(root, { recursive: true });
-    const scratch = (name, contents = 'xy') => {
+    const home = fs.mkdtempSync(path.join(work, 'pending-plan-'));
+    const tmpRoot = path.join(home, 'tmp');
+    const pending = path.join(home, 'dsh-ops', 'pending');
+    fs.mkdirSync(tmpRoot, { recursive: true });
+    fs.mkdirSync(pending, { recursive: true });
+    const keep = (name, contents = 'x') => {
         const directory = path.join(tmpRoot, name);
         fs.mkdirSync(directory, { recursive: true });
         fs.writeFileSync(path.join(directory, 'payload.bin'), contents);
-        return directory;
+        return fs.realpathSync.native(directory);
     };
-    const record = (name, overrides = {}) => {
-        const value = {
-            version: 1, kind: 'bash', pinSha256: PIN, scratch: name,
-            bytes: 2, reason: 'install failed', at: new Date(0).toISOString(),
-            ...overrides,
-        };
-        fs.writeFileSync(path.join(root, overrides.file ?? (Math.random().toString(36).slice(2) + '.json')), JSON.stringify(value));
-        return value;
+    const record = (scratch, at = '2026-12-27T00:00:00.000Z', extra = {}) => {
+        const value = { version: 1, kind: 'bash', pinSha256: PIN, scratch, bytes: 0, reason: 'kept after a failed download', at, ...extra };
+        const tag = createHash('sha256').update(scratch).digest('hex').slice(0, 10);
+        const file = path.join(pending, 'bash-' + PIN.slice(0, 12) + '-' + tag + '.json');
+        fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
+        return file;
     };
-    return { tmpRoot, home, root, scratch, record };
+    // `now` here is a clock function, not a value (unlike reclaimNiubashSiblings, which takes one).
+    const plan = (options = {}) => planPendingSweep({ home, tmpRoot, now: () => Date.parse('2026-12-27T12:00:00.000Z'), ...options });
+    return { home, tmpRoot, pending, keep, record, plan, base: path.basename(tmpRoot) };
 }
 
-const plan = (f, extra = {}) => {
-    const at = extra.now ?? 1000;
-    return planPendingSweep({ home: f.home, tmpRoot: f.tmpRoot, ...extra, now: () => at });
-};
-
-test('a record whose directory is gone is dropped, not kept as unverified forever', () => {
+test('a record whose directory is gone is dropped by a sweep, not kept as unverified', () => {
     const f = fixture();
     try {
-        const missing = path.join(f.tmpRoot, 'dsh-ops-bash-gone');
-        f.record(missing);
-        const { items } = plan(f);
+        const gone = path.join(f.tmpRoot, 'dsh-ops-bash-gone001');
+        f.record(gone);
+        const { items } = f.plan();
         assert.equal(items.length, 1);
         assert.equal(items[0].decision, 'gone');
-        assert.match(items[0].detail, /the registered directory is gone/u);
+        assert.match(items[0].detail, /is gone; a sweep drops the record/u);
     }
-    finally { fs.rmSync(f.tmpRoot, { recursive: true, force: true }); }
+    finally { fs.rmSync(f.home, { recursive: true, force: true }); }
 });
 
-test('a path that is not canonical is unverified and never measured', () => {
+test('a path that is not already canonical is unverified even when it resolves here', () => {
     const f = fixture();
     try {
-        const directory = f.scratch('dsh-ops-bash-canon');
-        f.record(f.tmpRoot + path.sep + '.' + path.sep + 'dsh-ops-bash-canon');
-        const { items } = plan(f);
-        assert.equal(items[0].decision, 'unverified');
-        assert.equal(items[0].detail, 'the registered path is not canonical');
-        assert.equal(items[0].measuredBytes, 0, 'a refused path is never walked');
-        assert.equal(items[0].files, 0);
-        assert.ok(fs.existsSync(directory));
+        const real = f.keep('dsh-ops-bash-noncan1');
+        // Built as a string on purpose: path.join would normalize the `..` away and the point here
+        // is a spelled path that resolves to the same directory without being its canonical form.
+        const spelled = f.tmpRoot + '/../' + path.basename(f.tmpRoot) + '/dsh-ops-bash-noncan1';
+        assert.notEqual(spelled, real, 'the fixture must differ from its canonical form');
+        f.record(spelled);
+        const [item] = f.plan().items;
+        assert.equal(item.decision, 'unverified');
+        assert.equal(item.detail, 'the registered path is not canonical');
     }
-    finally { fs.rmSync(f.tmpRoot, { recursive: true, force: true }); }
+    finally { fs.rmSync(f.home, { recursive: true, force: true }); }
 });
 
-test('a directory that is not one segment below the temporary root stays', () => {
+test('a path deeper than one segment under the temporary root is unverified', () => {
     const f = fixture();
     try {
-        const nested = path.join(f.tmpRoot, 'sub', 'dsh-ops-bash-nested');
+        const nested = path.join(f.tmpRoot, 'sub');
         fs.mkdirSync(nested, { recursive: true });
-        f.record(nested);
-        const { items } = plan(f);
-        assert.equal(items[0].decision, 'unverified');
-        assert.equal(items[0].detail, 'the registered path is not one segment below the temporary root');
+        const directory = path.join(nested, 'dsh-ops-bash-nested1');
+        fs.mkdirSync(directory);
+        f.record(fs.realpathSync.native(directory));
+        const [item] = f.plan().items;
+        assert.equal(item.decision, 'unverified');
+        assert.equal(item.detail, 'the registered path is not one segment below the temporary root');
     }
-    finally { fs.rmSync(f.tmpRoot, { recursive: true, force: true }); }
+    finally { fs.rmSync(f.home, { recursive: true, force: true }); }
 });
 
-test('a directory without this module prefix stays, even when it is ours by location', () => {
+test('a directory this module did not name is unverified', () => {
     const f = fixture();
     try {
-        f.record(f.scratch('notes'));
-        const { items } = plan(f);
-        assert.equal(items[0].decision, 'unverified');
-        assert.equal(items[0].detail, 'the directory name is not this module own prefix');
+        const directory = path.join(f.tmpRoot, 'notes');
+        fs.mkdirSync(directory);
+        f.record(fs.realpathSync.native(directory));
+        const [item] = f.plan().items;
+        assert.equal(item.decision, 'unverified');
+        assert.equal(item.detail, 'the directory name is not this module own prefix');
     }
-    finally { fs.rmSync(f.tmpRoot, { recursive: true, force: true }); }
+    finally { fs.rmSync(f.home, { recursive: true, force: true }); }
 });
 
-test('a plain file wearing the prefix is not a directory to delete', () => {
+test('a regular file and a link wear the name without earning the delete', () => {
     const f = fixture();
     try {
-        const file = path.join(f.tmpRoot, 'dsh-ops-bash-file');
+        const file = path.join(f.tmpRoot, 'dsh-ops-bash-file001');
         fs.writeFileSync(file, 'not a tree');
-        f.record(file);
-        const { items } = plan(f);
-        assert.equal(items[0].decision, 'unverified');
-        assert.equal(items[0].detail, 'the registered path is not a plain directory');
-        assert.ok(fs.existsSync(file));
+        f.record(fs.realpathSync.native(file));
+        const real = f.keep('dsh-ops-bash-target1');
+        const link = path.join(f.tmpRoot, 'dsh-ops-bash-link001');
+        let linked = true;
+        try {
+            fs.symlinkSync(real, link, 'junction');
+            f.record(fs.realpathSync.native(link) === link ? link : link);
+        }
+        catch {
+            linked = false;
+        }
+        const { items } = f.plan();
+        const fileItem = items.find((item) => item.scratch === file);
+        assert.equal(fileItem.decision, 'unverified');
+        assert.equal(fileItem.detail, 'the registered path is not a plain directory');
+        if (linked) {
+            const linkItem = items.find((item) => item.scratch === link);
+            assert.ok(linkItem, 'the link record is listed');
+            assert.equal(linkItem.decision, 'unverified', 'a link is not a plain directory even with the right name');
+        }
     }
-    finally { fs.rmSync(f.tmpRoot, { recursive: true, force: true }); }
+    finally { fs.rmSync(f.home, { recursive: true, force: true }); }
 });
 
-test('a directory inside the budget is kept and its size is measured', () => {
+test('a fresh directory inside every budget is kept, and its size is measured', () => {
     const f = fixture();
     try {
-        f.record(f.scratch('dsh-ops-bash-kept', 'abcde'));
-        const { items } = plan(f);
-        assert.equal(items[0].decision, 'kept');
-        assert.equal(items[0].detail, 'inside the retention budget');
-        assert.equal(items[0].measuredBytes, 5);
-        assert.equal(items[0].files, 1);
+        const directory = f.keep('dsh-ops-bash-fresh01', 'abcd');
+        f.record(directory);
+        const [item] = f.plan().items;
+        assert.equal(item.decision, 'kept');
+        assert.equal(item.detail, 'inside the retention budget');
+        assert.equal(item.measuredBytes, 4);
+        assert.equal(item.files, 1);
     }
-    finally { fs.rmSync(f.tmpRoot, { recursive: true, force: true }); }
+    finally { fs.rmSync(f.home, { recursive: true, force: true }); }
 });
 
-test('the count budget keeps the newest and reclaims the rest', () => {
+test('the count budget reclaims the oldest, newest first', () => {
     const f = fixture();
     try {
-        f.record(f.scratch('dsh-ops-bash-new'), { at: new Date(900).toISOString() });
-        f.record(f.scratch('dsh-ops-bash-old'), { at: new Date(100).toISOString() });
-        const { items } = plan(f, { keepCount: 1 });
-        const byName = new Map(items.map((item) => [path.basename(item.scratch), item]));
-        assert.equal(byName.get('dsh-ops-bash-new').decision, 'kept');
-        assert.equal(byName.get('dsh-ops-bash-old').decision, 'reclaimable');
-        assert.equal(byName.get('dsh-ops-bash-old').detail, 'outside the byte or count budget');
+        const newest = f.keep('dsh-ops-bash-new001');
+        const middle = f.keep('dsh-ops-bash-mid001');
+        const oldest = f.keep('dsh-ops-bash-old001');
+        f.record(newest, '2026-12-27T09:00:00.000Z');
+        f.record(middle, '2026-12-27T08:00:00.000Z');
+        f.record(oldest, '2026-12-27T07:00:00.000Z');
+        const { items } = f.plan({ keepCount: 2 });
+        const decision = new Map(items.map((item) => [item.scratch, item]));
+        assert.equal(decision.get(newest).decision, 'kept');
+        assert.equal(decision.get(middle).decision, 'kept');
+        assert.equal(decision.get(oldest).decision, 'reclaimable');
+        assert.equal(decision.get(oldest).detail, 'outside the byte or count budget');
     }
-    finally { fs.rmSync(f.tmpRoot, { recursive: true, force: true }); }
+    finally { fs.rmSync(f.home, { recursive: true, force: true }); }
 });
 
-test('the byte budget is measured against what is already kept', () => {
+test('the age budget names its own reason, which is what makes it actionable', () => {
     const f = fixture();
     try {
-        f.record(f.scratch('dsh-ops-bash-big', '0123456789'), { at: new Date(900).toISOString() });
-        f.record(f.scratch('dsh-ops-bash-small', 'x'), { at: new Date(800).toISOString() });
-        const { items } = plan(f, { keepBytes: 10 });
-        const byName = new Map(items.map((item) => [path.basename(item.scratch), item]));
-        assert.equal(byName.get('dsh-ops-bash-big').decision, 'kept');
-        assert.equal(byName.get('dsh-ops-bash-small').decision, 'reclaimable');
+        const stale = f.keep('dsh-ops-bash-stale01');
+        f.record(stale, '2026-12-01T00:00:00.000Z');
+        const [item] = f.plan({ keepAgeMs: 24 * 60 * 60 * 1000 }).items;
+        assert.equal(item.decision, 'reclaimable');
+        assert.equal(item.detail, 'older than the age budget');
     }
-    finally { fs.rmSync(f.tmpRoot, { recursive: true, force: true }); }
+    finally { fs.rmSync(f.home, { recursive: true, force: true }); }
 });
 
-test('the age budget says so in its own words, and only for the record that is old', () => {
+test('the byte budget reclaims even a recent directory once the total is over it', () => {
     const f = fixture();
     try {
-        f.record(f.scratch('dsh-ops-bash-stale'), { at: new Date(0).toISOString() });
-        f.record(f.scratch('dsh-ops-bash-fresh'), { at: new Date(900).toISOString() });
-        const { items } = plan(f, { now: 1000, keepAgeMs: 500 });
-        const byName = new Map(items.map((item) => [path.basename(item.scratch), item]));
-        assert.equal(byName.get('dsh-ops-bash-stale').decision, 'reclaimable');
-        assert.equal(byName.get('dsh-ops-bash-stale').detail, 'older than the age budget');
-        assert.equal(byName.get('dsh-ops-bash-fresh').decision, 'kept');
+        const big = f.keep('dsh-ops-bash-big001', 'x'.repeat(64));
+        f.record(big, '2026-12-27T11:00:00.000Z');
+        const [item] = f.plan({ keepBytes: 16 }).items;
+        assert.equal(item.decision, 'reclaimable');
+        assert.equal(item.detail, 'outside the byte or count budget');
     }
-    finally { fs.rmSync(f.tmpRoot, { recursive: true, force: true }); }
+    finally { fs.rmSync(f.home, { recursive: true, force: true }); }
 });
 
-test('a record that cannot authorize a deletion is named, never interpreted', () => {
+test('a tie on time falls back to the path, so the same two records always decide the same way', () => {
     const f = fixture();
     try {
-        f.record(f.scratch('dsh-ops-bash-ok'));
-        fs.writeFileSync(path.join(f.root, 'broken.json'), '{not json');
-        fs.writeFileSync(path.join(f.root, 'version.json'), JSON.stringify({ version: 2, kind: 'bash' }));
-        fs.writeFileSync(path.join(f.root, 'relative.json'), JSON.stringify({
-            version: 1, kind: 'bash', pinSha256: PIN, scratch: 'relative/path',
-            bytes: 0, reason: 'r', at: new Date(0).toISOString(),
-        }));
-        fs.writeFileSync(path.join(f.root, 'stamped.json'), JSON.stringify({
-            version: 1, kind: 'bash', pinSha256: PIN, scratch: f.scratch('dsh-ops-bash-stamp'),
-            bytes: 0, reason: 'r', at: 'not a date',
-        }));
-        const { items, invalid } = plan(f);
-        assert.equal(items.length, 1, 'only the well-formed record is interpreted');
-        assert.equal(invalid.length, 4, JSON.stringify(invalid.map((file) => path.basename(file))));
-        assert.ok(invalid.every((file) => file.endsWith('.json')));
+        const a = f.keep('dsh-ops-bash-tie001');
+        const b = f.keep('dsh-ops-bash-tie002');
+        const at = '2026-12-27T10:00:00.000Z';
+        f.record(a, at);
+        f.record(b, at);
+        const decisions = f.plan({ keepCount: 1 }).items;
+        const kept = decisions.filter((item) => item.decision === 'kept');
+        assert.equal(kept.length, 1);
+        assert.equal(kept[0].scratch, [a, b].sort()[0], 'the earlier path wins the tie');
     }
-    finally { fs.rmSync(f.tmpRoot, { recursive: true, force: true }); }
+    finally { fs.rmSync(f.home, { recursive: true, force: true }); }
+});
+
+test('a record that cannot authorize anything is named, never interpreted', () => {
+    const f = fixture();
+    try {
+        const broken = path.join(f.pending, 'bash-broken.json');
+        fs.writeFileSync(broken, '{ not json');
+        const wrongShape = path.join(f.pending, 'bash-wrong.json');
+        fs.writeFileSync(wrongShape, JSON.stringify({ version: 1, kind: 'sh', pinSha256: PIN, scratch: f.tmpRoot, bytes: 0, reason: 'x', at: '2026-12-27T00:00:00.000Z' }));
+        const real = f.keep('dsh-ops-bash-good001');
+        f.record(real);
+        const { items, invalid } = f.plan();
+        assert.deepEqual(invalid.sort(), [broken, wrongShape].sort());
+        assert.equal(items.length, 1, 'only the valid record reaches the plan');
+    }
+    finally { fs.rmSync(f.home, { recursive: true, force: true }); }
+});
+
+test('the record writer and the planner agree on what a kept directory looks like', () => {
+    const f = fixture();
+    try {
+        const directory = path.join(f.tmpRoot, 'dsh-ops-bash-roundtrip');
+        fs.mkdirSync(directory, { recursive: true });
+        fs.writeFileSync(path.join(directory, 'a.bin'), '12345');
+        const written = recordPendingScratch({
+            root: f.pending, kind: 'bash', pinSha256: PIN, scratch: directory,
+            reason: 'a failed download left this behind', now: () => Date.parse('2026-12-27T10:00:00.000Z'),
+        });
+        const [item] = f.plan({ keepCount: 1 }).items;
+        assert.equal(item.decision, 'kept');
+        assert.equal(item.scratch, written.scratch);
+        assert.equal(item.bytes, 5, 'the writer recorded the bytes it saw');
+        assert.equal(item.at, '2026-12-27T10:00:00.000Z');
+    }
+    finally { fs.rmSync(f.home, { recursive: true, force: true }); }
 });

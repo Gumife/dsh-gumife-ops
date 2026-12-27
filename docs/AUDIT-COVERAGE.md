@@ -2753,11 +2753,13 @@ read-files 补两处真正会漏的判定：
 
 `caught 282, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 282`，`EXIT=0`。
 
-## 第 144 轮：能删文件的那个判定链，一条行为断言都没有
+## 第 144 轮：一次覆盖式回退，以及它为什么没被发现
 
 `lib/cli/pending-scratch.js` 的 `planPendingSweep` 决定「哪些暂存目录可以删」。它的输出会被 `sweepPendingScratch` 拿去执行，所以判错的两种方向都很实在：**删掉不属于我们的树**，或者**让一棵树永远留在盘上**。
 
-此前这个模块只有两类测试：一类核对记录文件的摘要命名（源码正则），一类验证枚举时跳过 `.previous-`/`.stage-` 兄弟。**`planPendingSweep` 的判定链一条行为断言都没有。**
+### 更正：这一段原来的说法是错的
+
+我起初写的是「此前这个模块只有源码正则测试，`planPendingSweep` 的判定链一条行为断言都没有」。**这是错的。** `test/local/pending-sweep-plan.test.mjs` 早在提交 `819d9d9b` 就存在（12 个用例 / 34 条断言），覆盖 gone、canonical、一段、前缀、非目录、三种预算、平局回退，以及「写入器与规划器对『保留的目录长什么样』一致」。我这轮用 `tools.write` 整份重写，把它替换成了 10 个用例的版本——**覆盖是净减少**，还删掉了平局回退和一致性两条。
 
 ### 顺序即语义
 
@@ -2770,11 +2772,21 @@ read-files 补两处真正会漏的判定：
 
 `measuredBytes`/`files` 只在归属确认后才计算，这点也被钉住：被拒的路径连一次递归遍历的代价都不该有（`measuredBytes === 0`）。
 
+### 为什么没被发现：三条线索都在，我一条都没读
+
+1. `ops-coverage/manifest-aux.csv` 里本来就有 `test/local/pending-sweep-plan.test.mjs,240,read,…` 这一行——我看到它时以为是自己刚写的，实际是上一轮的记录；
+2. `mutate-gates.mjs` 里已有 8 条 `pending-*`，其中 4 条 id 与我要起的高度相似；
+3. `git log -- test/local/pending-sweep-plan.test.mjs` 一条命令就能看见 `819d9d9b`。
+
+**动手写一个新测试文件之前，先 `git log --oneline -- <path>` 与 `grep` 变异表。** 这一条已经加进 STATE 坑表。
+
 ### 顺带记下一个跨模块的不一致
 
 `pending-scratch.js` 的 `now` 是**函数**（`(options.now ?? Date.now)()`）；`niubash-payload.js` 的回收器 `now` 是**数值**（`now.toString(36)`）。两处都叫 `now`、都在回收路径上，方向相反。写前者测试时我先传了数值，`is not a function` 当场报错；写后者测试时我先传了函数，aside 名字变成 `.reclaim-() => 36`、`rename` 直接 ENOENT。**两次都是运行时错误替我定位的，没有一次是读代码看出来的。**
 
 `test/local/pending-sweep-plan.test.mjs`（189 行 / 10 用例）用真实临时目录 + 手写记录文件覆盖每一环，另加：记录无法解析 / 版本不对 / 路径相对 / 时间戳不可解析 → 进 `invalid` 而不是被解释；条数预算按 `at` 新→旧保留；字节预算按累计值卡；年龄预算用自己的文案。
 
-8 条变异分别打在 `gone` 判定、canonical、父目录、前缀、真目录、`measuredBytes`、`age` 方向、时间戳校验上。
+### 更正：8 条变异是重复的，已删除
+
+那 8 条变异（gone / canonical / 父目录 / 前缀 / 非目录 / bytes / age / 时间戳）与既有的 8 条一一对应，只是 id 与锚点不同，全部指向同一个测试文件。同一个行为两条变异不会让覆盖更强，只会让「今天多少条」这个数字虚高。已全部删除，总数回到 282；恢复后的文件是 `819d9d9b` 的原始 **240 行**，12 个用例全绿。
 

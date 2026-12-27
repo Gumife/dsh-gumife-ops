@@ -51,6 +51,8 @@ As of: 2026-12-27T20:20
 | 全量变异还在跑的时候去改工作区 | 它跑完发现树脏就 `EXIT=2`，读起来像变异把源码弄坏了；等它退出再改，见到 `EXIT=2` 先用 `git status` 确认脏的是不是自己刚写的文件 |
 | 变异锚点里写了会漂的数字（计数、行号） | 改了被变异文件或重生成基线后锚点命中 0 次，全量跑 10 分钟才报 `harness-error`；锚点只写稳定文本，会漂的数字用结构位置（键名）代替。`test/local/mutation-anchors.test.mjs` 已挂进 `pre-commit`，提交时就红 |
 | 把门禁输出重定向到 `/tmp/*.log` | 本机 MSYS 没有可写的 `/tmp`，重定向失败让每条命令都只剩退出码 1，四道门禁会被读成「全红」；日志写 `$TEMP`（固定为 `.scratch/tmp`），或者不重定向直接看输出 |
+| 动手写新测试文件前没查它是否已经存在 | 用 `tools.write` 整份重写会静默覆盖上一轮的版本。先 `git log --oneline -- <path>`、再 `grep` 变异表里有没有指向该文件的条目、再看 `manifest-aux.csv` 有没有它的行。本轮就是这样把 `819d9d9b` 的 12 用例 / 34 断言版本覆盖成 10 用例的（净减少），最后靠「老变异的 gate 引用了我这儿不存在的用例名」才发现 |
+| 用 `Set-Content` 整份重写台账 CSV | 写完是 CRLF，`check-aux` 报 `header must be path,lines,status,basis`，行数也看着像少了三分之二（其实 `rows N` 是扫描行数、不是文件行数）。台账只按行追加：用 `tools.edit` 或 `>>`，别用 PowerShell 覆写 |
 
 ## 证据等级（写进文档前先定位自己在这一栏）
 
@@ -96,8 +98,8 @@ js_lines 39007
 rust_files 191
 rust_lines 52086
 aux_files 373
-aux_lines 38930
-mutations 290
+aux_lines 38909
+mutations 282
 mutated_files 98
 test_files 323
 tracked_files 1431
