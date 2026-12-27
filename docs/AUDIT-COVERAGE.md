@@ -2358,6 +2358,10 @@ read-files 补两处真正会漏的判定：
 
 8 条：`gone` 降级为 unverified / 规范形式检查删除 / 单段检查删除 / 名字前缀检查删除 / 非目录照收 / 条数预算差一 / 两种回收理由对调 / 坏记录不校验。
 
+### 全量结果（2026-12-28）
+
+`caught 270, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 270`，`EXIT=0`。8 条单跑全部 `caught 1`，且失败输出指向的用例名与登记的 `gate` 一致。
+
 ## 第 142 轮：31 个键的归一函数，只有一条选项被测过
 
 `lib/consumer/options.js`（89 行）的 `resolveIntegrationConfig` 把一行预设配置变成要挂载的行为：31 个键、四个 profile 的默认值、外加十来条跨字段规则。此前三个测试只碰到了 `persistentShell` 的透传、disclosure 计划与目录清单——**它自己的校验矩阵基本空白**。
