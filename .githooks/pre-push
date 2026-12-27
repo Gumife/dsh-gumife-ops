@@ -29,3 +29,11 @@ if [ -f "$gates/check.mjs" ]; then
 else
     echo "  skip  ledger gates -- no ops-coverage in this checkout"
 fi
+# The brief is printed, never judged: the exit code above is already the verdict, and a record of
+# HEAD, uncommitted paths and the stamp age at push time is what a later "why was this green"
+# question has to reconstruct otherwise. Guarded, because this hook runs with set -e and a
+# diagnostic must not be able to block anyone.
+if command -v node >/dev/null 2>&1; then
+    echo '  --- session brief at push time ---'
+    node scripts/session-brief.mjs 2>&1 | sed 's/^/  /' || true
+fi
