@@ -1146,6 +1146,24 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/doctor-verify-contract.test.mjs'],
         gate: 'a failing check can be named by the filter, not just counted',
     },
+    {
+        id: 'silent-catch-stale-pin-ignored',
+        what: 'a pin that matches nothing any more is dropped instead of reported, so a stale allowlist entry stops guarding without saying so',
+        file: 'bin/check-silent-catches.mjs',
+        find: 'const stale = allowlist.filter(entry => !seen.has(key(entry)));',
+        replace: 'const stale = [];',
+        command: ['--test', 'test/local/silent-catch-audit.test.mjs'],
+        gate: 'the same catch passes once a note is written, and fails again when the pin goes stale',
+    },
+    {
+        id: 'client-baseline-stale-ignored',
+        what: 'a baseline entry that matches nothing is never reported, so the guard reads as satisfied while guarding nothing',
+        file: 'bin/check-client.mjs',
+        find: 'if (stale.length > 0) {',
+        replace: 'if (false) {',
+        command: ['--test', 'test/local/client-baseline.test.mjs'],
+        gate: 'a baseline entry that no longer matches anything fails the check',
+    },
 ];
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
