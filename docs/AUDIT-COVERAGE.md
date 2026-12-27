@@ -2363,6 +2363,12 @@ read-files 补两处真正会漏的判定：
 
 `lib/client/detail.js` 拆分后仍有 **81** 个判定点（JSX 分支），依旧被 react 挡在测试外，按规则继续留在 `ops-coverage/mutation-baseline.json` 里——它是诚实的债，不是被忘掉的债。
 
+### 全量结果（2026-12-28）
+
+`caught 234, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 234`，`EXIT=0`；8 条新变异单跑全 `caught 1`。
+
+拆分后 `lib/client.js` 从 1500 行变 1513 行、`lib/client/detail.js` 从 230 行变 130 行、新增 112 行 —— 台账三处都要跟着改，否则 `check-js-ranges` 会在 pre-commit 当场拦住（这一轮就被拦了一次）。
+
 ## 第 137 轮：十四份测试碰过一个模块，没有一条会红
 
 `lib/settings/merged.js`（361 行 / 103 个判定点）被 14 个测试文件引用，`mutate-gates` 里**零条目**。这两件事放在一起是最坏的一种假安全感：看起来覆盖很厚，实际没有任何断言被证明能在行为变化时变红。
