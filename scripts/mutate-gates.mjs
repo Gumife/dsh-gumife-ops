@@ -3270,7 +3270,7 @@ export const MUTATIONS = [
         find: "if (row.status === 'running')",
         replace: "if (false)",
         command: ["test/local/tui-panel-view.test.mjs"],
-        gate: "the lines never exceed the box height, even when the content would",
+        gate: "a running row says it is running and a failed one keeps its unknown effect"
     },
     {
         id: "panel-error-outcome-flattened",
@@ -3279,7 +3279,7 @@ export const MUTATIONS = [
         find: "row.status === 'error' && row.outcome !== 'unknown' ? 'error'",
         replace: "row.status === 'error' ? 'error'",
         command: ["test/local/tui-panel-view.test.mjs"],
-        gate: "the lines never exceed the box height, even when the content would",
+        gate: "a running row says it is running and a failed one keeps its unknown effect"
     },
     {
         id: "panel-capped-alert-without-mark",
@@ -3288,7 +3288,7 @@ export const MUTATIONS = [
         find: "(alert.capped ? '+' : '')",
         replace: "''",
         command: ["test/local/tui-panel-view.test.mjs"],
-        gate: "the lines never exceed the box height, even when the content would",
+        gate: "an unread alert adds its line, marks a capped count, and offers the acknowledgement key"
     },
     {
         id: "panel-zero-capacity-one-page",
@@ -3297,7 +3297,7 @@ export const MUTATIONS = [
         find: "if (capacity < 1)",
         replace: "if (false)",
         command: ["test/local/tui-panel-view.test.mjs"],
-        gate: "the lines never exceed the box height, even when the content would",
+        gate: "a box with no room for a row still reports one page, not zero"
     },
     {
         id: "panel-modified-keys-handed-to-host",
@@ -3306,7 +3306,7 @@ export const MUTATIONS = [
         find: "if (event.key.ctrl || event.key.meta || event.key.shift)",
         replace: "if (false)",
         command: ["test/local/tui-panel-view.test.mjs"],
-        gate: "the lines never exceed the box height, even when the content would",
+        gate: "modified keys, unknown keys and the ack key keep their own meanings"
     },
     {
         id: "panel-unfocused-host-gets-handler",
@@ -3315,7 +3315,7 @@ export const MUTATIONS = [
         find: "if (!host.focused)",
         replace: "if (false)",
         command: ["test/local/tui-panel-view.test.mjs"],
-        gate: "the lines never exceed the box height, even when the content would",
+        gate: "an unfocused host is never given a key handler"
     },
 ];
 

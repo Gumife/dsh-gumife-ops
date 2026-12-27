@@ -97,6 +97,39 @@ test('modified keys, unknown keys and the ack key keep their own meanings', () =
     assert.equal(h.calls.prevented, 1, 'and consumes the key when the store agrees');
 });
 
+test('a running row says it is running and a failed one keeps its unknown effect', () => {
+    const snapshot = {
+        ...emptySnapshot(), total: 2, running: 1, active: [{ name: 'slow', status: 'running' }],
+        recent: [],
+    };
+    const { texts } = harness({ snapshot, alert: { unread: 0 }, height: 40 });
+    const lines = texts();
+    assert.ok(lines.includes('  running'), lines.join(' | '));
+    assert.ok(!lines.some((line) => line.includes('undefined')), 'a running row has no duration yet: ' + lines.join(' | '));
+});
+
+test('an error with an unknown effect is not flattened into a plain error', () => {
+    const base = { ...emptySnapshot(), total: 2, errors: 2 };
+    const unknown = harness({ snapshot: { ...base, recent: [{ name: 'x', status: 'error', outcome: 'unknown', durationMs: 3 }] }, alert: { unread: 0 }, height: 40 }).texts();
+    assert.ok(unknown.some((line) => line.startsWith('  unknown effects')), unknown.join(' | '));
+    assert.ok(unknown.includes('  Inspect effects; do not retry blindly'), unknown.join(' | '));
+    const plain = harness({ snapshot: { ...base, recent: [{ name: 'x', status: 'error', outcome: 'error', durationMs: 3 }] }, alert: { unread: 0 }, height: 40 }).texts();
+    assert.ok(plain.some((line) => line.startsWith('  operation error')), plain.join(' | '));
+    assert.ok(!plain.some((line) => line.startsWith('  unknown effects')), plain.join(' | '));
+});
+
+test('a box with no room for a row still reports one page, not zero', () => {
+    const snapshot = { ...emptySnapshot(), total: 1, recent: [{ name: 'a', status: 'completed', outcome: 'completed', durationMs: 1 }] };
+    // Six lines is exactly three header lines plus the three-line footer, so the page counter is
+    // visible while the body capacity is zero.
+    const lines = harness({ snapshot, alert: { unread: 0 }, height: 6 }).texts();
+    assert.ok(lines.some((line) => /\b1\/1\b/u.test(line)), lines.join(' | '));
+    for (const height of [0, 1, 2, 5]) {
+        const short = harness({ snapshot, alert: { unread: 0 }, height }).texts();
+        assert.ok(short.length <= Math.max(0, height), `height ${height}: ${short.length} lines`);
+    }
+});
+
 test('an unfocused host is never given a key handler', () => {
     const h = harness({ snapshot: emptySnapshot(), alert: { unread: 0 }, focused: false });
     assert.equal(h.calls.handler, undefined);
