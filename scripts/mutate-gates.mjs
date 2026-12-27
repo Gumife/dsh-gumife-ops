@@ -1273,6 +1273,15 @@ export const MUTATIONS = [
         gate: 'a missing shell component does not leave pwsh in the guidance',
     },
     {
+        id: 'private-path-order-inverted',
+        what: 'the inherited PATH comes first, so the wrong bash can win a lookup',
+        file: 'lib/bash-ipc.js',
+        find: "return [...PATH_DIRS.map(directory => path.join(target, ...directory.split('/'))),\n        ...inheritedPath.split(path.delimiter).filter(Boolean)].join(path.delimiter);",
+        replace: "return [...inheritedPath.split(path.delimiter).filter(Boolean),\n        ...PATH_DIRS.map(directory => path.join(target, ...directory.split('/')))].join(path.delimiter);",
+        command: ['--test', 'test/local/private-path-order.test.mjs'],
+        gate: 'the private runtime wins over everything the caller already had',
+    },
+    {
         id: 'pre-commit-scratch-gate-dropped',
         what: 'the scratch pattern stops matching, so a leftover probe can be committed again',
         file: '.githooks/pre-commit',
