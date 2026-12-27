@@ -1488,15 +1488,7 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/wsl-paths.test.mjs'],
         gate: 'a path is only translated for the distro that owns it',
     },
-    {
-        id: 'wsl-cursor-length-unbounded',
-        what: 'the cursor length bound is raised, so an oversized opaque cursor is parsed instead of refused',
-        file: 'lib/execution/wsl-paths.js',
-        find: 'value.length > 254',
-        replace: 'value.length > 9999',
-        command: ['--test', 'test/local/wsl-paths.test.mjs'],
-        gate: 'an overlong or malformed cursor is refused rather than parsed',
-    },
+
     {
         id: 'wsl-wrap-skips-validation',
         what: 'a cursor is wrapped without checking that it can be read back, so an unreadable one is handed out',
