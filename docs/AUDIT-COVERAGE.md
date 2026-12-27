@@ -2033,3 +2033,13 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/review-cli.test.mjs`（42 行，read）
 - `test/local/shells-pinned.test.mjs`（38 行，read）
+
+## 第 98 轮：行入口与两处装配垫片
+
+八个 `components/*/index.js` 是宿主要加载的行入口，此前一个都没被导入过——入口丢个 `apply` 或改个 `name`，那一行会在 profile 里消失而不报错。测试改为从 `package.json` 的 export map 取入口并逐个 `import`，再把 `background`（已移除行的告警）与 `hide-official`（必须原样转发 `apply`，不能包一层）两条行为钉住。
+
+过程中发现一个环境事实：`retired()` 走的是 `mergedBundle()` 分支，所以带 ctx 调用时给的是「行已退休」而不是「已移除」。用 `DSH_OPS_LEGACY_ROWS=1` 把两条消息路径分别确定化，另留一条只断言「必然出话且点名 dsh-ops」的用例，避免把 bundle 状态写进断言。
+
+- `test/local/row-entries.test.mjs`（89 行，read）
+
+**未测并记录理由**：`lib/official-tool-hiding.js`（311 行）与 `lib/presets/ops-ptc/register.js`（465 行）各只导出一个大函数，内部全是 host 装配（publication、tool-registry、preset 同步）。测它们需要一套 ~200 行的假宿主 harness，而 harness 本身又会成为未测代码；按目标里「不强行补测」的条款记为不测。`lib/adapter/dsh/browser.js` 只把 `@deepseek-ai/dsh-client-ui-primitives` 的 `Switch` 透出，属浏览器侧，`test/adapter-boundary.test.mjs` 已做静态边界检查。
