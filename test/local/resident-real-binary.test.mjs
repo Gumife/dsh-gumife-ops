@@ -103,9 +103,15 @@ test('one real process serves several frames', { skip: !usable }, async () => {
 test('a frame that outlives its budget is reported, never invented', { skip: !usable }, async () => {
     const resident = createResident({ spawn: (spec) => spawnAdapter([BUILT, '--serve'], spec.cwd), spec: { argv: [BUILT, '--serve'], cwd: ROOT } });
     try {
+        // The work has to exceed the budget by construction. A glob was the old carrier and it
+        // paged: on a checkout without native/target it answered its 128 KiB page inside 5 ms, so
+        // the frame never outlived anything and this test only passed where a build directory
+        // happened to make the walk slow. A grep with no match cannot page -- it has to finish the
+        // walk to report zero -- and lib/ is in every checkout: measured 238 ms against a 5 ms
+        // budget, a margin no machine speed closes.
         const slow = JSON.stringify({
             version: 1, requestId: 'slow', component: 'file', budget: { timeoutMs: 5, maxBytes: 131_072 },
-            request: { root: ROOT, scope: 'resident-real-binary', tool: 'glob', args: { path: ROOT, pattern: ['**/*'] }, read_only: true, deny_roots: [], deny_credential_names: true },
+            request: { root: ROOT, scope: 'resident-real-binary', tool: 'grep', args: { path: path.join(ROOT, 'lib'), pattern: 'zzz-absent-from-this-repository' }, read_only: true, deny_roots: [], deny_credential_names: true },
         });
         // Only the worker's budget may fire here. A client timeout of the same 5ms races it, and
         // on a fast runner the client wins: the answer is then a transport interruption, or a
