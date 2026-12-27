@@ -46,3 +46,17 @@ test('more than 32 ranges is still an error', () => {
     const files = Array.from({ length: 33 }, (_, index) => ({ path: `f${index}.txt` }));
     assert.match(resolveReadFiles({ files }, cwd).error, /files must contain 1-32/u);
 });
+
+
+test('a NUL byte in a path is refused before the kernel sees it', () => {
+    const nul = 'a' + String.fromCharCode(0) + 'b.txt';
+    assert.match(resolveReadFiles({ files: [{ path: nul }] }, cwd).error,
+        /files\[0\]\.path must be a non-empty path/u);
+});
+
+test('the refusal names the position it found, not the first one', () => {
+    // An empty entry also proves the range is rejected rather than resolved to the cwd.
+    const resolved = resolveReadFiles({ files: [{ path: 'ok.txt' }, { path: '' }] }, cwd);
+    assert.match(resolved.error, /files\[1\]\.path must be a non-empty path/u);
+    assert.equal(resolved.files, undefined, 'a rejected range returns no files at all');
+});
