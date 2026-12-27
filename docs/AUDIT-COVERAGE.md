@@ -2847,3 +2847,7 @@ read-files 补两处真正会漏的判定：
 - `stop()` 的先后顺序（`activity.stop()` 与 `flush()`）是多行顺序，不满足单行锚点；它的红色证据只有那条先红后绿的用例。
 - 「已封顶仍收事件」这条**是等价变异**，已删：`append()` 有两道 `state.capped` 守卫——入口那道只是省掉排队，链内那道（`if (state.capped || state.size + size > config.maxSessionBytes)`）才是真正的闸门。只拆入口那道，事件照样在链内被丢弃并封顶，行为不变。
 
+### 全量结果（2026-12-28）
+
+`caught 290, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 290`，`EXIT=0`。
+
