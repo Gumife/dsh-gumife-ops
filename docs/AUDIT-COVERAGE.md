@@ -2112,3 +2112,10 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/pre-commit-hook.test.mjs`（72 行，read）
 
+
+## 第 108 轮：指导文本里的「没发布就别提」
+
+`policy.js` 是入度最高的模块（38 个引用者），此前零变异，唯一相关测试只断言「段落非空、无旧标题」。它渲染的是 agent 判断「我能调什么」的依据，所以补了五条行为断言，并配三条变异：广告未发布的工具、空挂载不再返回空、shell 组件缺失后仍留 pwsh 行。
+
+- `test/local/policy-render.test.mjs`（39 行，read）
+
