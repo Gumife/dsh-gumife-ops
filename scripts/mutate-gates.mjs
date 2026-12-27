@@ -2676,6 +2676,33 @@ export const MUTATIONS = [
         command: ['--test', "test/local/pending-sweep-failures.test.mjs"],
         gate: "an unverified record is reported with its reason and never deleted",
     },
+    {
+        id: "gate-label-length-unchecked",
+        what: "a label shorter than ten characters passes the rule, so one word can claim to name an assertion",
+        file: "test/local/mutation-gate-text.test.mjs",
+        find: "const MIN_LENGTH = 10;",
+        replace: "const MIN_LENGTH = 0;",
+        command: ['--test', "test/local/mutation-gate-text.test.mjs"],
+        gate: "the rule accepts a label that names a real sentence and rejects the rest",
+    },
+    {
+        id: "gate-corpus-reads-the-table",
+        what: "the mutation table becomes part of its own corpus, so every label finds itself and a corrupted one passes",
+        file: "test/local/mutation-gate-text.test.mjs",
+        find: "    .filter((file) => !file.endsWith(path.join(...SELF.split('/'))));",
+        replace: "    .filter(() => true);",
+        command: ['--test', "test/local/mutation-gate-text.test.mjs"],
+        gate: "the corpus is the code under mutation, without the table that names the labels",
+    },
+    {
+        id: "gate-corpus-drops-tests",
+        what: "the corpus leaves out the tests, so every label that names a test or a FAIL caption goes unverifiable",
+        file: "test/local/mutation-gate-text.test.mjs",
+        find: "const CODE_ROOTS = ['lib', 'bin', 'scripts', 'test'];",
+        replace: "const CODE_ROOTS = ['lib', 'bin', 'scripts'];",
+        command: ['--test', "test/local/mutation-gate-text.test.mjs"],
+        gate: "every label in the table survives the rule",
+    },
 ];
 
 /**

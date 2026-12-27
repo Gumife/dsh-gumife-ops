@@ -2950,3 +2950,21 @@ read-files 补两处真正会漏的判定：
 
 剩下 6 条的失败行都是文件级的 `✖ test\local\xxx.test.mjs (Nms)`，说明断言在文件作用域就抛了（还没进到某个 `test()`），登记的是测试名自然对不上。这类要改的是测试粒度或改用例名，不是改脚本。
 
+## 第 151 轮：给「gate 必须指向真实存在的句子」立守卫，并发现自己写的是自证
+
+上一轮把 `unlabeled` 降到 0，靠的是逐条修 gate。这类问题会复发，所以这轮把它变成测试：`test/local/mutation-gate-text.test.mjs`（73 行 / 3 个用例）。
+
+规则抽成纯函数 `labelProblems(labels, corpus)`：空、跨行、短于 10 字符、在语料里找不到，四种都算问题。先用合成标签测规则本身（真句子通过；一个字符、不存在的句子、两行、空白、缺失各自被拒），再用同一函数测真实 297 条。
+
+### 第一版是自证的
+
+最初语料取 `lib/ bin/ scripts/ test/` 全部源码——**这包含了 `scripts/mutate-gates.mjs` 自己**。任何 gate 文本（包括被我故意写坏的）都能在这份文件里找到自己，于是测试永远绿。反向验证（把一条 gate 改成 `acallthatisnotadownloadisallowedandsaysnothing`）当场暴露：它照样通过；排除该文件后同样的破坏立刻变红。
+
+同源的第二处错：我用 `assert.ok(!corpus.includes('export const MUTATIONS = ['))` 作语料断言——这句话本身就在测试文件里，所以这条断言永远失败，改成断言「语料文件清单不含 `scripts/mutate-gates.mjs`」。
+
+**能证明它红，才算证明它盯着。** 这轮两次验证都指向同一句话。
+
+### 变异
+
+3 条：阈值归零 / 语料把自己读回来 / 语料漏掉 `test/`。
+
