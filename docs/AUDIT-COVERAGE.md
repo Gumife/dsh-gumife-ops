@@ -2043,3 +2043,10 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 - `test/local/row-entries.test.mjs`（89 行，read）
 
 **未测并记录理由**：`lib/official-tool-hiding.js`（311 行）与 `lib/presets/ops-ptc/register.js`（465 行）各只导出一个大函数，内部全是 host 装配（publication、tool-registry、preset 同步）。测它们需要一套 ~200 行的假宿主 harness，而 harness 本身又会成为未测代码；按目标里「不强行补测」的条款记为不测。`lib/adapter/dsh/browser.js` 只把 `@deepseek-ai/dsh-client-ui-primitives` 的 `Switch` 透出，属浏览器侧，`test/adapter-boundary.test.mjs` 已做静态边界检查。
+
+## 第 99 轮：review 合并探针的真 git 端到端
+
+注入 runner 的那套断言证明的是分支判定，不是接线。这一轮用真仓库跑同一个入口：真冲突、真干净合并、本地不存在的提交，以及**假 runner 结构上无法验证的不变量**——探针不许改 HEAD、不许弄脏工作区；另外用注入 `GIT_DIR` 的环境证明 `isolatedGitEnv` 确实把继承的 `GIT_*` 丢掉了。文件在 PATH 上没有 git 时整份 skip，不制造假失败。
+
+- `test/local/review-merge-real.test.mjs`（89 行，read）
+
