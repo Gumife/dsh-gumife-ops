@@ -42,10 +42,10 @@ cli/shape.js,36,read,directory closed file by file
 cli/smoke.js,84,read,directory closed file by file
 cli/uninstall.js,276,read,directory closed file by file
 cli/usage.js,28,read,directory closed file by file
-client.js,1500,read,generated: 1500 lines baked from the 11 lib/client sources by bin/build-client.mjs; the bundle was read line by line and each embedded module was compared against its source after TypeScript transpile normalisation, and npm run check:client proves the import maps and exports agree
+client.js,1501,read,generated: 1500 lines baked from the 11 lib/client sources by bin/build-client.mjs; the bundle was read line by line and each embedded module was compared against its source after TypeScript transpile normalisation, and npm run check:client proves the import maps and exports agree
 client/detail.js,230,read,directory closed file by file
 client/forms.js,61,read,directory closed file by file
-client/index.js,93,read,directory closed file by file
+client/index.js,94,read,directory closed file by file
 client/locales.js,182,read,read all 182 lines; en/zh key parity verified 132/132
 client/row-form.js,114,read,directory closed file by file
 client/row-schema.js,291,read,directory closed file by file

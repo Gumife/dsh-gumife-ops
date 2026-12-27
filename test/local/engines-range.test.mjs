@@ -14,6 +14,16 @@
  * '<0.4.0-0'. Both declarations moved together: the host gate reads engines.dsh while
  * install-time tooling reads the peer range, and a split would let one accept a line
  * the other rejects.
+ *
+ * 2026-12-27: the bound moved to '<0.5.0-0' for the 0.4 line. The evidence is the 0.4
+ * upgrade guides (docs/upgrade-guide/v0.4.0-alpha.1..3), read against this plugin's
+ * source: no `timer` injection, no `agentLoop.create`, no workspaceFiles RPC, no PTC
+ * executionMode/scriptPersistence/replScoped, no boolean listener option, and it only
+ * consumes JobRegistry rather than implementing it. The one surface that did move --
+ * associated service keys from `remote.<ns>` to `remote:<ns>` -- is migrated in
+ * lib/client/index.js, so the plugin no longer leans on the silent dot normalization
+ * that DSH 0.4 keeps only until a later breaking release. Not yet run on a 0.4 host:
+ * that needs the host upgrade, which this fork does not perform.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -31,11 +41,11 @@ check('engines.dsh and the DSH peer carry one range', () => {
         'a split range would let one check pass while the other rejects');
 });
 
-check('the range admits the 0.2 and 0.3 lines and stops before 0.4', () => {
-    assert.equal(manifest.engines.dsh, '>=0.2.2-rc.1 <0.4.0-0',
-        '0.3.0-rc.1 is verified against this fork, so the bound sits above it and below 0.4.0-0');
+check('the range admits the 0.2, 0.3 and 0.4 lines and stops before 0.5', () => {
+    assert.equal(manifest.engines.dsh, '>=0.2.2-rc.1 <0.5.0-0',
+        'the 0.4 line is admitted by audit, so the bound sits above 0.4.0 and below 0.5.0');
     const [, upper] = manifest.engines.dsh.split('<').map(part => part.trim());
-    assert.equal(upper, '0.4.0-0', 'without includePrerelease parity the bound decides the next line');
+    assert.equal(upper, '0.5.0-0', 'without includePrerelease parity the bound decides the next line');
 });
 
 check('the lower bound still keeps rc.1 as the floor', () => {

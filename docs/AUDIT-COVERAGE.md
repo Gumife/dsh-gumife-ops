@@ -1994,3 +1994,10 @@ const f = await tools.ops_grep({ path: dir, pattern: 'nextOffset', outputMode: '
 
 仍留在工作区根、仍无版本历史的只有 `verify.ps1`：它是常驻交付门，按工作区约定不移动。
 
+
+## 第 93 轮：DSH 0.4 适配（release 范围 + 服务键冒号化）
+
+为了在 DSH 0.4 线上不被整体拒绝：`engines.dsh` 与 DSH peer 从 `<0.4.0-0` 移到 `<0.5.0-0`，cordis peer 覆盖 4.1–4.3；客户端三个关联服务键由 `remote.<ns>` 改为 `remote:<ns>`（0.4 只保留临时点号兼容），并重建 `lib/client.js`。依据是 v0.4.0-alpha.1/2/3 三份升级指南逐条对本插件源码核对，未在 0.4 宿主上实跑。
+
+- `test/local/dsh-release-compat.test.mjs`（78 行，read）
+
