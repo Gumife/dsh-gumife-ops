@@ -38,6 +38,7 @@ export const CLIENT_MODULES = Object.freeze([
     'client/row-schema.js',
     'client/row-form.js',
     'client/row-settings.js',
+    'client/detail-view.js',
     'client/detail.js',
     'client/styles.js',
     'client/index.js',

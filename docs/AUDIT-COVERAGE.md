@@ -2334,6 +2334,35 @@ read-files 补两处真正会漏的判定：
 
 8 条：跳过 target 的规则取反 / dry run 真删 / aside 名用十进制 / staged 校验被忽略 / previous 校验被忽略 / `bytes` 恒 0 / 非目录兄弟照收 / 父目录不存在改为抛错。
 
+## 第 138 轮：一个模块被 react 挡住，于是 120 个判定点全都不可达
+
+`lib/client/detail.js` 顶部 `import { jsx } from "react/jsx-runtime"`，而 `react` 只是 `peerDependencies` + `devDependencies`（本地 `node_modules/react` 不存在）。结果是：**只要 import 这个模块就 ESM 解析失败**，所以 `statusView` / `planLine` / `hasStatus` 里的 120 个判定点在测试里一个都到不了。有四个测试文件“碰过”它（own-flag、identity、public-surface、runtime-snapshot），没有一条断言任何分支——变异表里它也是 0 条。
+
+这不是“忘了写测试”，是结构与测试环境的冲突。
+
+### 做法：把数据层搬出去，组件层不动
+
+| 文件 | 变化 |
+|---|---|
+| `lib/client/detail-view.js` | 新增 112 行：`none` / `engineLabel` / `sourceLabel` / `summaryFor` / `statusView` / `planLine` / `hasStatus`，只 import `row-schema.js`，零 react |
+| `lib/client/detail.js` | 229 → 130 行：只留 `namesBundle` 与 React 组件，改为 import 上述三个导出 |
+| `bin/build-client.mjs` | `CLIENT_MODULES` 增加 `client/detail-view.js`（依赖先于 detail） |
+| `lib/client.js` | 重新生成：13 模块、100848 字节——**与拆分前同尺寸**，这是“只搬家、没改行为”的一个旁证 |
+
+拆分由 `sed` 按行号完成（第 22–120 行整块移动），不是手抄，避免逐行转录错误。第一次数错边界（把 `const none` 当成 21 行）导致 `ROW_ID` 被重复 import、`node --check` 当场报错，用 `git show HEAD:...` 还原后按 22–120 重做。
+
+### 断言（`test/local/row-detail-view.test.mjs`，97 行 / 9 用例）
+
+注入恒等 `t`，所以每条期望写的是**被选中的 key 名**，不是某个 locale 的措辞：无快照只说一句且无事实；`configError` 压过帮助文案；无 mode 与“有 mode 但不发布 shell”是两种抱怨；mode 之间不一致时逐个列出且 Bash 路径显示 none；统一执行器带来源渲染，`available: false` 归为 missing 而不是照描述；git 空/非空与 pwsh 就绪（带不带版本）四种组合；四种能识别的 plan 行各自带值翻译；**无法识别的行原样保留**（Host 以后新增行不会被吞）；只有本插件自己的页面挂这张卡。
+
+### 变异（8 条，226 → 234）
+
+`enabled && publishesBash` 改 `||` / 去掉“装了但没有 mode”的前提 / 不可用反而描述成可用 / Bash 路径回落空串 / git 空与非空对调 / pwsh 版本判断取反 / 包名校验删掉 / `item` 当作 `bundle`。
+
+### 仍欠账
+
+`lib/client/detail.js` 拆分后仍有 **81** 个判定点（JSX 分支），依旧被 react 挡在测试外，按规则继续留在 `ops-coverage/mutation-baseline.json` 里——它是诚实的债，不是被忘掉的债。
+
 ## 第 137 轮：十四份测试碰过一个模块，没有一条会红
 
 `lib/settings/merged.js`（361 行 / 103 个判定点）被 14 个测试文件引用，`mutate-gates` 里**零条目**。这两件事放在一起是最坏的一种假安全感：看起来覆盖很厚，实际没有任何断言被证明能在行为变化时变红。

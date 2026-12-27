@@ -91,14 +91,14 @@ As of: 2026-12-27T20:20
 改代码会让它红，改这里不会。别在别处复写这些数字。
 
 ```
-js_files 287
-js_lines 38974
+js_files 288
+js_lines 38999
 rust_files 191
 rust_lines 52086
-aux_files 367
-aux_lines 37251
-mutations 226
-mutated_files 90
-test_files 317
-tracked_files 1423
+aux_files 368
+aux_lines 37431
+mutations 234
+mutated_files 91
+test_files 318
+tracked_files 1425
 ```

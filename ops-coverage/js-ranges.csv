@@ -243,7 +243,8 @@ lib/panel/events.js,156,read,1-156
 lib/panel/fold.js,371,read,1-371
 lib/panel/render.js,25,read,1-25
 lib/panel/types.js,47,read,1-47
-lib/client/detail.js,230,read,1-230
+lib/client/detail-view.js,112,read,1-112
+lib/client/detail.js,130,read,1-130
 lib/client/forms.js,61,read,1-61
 lib/client/index.js,93,read,1-93
 lib/client/locales.js,182,read,1-182
@@ -253,7 +254,7 @@ lib/index.js,177,read,1-177
 lib/workspace-preparation.js,185,read,1-185
 lib/config-updates.js,244,read,1-244
 lib/bash-pe.js,51,read,1-51
-lib/client.js,1500,read,1-1500
+lib/client.js,1513,read,1-1513
 lib/config-error.js,7,read,1-7
 lib/result-budget.js,17,read,1-17
 lib/paths.js,30,read,1-30
