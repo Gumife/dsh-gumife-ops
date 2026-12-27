@@ -37,8 +37,8 @@
 | `profile entry is missing` | `~/.dsh/profiles/desktop/node_modules/<name>` 不存在 | 改的是 profile，属活体安装 |
 | `profile entry is not a link` | 该条目被复制成实体目录（软链被破坏） | 需要改活体 profile |
 | `profile entry points elsewhere` | 软链指向别的目录 | 同上 |
-| `credits report entry is missing` / `modules are missing` | `credits-expiry-report/` 被清理 | 需要删活体依赖的文件 |
-| `source.json names no script` / `points at a missing script` / `is unreadable` | `~/.dsh/credits-expiry/source.json` 被改坏 | 改的是用户配置 |
+| `credits report entry is missing` / `modules are missing` | `credits-expiry-report/` 被清理 | **已下沉**：判定在 `scripts/check-credits-source.mjs`，临时目录里可造；`verify.ps1` 无 node 时内联兜底 |
+| `source.json names no script` / `points at a missing script` / `is unreadable` | `~/.dsh/credits-expiry/source.json` 被改坏 | **已下沉**：同一模块，`--source` 是参数；变异体 `credits-source-trusted` |
 | `dsh-ops doctor is missing` / `doctor failed` | `bin/dsh-ops.mjs doctor` 消失或报错 | doctor 本身有 A 级变异（3 条），但「缺失」这一支没有 |
 | `pre-push hook is missing` / `core.hooksPath is ... not '.githooks'` | 钩子被删或 hooksPath 被改 | **已升级为 A 级**：判定逻辑搬到 `scripts/check-hook-installed.mjs`，有真仓库单测 + 变异体 `hook-hooks-path-trusted`；`verify.ps1` 仅调用它（无 node 时保留内联兜底） |
 | `the repository gate script is missing` / `repository gates failed` | `scripts/verify-suite.mjs` 消失或红 | 后者由 A 级变异间接覆盖（套件红时它必红） |

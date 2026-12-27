@@ -2076,3 +2076,11 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 - `scripts/check-hook-installed.mjs`（54 行，read）
 - `test/local/workspace-hook.test.mjs`（67 行，read）
 
+
+## 第 103 轮：积分报告三项判定下沉
+
+`verify.ps1` 里那三项（`report.mjs` 存在、`lib/*.mjs` 非空、`source.json` 的 `script` 指向真实文件）此前只能对着活体配置判，永远绿。判定搬到 `scripts/check-credits-source.mjs`，逐项一次调用以保持 12 项计数语义；无 node 时 `verify.ps1` 保留内联兜底，这是两处实现并存的唯一理由。端到端反证：把 entry 判定改成恒假，`verify.ps1` 立刻红并打印原句；恢复后 PASS 12。变异体 `credits-source-trusted` 让「script 指向不存在文件」被相信。
+
+- `scripts/check-credits-source.mjs`（68 行，read）
+- `test/local/credits-source.test.mjs`（67 行，read）
+

@@ -1128,6 +1128,15 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/workspace-hook.test.mjs'],
         gate: 'a hook that git will not look at is inert, and the answer says which value it found',
     },
+    {
+        id: 'credits-source-trusted',
+        what: 'a source.json naming a script that does not exist is believed, so the radar points at nothing',
+        file: 'scripts/check-credits-source.mjs',
+        find: 'if (!isFile(script))',
+        replace: 'if (false)',
+        command: ['--test', 'test/local/credits-source.test.mjs'],
+        gate: 'the script a source.json names has to be a file, not just a string',
+    },
 ];
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
