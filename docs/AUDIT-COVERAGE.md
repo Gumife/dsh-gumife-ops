@@ -3185,6 +3185,12 @@ read-files 补两处真正会漏的判定：
 
 两条变异删掉而不是留着：`pf-cli-x-ok-dropped` 在本机（win32）是**等价变异**——原式三元的 `win32` 分支本来就取 `F_OK`；`pf-entry-readable-dropped` 的 `entry` 只能从 npm 解析路径得到，本机到不了。留着它们只会让「存活」看起来像缺口。
 
+### 两个当场踩到的
+
+一是**只改 `gate` 不改 `command` 等于没改**：我把三条变异的 gate 指到新用例，复跑仍是 `survived`——因为它们的 `command` 还在跑旧测试文件，而那个文件根本不执行被变异的代码。gate 决定「能不能归因」，command 决定「谁会红」，两者必须一起去改。
+
+二是**又一次 CRLF 污染**：`lib/execution/host-smoke.js` 被带进暂存区，pre-commit 的锚点检查报 `terminate-without-escalation: the anchor moved`。还原要 `git show HEAD:<path> > <path>` **再 `git add`**——只还原工作区不重建索引，状态仍是 `MM`，检查照样红。
+
 ### 一条仍然存在的限制
 
 `anchor-cache` 的门禁是**只返回退出码**的脚本（`detail` 一直是 `exit 1`），它没有任何文本可供归因。把 gate 写成 `exit 1` 能让数字变 0，但那是拿报告的措辞当证据——所以留着它并写明：**这条变异能证明「脚本拒绝了」，不能证明「哪条断言拒绝了」**。要它变绿，得先让那个脚本在失败时打印原因。
