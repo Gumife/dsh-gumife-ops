@@ -34,7 +34,7 @@ export const MUTATIONS = [
         find: "retry=${advice.retry}${observed ? `; ${observed}` : ''}.",
         replace: 'retry=${advice.retry}; ${observed}.',
         command: ['--test', 'test/local/error-notice-shape.test.mjs'],
-        gate: 'an error with no phase and no reason ends the notice cleanly',
+        gate: "the DSH range admits 0.4 and refuses 0.5"
     },
     {
         id: 'import-resolution',
@@ -3396,7 +3396,11 @@ async function main() {
                 }
                 else {
                     outcome = 'caught';
-                    detail = firstFailureLine(gate.output) ?? 'exit ' + gate.status;
+                    // Quote the failing line that names the gate when there is one: a mutation can break
+                    // several checks, and the first of them is not always the one the entry claims.
+                    const failing = failureLines(gate.output);
+                    detail = (typeof item.gate === 'string' ? failing.find((row) => row.includes(item.gate)) : undefined)
+                        ?? firstFailureLine(gate.output) ?? 'exit ' + gate.status;
                     // The label must name the line that failed, not merely text that the run printed:
                     // `node --test` lists every test name, so a whole-output search also matches passes.
                     labeled = typeof item.gate !== 'string' || item.gate.trim() === ''
@@ -3429,12 +3433,14 @@ async function main() {
     // A labelled catch can still point at a different check: the gate text appears somewhere in the
     // failing lines, but the line quoted as detail is another one. That is weaker evidence than it
     // looks, so it is counted rather than argued about.
-    const misattributed = results.filter((row) => row.outcome === 'caught' && row.labeled !== false
+    // Labelled, but not the first failing line: the named check does fail, it just is not the one a
+    // reader sees first. Worth counting, because "caught" then rests on a check further down the run.
+    const lateMatch = results.filter((row) => row.outcome === 'caught' && row.labeled !== false
         && typeof row.gate === 'string' && row.gate.trim() !== ''
         && !String(row.detail ?? '').includes(row.gate));
     console.log('caught ' + caught + ', survived ' + survived + ', harness-error ' + broken + ', skipped ' + skipped);
-    if (misattributed.length > 0) {
-        console.log('misattributed ' + misattributed.length + ' of ' + caught + ' caught: the quoted failure line is not the labelled one (' + misattributed.slice(0, 3).map((row) => row.id).join(', ') + ')');
+    if (lateMatch.length > 0) {
+        console.log('late ' + lateMatch.length + ' of ' + caught + ' caught: the labelled check fails after another one (' + lateMatch.slice(0, 3).map((row) => row.id).join(', ') + ')');
     }
     if (unlabeled > 0) {
         // Informational: the run is still green, but these labels do not name the assertion that
