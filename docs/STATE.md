@@ -45,6 +45,7 @@ As of: 2026-12-27T20:20
 | 加了 export 没动预算 | `public-surface.test.mjs`（pre-commit 跑） |
 | 把「套件被跳过」当成「套件通过」 | stamp 时间戳；升级/改树后必须 `--force` |
 | 变异体的 `gate` 只是转述、不是断言原文 | 变异器报 `unlabeled`（当前 13/156，属已知） |
+| 改了 `scripts/` 或 `test/` 的文件后忘了重跑 `state-numbers` | 它在 CI 上红（本地漏跑就发现不了）；改完立刻跑一次 |
 | 文件末尾无换行时 `>>` 追加会粘到最后一行（台账、文档都中过） | 写后 `tail -1` 看有没有粘连；必要时先补换行 |
 
 ## 已关闭（别重做）
@@ -77,7 +78,7 @@ js_lines 38974
 rust_files 191
 rust_lines 52086
 aux_files 356
-aux_lines 35539
+aux_lines 35544
 mutations 161
 test_files 306
 tracked_files 1410
