@@ -1,0 +1,56 @@
+/**
+ * One command that answers "where is this repository right now" without reading history.
+ *
+ * It exists because a long session loses detail: the same slips came back three times in one
+ * afternoon (a ledger row without the audit-doc name, a hand-written line count, a commit made
+ * after running only part of the gates). None of those are knowledge problems -- they are things
+ * that must be read off the tree instead of remembered. Everything here is measured now.
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(fileURLToPath(import.meta.url), '..', '..');
+const read = (rel) => { try { return readFileSync(join(ROOT, rel), 'utf8'); } catch { return ''; } };
+const git = (args) => { try { return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+
+const lines = [];
+const say = (label, value) => lines.push(String(label).padEnd(22) + String(value));
+
+say('head', git(['log', '-1', '--format=%h %s']) || '(no commits)');
+say('branch', (git(['status', '--porcelain=v1', '-b']).split(String.fromCharCode(10))[0] || '').trim());
+const dirty = git(['status', '--porcelain']).split(String.fromCharCode(10)).filter(Boolean).length;
+say('uncommitted', dirty === 0 ? 'none' : dirty + ' path(s)');
+say('tags', (git(['tag', '--points-at', 'HEAD']) || '(none on HEAD)'));
+
+const gates = ['check', 'check-js-ranges', 'check-rust', 'check-aux'];
+const failed = [];
+for (const gate of gates) {
+    try { execFileSync(process.execPath, [join(ROOT, 'ops-coverage', gate + '.mjs')], { cwd: ROOT, stdio: 'ignore' }); }
+    catch { failed.push(gate); }
+}
+say('ledger gates', failed.length === 0 ? gates.length + ' of ' + gates.length + ' pass' : 'FAILED: ' + failed.join(', '));
+
+const mutations = (read('scripts/mutate-gates.mjs').match(/^\s{8}id: '/gm) || []).length;
+const suites = existsSync(join(ROOT, 'test', 'local')) ? readdirSync(join(ROOT, 'test', 'local')).filter((n) => n.endsWith('.test.mjs')).length : 0;
+say('mutations / suites', mutations + ' mutations, ' + suites + ' test files');
+
+// A commit hash goes stale the moment it is committed; a timestamp ages honestly, so the note
+// says when it was written and this counts the commits since. Past a handful, re-read the note
+// instead of trusting it.
+const state = read('docs/STATE.md');
+const declared = (state.match(/^As of: (\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/m) || [])[1];
+if (!state) say('STATE.md', 'MISSING -- docs/STATE.md is the resume card');
+else if (!declared) say('STATE.md', 'no "As of: YYYY-MM-DDTHH:MM" line -- drift cannot be detected');
+else {
+    let since = '?';
+    try { since = execFileSync('git', ['rev-list', '--count', '--since=' + declared, 'HEAD'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { }
+    say('STATE.md', since + ' commit(s) since ' + declared + (Number(since) > 3 ? ' -- re-read it' : ''));
+}
+
+console.log(lines.join(String.fromCharCode(10)));
+console.log('');
+const after = state.split('## Next')[1];
+const next = after === undefined ? '' : after.split('## ')[0];
+if (next && next.trim()) console.log('next, from docs/STATE.md:' + String.fromCharCode(10) + next.trim());

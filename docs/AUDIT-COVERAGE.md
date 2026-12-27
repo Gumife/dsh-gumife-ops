@@ -2140,3 +2140,11 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/panel-paths.test.mjs`（58 行，read）
 
+
+## 第 114 轮：把记忆外置成命令
+
+同一批疏漏在一个下午重复出现三次（台账行漏点名、手写行数、只跑部分门禁）。它们不是知识问题，而是**必须从树上读、不该记**的东西。于是新增 `scripts/session-brief.mjs`（一次命令给出 HEAD/分支/未提交/四道门禁/变异数/测试文件数/状态卡漂移）与 `docs/STATE.md`（开工卡：不变量、常用命令、反复踩的坑对照表、下一步）。
+
+- `scripts/session-brief.mjs`（56 行，read）
+- `test/local/state-card.test.mjs`（25 行，read）
+

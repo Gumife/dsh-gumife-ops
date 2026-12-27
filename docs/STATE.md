@@ -1,0 +1,50 @@
+# 状态卡
+
+As of: 2026-12-27T20:20
+
+新会话、或长上下文里开始失去细节时：先跑 `node scripts/session-brief.mjs`，再读这里。
+它给的是**现场测量**（HEAD、门禁、变异数、测试文件数、状态卡漂移），比这份文字权威；两者冲突时信命令。
+
+## 这是什么
+
+`dsh-gumife-ops`：DSH 的 ops 工具插件，**活体插件**——profile 里是 `link:` 软链，源码在此目录，运行在 DSH 里。
+不改名、不移动、不归档；改动重启宿主即生效。
+
+## 不变量
+
+- 任一改动都要：四道台账门禁全 0 + CI 绿。只跑「自己关心的那个测试」不算验证。
+- 新文件先 `git add` 再跑门禁（`check-aux` 用 `git ls-files` 取文件集，未跟踪等于不存在）。
+- 台账行数**不手写**：跑 `node ops-coverage/fix-ledgers.mjs --apply`，再补 basis 文字。
+- 新测试文件要两处登记：`ops-coverage/manifest-aux.csv` 一行 + `docs/AUDIT-COVERAGE.md` 点名。
+- 新门禁必须配变异体；锚点单行 ≤120 字符；一个变异只跑一个测试文件。
+- 修 bug 必须能被测试抓住：改完把修复撤掉，看它是否变红。
+
+## 常用命令
+
+| 目的 | 命令 |
+|---|---|
+| 当前事实 | `node scripts/session-brief.mjs` |
+| 四道门禁 | `node ops-coverage/check.mjs` 等四条（check / check-js-ranges / check-rust / check-aux） |
+| 全量套件 | `node scripts/verify-suite.mjs --force` —— 不加 `--force` 会复用 stamp，升级后必须加 |
+| 变异自检 | `node scripts/mutate-gates.mjs`（要求工作区干净）；`--only <id>` 单跑 |
+| 0.4 前置 | `node scripts/dsh-04-preflight.mjs` |
+| 交付门 | `powershell -NoProfile -ExecutionPolicy Bypass -File ../verify.ps1` |
+
+## 反复踩过的坑 → 谁抓
+
+| 坑 | 抓住它的东西 |
+|---|---|
+| 新文件忘 `git add` / 忘在审计文档点名 | `check-aux`（pre-commit 也跑） |
+| 手写台账行数写错 | `check-js-ranges` + `fix-ledgers` |
+| 提交前只跑了部分测试 | CI 的 suite job；本地用 `verify-suite --force` |
+| 断言恒真或恒假（永不失败） | 变异器：对应变异体会显示 survived |
+| 一个变异名两个测试文件 | `oneFileViolations`，harness 直接 exit 2 |
+| 锚点过长或多行 | `mutation-anchor-shape.test.mjs` |
+| 加了 export 没动预算 | `public-surface.test.mjs`（pre-commit 跑） |
+| 把「套件被跳过」当成「套件通过」 | stamp 时间戳；升级/改树后必须 `--force` |
+
+## Next
+
+- 变异覆盖：`lib/` 仍有约 170 个文件零变异；密度最高的是生成物 `client.js` 与已判不可测的两个模块。
+- 已判结构性不可测：`publication/ptc.js`、`discovery/controller.js`（判据在 `docs/VERIFICATION-INVENTORY.md`）。
+- 0.4 运行时：套件已在 `0.4.0-rc.1` 全绿（1402 项）；面板 remote 未验，需人眼看 UI。
