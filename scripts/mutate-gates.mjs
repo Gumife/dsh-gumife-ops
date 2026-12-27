@@ -1119,6 +1119,15 @@ export const MUTATIONS = [
         exit: 1,
         gate: 'the 0.4 preflight reads both ranges and refuses to contradict itself',
     },
+    {
+        id: 'hook-hooks-path-trusted',
+        what: 'the hook check stops comparing core.hooksPath, so an inert hook reads as installed',
+        file: 'scripts/check-hook-installed.mjs',
+        find: 'if (actual !== expected)',
+        replace: 'if (false)',
+        command: ['--test', 'test/local/workspace-hook.test.mjs'],
+        gate: 'a hook that git will not look at is inert, and the answer says which value it found',
+    },
 ];
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');

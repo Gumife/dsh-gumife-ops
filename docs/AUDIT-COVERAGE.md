@@ -2068,3 +2068,11 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/check-release-contract.test.mjs`（77 行，read）
 
+
+## 第 102 轮：hook 检查下沉进仓库（C 级 → A 级）
+
+`verify.ps1` 的 hook 检查此前只能在活体机器上人工观察。判定逻辑现移到 `scripts/check-hook-installed.mjs`，配真仓库单测与一条变异体（`hook-hooks-path-trusted`）；`verify.ps1` 改为调用它，无 node 时保留内联兜底（这是两处实现并存的唯一理由，已写在代码注释里）。12 项输出未变。
+
+- `scripts/check-hook-installed.mjs`（54 行，read）
+- `test/local/workspace-hook.test.mjs`（67 行，read）
+

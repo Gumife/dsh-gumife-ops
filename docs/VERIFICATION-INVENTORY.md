@@ -40,7 +40,7 @@
 | `credits report entry is missing` / `modules are missing` | `credits-expiry-report/` 被清理 | 需要删活体依赖的文件 |
 | `source.json names no script` / `points at a missing script` / `is unreadable` | `~/.dsh/credits-expiry/source.json` 被改坏 | 改的是用户配置 |
 | `dsh-ops doctor is missing` / `doctor failed` | `bin/dsh-ops.mjs doctor` 消失或报错 | doctor 本身有 A 级变异（3 条），但「缺失」这一支没有 |
-| `pre-push hook is missing` / `core.hooksPath is ... not '.githooks'` | 钩子被删或 hooksPath 被改 | **理论上可构造**：删除仓库内 `.githooks/pre-push` 或改本地 git config 都能触发；未纳入是因为它测的是「仓库外的 verify.ps1」，而变异器只跑仓库内命令 |
+| `pre-push hook is missing` / `core.hooksPath is ... not '.githooks'` | 钩子被删或 hooksPath 被改 | **已升级为 A 级**：判定逻辑搬到 `scripts/check-hook-installed.mjs`，有真仓库单测 + 变异体 `hook-hooks-path-trusted`；`verify.ps1` 仅调用它（无 node 时保留内联兜底） |
 | `the repository gate script is missing` / `repository gates failed` | `scripts/verify-suite.mjs` 消失或红 | 后者由 A 级变异间接覆盖（套件红时它必红） |
 
 ## 四、结论与建议
