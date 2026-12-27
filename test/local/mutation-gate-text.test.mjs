@@ -39,14 +39,16 @@ function collect(directory, out = []) {
     return out;
 }
 
-export function labelProblems(labels, corpus, minLength = MIN_LENGTH) {
+export function labelProblems(labels, corpus, fileNames = new Set(), minLength = MIN_LENGTH) {
     const problems = [];
     for (const item of labels) {
         const gate = item?.gate;
         if (typeof gate !== 'string' || gate.trim() === '') problems.push(`${item?.id} has no label`);
         else if (/[\r\n]/u.test(gate)) problems.push(`${item.id} label spans lines`);
         else if (gate.trim().length < minLength) problems.push(`${item.id} label is too short to be evidence`);
-        else if (!corpus.includes(gate)) problems.push(`${item.id} label exists nowhere in the code`);
+        // A file-scope failure prints the test file, not an assertion, so the file's own name is
+        // the only honest label available there; it still has to be a file that exists.
+        else if (!corpus.includes(gate) && !fileNames.has(gate)) problems.push(`${item.id} label exists nowhere in the code`);
     }
     return problems;
 }
@@ -70,8 +72,9 @@ test('the rule accepts a label that names a real sentence and rejects the rest',
         { id: 'multi', gate: 'a real sentence\nwith a second line' },
         { id: 'empty', gate: '   ' },
         { id: 'missing' },
+        { id: 'byFile', gate: 'a.test.mjs' },
     ];
-    const problems = labelProblems(samples, 'a real sentence from the output and more');
+    const problems = labelProblems(samples, 'a real sentence from the output and more', new Set(['a.test.mjs']));
     assert.deepEqual(problems, [
         'short label is too short to be evidence',
         'absent label exists nowhere in the code',
@@ -81,6 +84,8 @@ test('the rule accepts a label that names a real sentence and rejects the rest',
     ]);
 });
 
+const testFileNames = new Set(files.filter((file) => file.startsWith(path.join(ROOT, 'test'))).map((file) => path.basename(file)));
+
 test('every label in the table survives the rule', () => {
-    assert.deepEqual(labelProblems(MUTATIONS, corpus), []);
+    assert.deepEqual(labelProblems(MUTATIONS, corpus, testFileNames), []);
 });

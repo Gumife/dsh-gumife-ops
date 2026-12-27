@@ -3146,7 +3146,11 @@ read-files 补两处真正会漏的判定：
 
 ### 全量结果（2026-12-28）
 
-`caught 337, survived 0, harness-error 0, skipped 0`，`unlabeled 1 of 337`，`EXIT=0`。全量 `caught 328, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`（2026-12-28）。
+`caught 337, survived 0, harness-error 0, skipped 0`，`unlabeled 1 of 337`，`EXIT=0`。
+
+### 顺带被旧守卫拦下的一次
+
+把 `anchor-freshness-ignored` 的 gate 改成文件名之后，交付门红了：第 148 轮写的 `mutation-gate-text.test.mjs` 要求**标签文本必须出现在代码语料里**，而文件名不是语料。这不是误报——那条守卫问的是「这句话有人能打印吗」，文件名确实没被谁打印。改法是把「`test/` 下存在的文件名」也纳入合法标签集合，并在函数注释里写明理由：**文件作用域失败只能以文件命名**，否则这一类失败永远无法归因。全量 `caught 328, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`（2026-12-28）。
 
 7 条全部 `caught 1`。其中两条第一次是 `unlabeled`：我把 gate 写成表内标签（`a negative seq is refused (the identity case table)`），而 `node --test` 只打印用例名。**表驱动用例里的逐行标签不会出现在失败输出里**——gate 只能写用例名或断言原文，这条与前面几轮的归因教训是同一条。
 
