@@ -40,6 +40,10 @@ say('mutations / suites', mutations + ' mutations, ' + suites + ' test files');
 // says when it was written and this counts the commits since. Past a handful, re-read the note
 // instead of trusting it.
 const state = read('docs/STATE.md');
+// "Have I already done this?" is a lookup, not a memory: the closed list is counted here.
+const closedSection = state.split('## 已关闭')[1];
+const closedCount = closedSection === undefined ? 0 : (closedSection.split('## ')[0].match(/^- /gm) || []).length;
+say('closed items', closedCount === 0 ? 'none recorded' : closedCount + ' recorded (docs/STATE.md)');
 const declared = (state.match(/^As of: (\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/m) || [])[1];
 if (!state) say('STATE.md', 'MISSING -- docs/STATE.md is the resume card');
 else if (!declared) say('STATE.md', 'no "As of: YYYY-MM-DDTHH:MM" line -- drift cannot be detected');

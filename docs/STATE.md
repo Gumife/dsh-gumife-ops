@@ -47,6 +47,19 @@ As of: 2026-12-27T20:20
 | 变异体的 `gate` 只是转述、不是断言原文 | 变异器报 `unlabeled`（当前 13/156，属已知） |
 | 文件末尾无换行时 `>>` 追加会粘到最后一行（台账、文档都中过） | 写后 `tail -1` 看有没有粘连；必要时先补换行 |
 
+## 已关闭（别重做）
+
+每条一句：做了什么 / 何时 / 谁在守。判断「这事是不是已经做过」先看这里。
+
+- 四条 flaky CI 断言（treeKey 亚毫秒、resident-binary 预算、verify-suite 时钟、manager-inventory junction）— 2026-12-27 — 各自测试 + CI 门禁
+- 四道台账门禁下沉进仓库并接进 CI，且证明它真能拦住坏台账（探针 run 52040674793 红）— 2026-12-27 — pre-push 钩子 + CI 的 Ledger gates
+- 变异器加固：变异体必须可解析、一个变异只跑一个测试文件、unlabeled 归因、锚点形状限制 — 2026-12-27 — 五个专项测试
+- DSH 0.4 适配：engines 区间、服务键保持点号、preflight 七项、0.4.0-rc.1 上套件 1402 项全绿 — 2026-12-27 — preflight + CI
+- 活文档防腐：路径引用门禁、数字单一来源、FORK-NOTES 只当历史读 — 2026-12-27 — 两个门禁测试
+- 结果缓存回收的误删风险：五条变异（软链、win32 uid、陌生条目、根预算、陌生名字）— 2026-12-27 — 三条 GC 测试
+- 交付门已打开并实测能在回合停下拦住故意种的失败；profile 里一条 stale bashPath 与整行幽灵 dsh-ops-local 已删 — 2026-12-27 — delivery-gate + verify.ps1
+- ops_glob / ops_grep 在 0.4.0-rc.1 上实调通过（43 命中 / 30 文件，与升级前一致）— 2026-12-27 — 记录在 0.4 落地文档
+
 ## Next
 
 - 变异覆盖（2026-12-27 实测，算法＝按 `MUTATIONS` 的 `file` 字段计数）：`lib/` 287 个文件里 **61 个有变异（21%）**、226 个零变异。密度最高：`publication/ptc.js` 100、`client.js` 81（生成物）、`discovery/controller.js` 45、`cli/niubash-payload.js` 44、`disk/measure.js` 36、`panel/collect.js` 36。前两个已判结构性不可测，其余按后果挑。
