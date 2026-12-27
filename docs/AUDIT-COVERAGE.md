@@ -3231,3 +3231,26 @@ read-files 补两处真正会漏的判定：
 
 `caught 353, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行。
 
+## 第 169 轮：`gate` 决定谁能归因，`command` 决定谁能出声
+
+`lib/shells/job-wait-guidance.js`（114 行 / 53 个判定）已有 `sleep-guard.test.mjs`，但只覆盖两个阈值与几条形状。这轮仍用「先挂变异」：六条分别打在单位乘法、非字符串入参、`sudo` 前缀、PowerShell 毫秒、两个阈值边界。
+
+### 六条都抓住了，却一条都说不出抓的是谁
+
+首跑六条全是 `caught (unlabeled) ✖ test\local\sleep-guard.test.mjs`——失败落在**文件作用域**。原因不是变异有问题，而是该文件用自定义 `check(name, fn)` + `PASS/FAIL` 打印，而登记的命令是 `node --test <file>`：包装层只把自制输出当测试的 stdout，失败时只报文件名。
+
+改法两步：
+
+1. `command` 改成直接运行文件，自定义 harness 的 `FAIL  <name>: …` 才会出现在输出里；
+2. `gate` 不再靠猜。逐条「施加 → 直接跑 → 取第一条 FAIL 名 → 还原」，把真实名字抄回表里。六条全部归因。
+
+### 一条归因机制的边界，值得写清
+
+`labeled` 的含义是「这句台词在输出里出现过」，不是「详情那一行就是它」。本轮有两条的 `detail` 显示的是另一个检查的失败行或一行 `PASS`（例如 `sleep-unit-ignored` 的详情是 `FAIL the denial threshold is five seconds and inclusive`），而 gate 指向的 `posix sleeps parse to seconds` 确实在输出里。
+
+所以 `unlabeled` 归零证明的是「每条台词都能被找到」，**不证明「详情即归因」**。要后者，得把判据从 `output.includes(gate)` 收紧成「`detail` 那一行里包含 gate」——这是变异器的下一步改造，记在这里而不是假装已做到。
+
+### 全量结果（2026-12-28）
+
+`caught 359, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行，`EXIT=0`。
+
