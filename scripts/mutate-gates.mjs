@@ -2575,7 +2575,7 @@ export const MUTATIONS = [
         find: "if (yes && !dryRun)",
         replace: "if (yes)",
         command: ['--test', "test/local/shell-manager-selection.test.mjs"],
-        gate: "the dry run outranks the confirmation",
+        gate: "a removal nobody confirmed is a preview, and the payload stays",
     },
     {
         id: "shell-removal-always-removed",
