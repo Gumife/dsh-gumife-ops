@@ -31,7 +31,7 @@ jobs:
   # without them, so a red run here now means the change is wrong, not that the runner is.
   suite:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -79,5 +79,23 @@ jobs:
           Get-Content $log
           if ($code -ne 0) {
             Get-Content $log -Tail 40 | ForEach-Object { Write-Host ('::error title=suite-tail::' + $_) }
+          }
+          exit $code
+      # The gates are only worth their output if each one can fail. This breaks the product
+      # on purpose 117 times and requires the named suite to go red for every one. A survivor
+      # means an assertion that cannot report, which is exactly how outcome-guidance.test.mjs
+      # counted a failure after its own exit and looked green for weeks. It runs here rather
+      # than in a job of its own because it needs the same staged payload, and it refuses a
+      # dirty tree so a failed restore is never mistaken for a passing gate.
+      - name: Every gate can fail
+        shell: pwsh
+        run: |
+          $env:PATH = "C:\Program Files\Git\usr\bin;C:\Program Files\Git\bin;" + $env:PATH
+          $log = Join-Path $env:RUNNER_TEMP 'mutate.log'
+          node scripts/mutate-gates.mjs *> $log
+          $code = $LASTEXITCODE
+          Get-Content $log -Tail 20
+          if ($code -ne 0) {
+            Select-String -Path $log -Pattern 'survived|harness-error|dirty tree' | ForEach-Object { Write-Host ('::error title=gates-can-fail::' + $_.Line) }
           }
           exit $code
