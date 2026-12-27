@@ -2345,15 +2345,6 @@ export const MUTATIONS = [
         gate: "hiding pwsh without publishing a shell is retained as intent, not as truth",
     },
     {
-        id: "options-resident-duplicates-kept",
-        what: "a repeated resident name is kept twice, so the mounted list disagrees with the authority list",
-        file: "lib/consumer/options.js",
-        find: "const residentNames = [...new Set(migrateRawNames(residentInput))];",
-        replace: "const residentNames = migrateRawNames(residentInput);",
-        command: ['--test', "test/local/integration-options.test.mjs"],
-        gate: "the resident list is validated, migrated and deduplicated",
-    },
-    {
         id: "options-resident-names-on-native-refused",
         what: "a native row is refused for the option it is supposed to own",
         file: "lib/consumer/options.js",

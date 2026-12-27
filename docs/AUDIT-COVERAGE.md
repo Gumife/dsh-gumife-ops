@@ -2346,6 +2346,8 @@ read-files 补两处真正会漏的判定：
 
 9 条：未知键被忽略 / 预设长度放宽一位 / `hidePwsh` 的 `&&` 改 `||` / resident 不去重 / Native 拒绝 residentNames / PTC 允许无 files / `ops_` 前缀放行 / 禁用的外部工具仍 always load / 关闭 discovery 时允许列表回落 `undefined`。
 
+其中「resident 不去重」一条单跑**存活**，并且是等价变异：`migrateRawNames` 本身就返回去重后的名字，遍历 `NATIVE_FILE_TOOLS` 也没有任何别名把两个不同输入映到同一目标，删掉 `new Set` 不改变任何可观察行为。条目已删除（9 → 8），那处 `Set` 作为冗余防御保留——不变量由测试端到端钉住，删掉这一层等于把保证寄托在另一个模块的内部实现上。
+
 ## 第 139 轮：合并测量与边界规则，两个都没人问过
 
 `lib/disk/measure.js`（290 行）里 `measureTree` / `measureFamily` 的预算与递归已被 `test/local/disk-measure-budget.test.mjs` 覆盖，但另外两件东西一条断言都没有：
