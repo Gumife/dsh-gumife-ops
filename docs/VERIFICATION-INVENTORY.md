@@ -109,3 +109,15 @@
 
 测试：`test/local/pre-commit-hook.test.mjs`；变异：`pre-commit-scratch-gate-dropped`。
 
+
+## 结构性不可测（判据与名单）
+
+判据：模块只导出一个 `mountXxx(root, config, gate)`，内部判定全部依赖宿主装配（fibers、`ptcRuntime`、`subprocess`、tools 注册），且**测试里对该导出的引用数为 0**。测它需要一套约 200 行的假宿主，而假宿主本身即未测代码——用未测代码验证未测代码只会得到更贵的错觉。
+
+| 模块 | 判定数 | 测试引用 |
+|---|---|---|
+| `lib/publication/ptc.js` | 100 | 0（`bash-selfheal` 只做源码文本断言） |
+| `lib/discovery/controller.js` | 45 | 0（`grep -rn mountDiscovery test/local` 无命中） |
+
+替代做法：把其中能独立成纯函数的部分抽出来测（已做：`requestedIndexQuery`、`ptcVisibility`、`requiredModeFor`、`proxyFor`）。
+
