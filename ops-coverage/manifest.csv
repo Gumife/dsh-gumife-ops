@@ -152,7 +152,7 @@ official-tool-catalog.js,12,read,all 12 lines: derived from the reviewed replace
 official-tool-config.js,33,read,all 33 lines: legacy hiding keys rejected, ops aliases refused
 official-tool-hiding.js,311,read,read all 311 lines: readiness/maskable plans, surface snapshot guard, guard waterfall, assemble verification, collapse handling
 panel/activity.js,14,read,directory closed file by file
-panel/collect.js,380,read,directory closed file by file
+panel/collect.js,385,read,directory closed file by file
 panel/config.js,77,read,directory closed file by file
 panel/events.js,156,read,directory closed file by file
 panel/fold.js,371,read,directory closed file by file

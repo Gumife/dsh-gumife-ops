@@ -237,7 +237,7 @@ lib/discovery/index.js,23,read,1-23
 lib/discovery/providers.js,90,read,1-90
 lib/discovery/ranking.js,14,read,1-14
 lib/panel/activity.js,14,read,1-14
-lib/panel/collect.js,380,read,1-380
+lib/panel/collect.js,385,read,1-385
 lib/panel/config.js,77,read,1-77
 lib/panel/events.js,156,read,1-156
 lib/panel/fold.js,371,read,1-371

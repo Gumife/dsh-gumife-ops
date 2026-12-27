@@ -2613,6 +2613,42 @@ export const MUTATIONS = [
         command: ['--test', "test/local/shell-manager-selection.test.mjs"],
         gate: "no executable means no engine, and a niu payload is named as one",
     },
+    {
+        id: "panel-sealed-log-reopened",
+        what: "a log that was already sealed accepts new events again, so the ceiling it recorded becomes advice",
+        file: "lib/panel/collect.js",
+        find: "if (state.capped || state.queueCapped) {",
+        replace: "if (state.queueCapped) {",
+        command: ['--test', "test/local/panel-cap-resume.test.mjs"],
+        gate: "a log that was already sealed is never reopened for appending",
+    },
+    {
+        id: "panel-seal-marker-repeated",
+        what: "every dropped event writes its own seal marker, so the log grows with the session it was supposed to bound",
+        file: "lib/panel/collect.js",
+        find: "if (state.openFailed || state.capped)",
+        replace: "if (state.openFailed)",
+        command: ['--test', "test/local/panel-cap-resume.test.mjs"],
+        gate: "a log that reaches its byte ceiling is sealed once, and the rest is counted",
+    },
+    {
+        id: "panel-resume-forgets-size",
+        what: "a resumed log forgets the bytes it already holds, so the next session appends past the ceiling",
+        file: "lib/panel/collect.js",
+        find: "state.size = prior.size;",
+        replace: "state.size = 0;",
+        command: ['--test', "test/local/panel-cap-resume.test.mjs"],
+        gate: "a resumed log close to the ceiling seals on the next event instead of growing past it",
+    },
+    {
+        id: "panel-resume-forgets-seal",
+        what: "a resumed log forgets that it was sealed, so reopening it continues a log that already ended",
+        file: "lib/panel/collect.js",
+        find: "state.capped = prior.capped;",
+        replace: "state.capped = false;",
+        command: ['--test', "test/local/panel-cap-resume.test.mjs"],
+        gate: "a log that was already sealed is never reopened for appending",
+    },
 ];
 
 /**

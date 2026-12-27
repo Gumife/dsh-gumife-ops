@@ -19,7 +19,6 @@
     "lib/kernel/result-lifecycle.js": 50,
     "lib/niubash/runtime.js": 70,
     "lib/official-tool-hiding.js": 66,
-    "lib/panel/collect.js": 95,
     "lib/panel/types.js": 63,
     "lib/presets/ops-ptc/register.js": 106,
     "lib/profile-install.js": 81,
@@ -38,7 +37,7 @@
     "lib/tui/panel.js": 54,
     "lib/tui/result.js": 52,
     "scripts/dsh-04-preflight.mjs": 90,
-    "scripts/mutate-gates.mjs": 689,
+    "scripts/mutate-gates.mjs": 695,
     "scripts/release.mjs": 56,
     "bin/native-runtime.mjs": 70
   }

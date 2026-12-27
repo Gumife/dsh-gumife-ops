@@ -2814,3 +2814,31 @@ read-files 补两处真正会漏的判定：
 
 `shell-removal-ignores-dry-run` 第一次单跑是 **caught 但 unlabeled**：我把 gate 写成了断言文案（`the dry run outranks the confirmation`），而这条变异真正先打断的是同用例里更早的那条 `assert.ok(existsSync(directory))`。改成用例名后归因正常，`unlabeled` 回到 13——**gate 写用例名比写断言文案稳**：一条用例里可以有几个断言，先红的不一定是我以为的那个。
 
+## 第 146 轮：面板日志的封顶与续读，以及 stop() 丢掉已观察事件
+
+`lib/panel/collect.js`（381 行）的并发与查看器竞态早有测试（`panel-races`、`panel-viewer-retry`），但**日志自身的两条生命周期判定一条断言都没有**：封顶（越过 `maxSessionBytes` 时写一次标记、其余丢弃并计数）与续读（下一次宿主启动读到已封顶/已接近上限的日志该怎么继续）。两处判错的形态都是静默的：面板照常渲染，只是文档从此不再描述这个会话。
+
+### 一个真缺陷：`stop()` 先关闸再等写入
+
+`stop()` 原本是 `disposed = true; activity.stop(); flush().then(...)`。`activity.stop()` 之后，`activity.run()` 会在**调用时**就抛出取消——于是所有已排队但尚未落盘的写入（包括新会话的 header）全部变成静默的取消：**已经 observe 过的事件一个字节都没写**，日志文件根本不存在。
+
+它自己的注释写的是「Await all issued I/O before the loader reports this row disabled」，行为与注释相反。改成先 `flush()` 再 `activity.stop()`：已发出的写入全部落地，新事件在 `observe` 入口就被 `disposed` 挡住。
+
+证据是先红后绿：`after stop the collector starts no new session` 这条用例在修复前失败（日志 `undefined`），修复后通过。
+
+### 补了什么
+
+| 用例 | 钉住的判定 |
+|---|---|
+| 越过上限只封一次 | 日志里恰好一个 `capped` 标记；文档 `limits.truncated` 为真、`limits.droppedEvents` 大于 0 |
+| 已封顶的日志不再收事件 | 内容字节完全不变（续读时 `capped` 必须被记住） |
+| 接近上限的日志在下一个事件处封顶 | 续读必须把已有字节计入上限，否则会写穿 |
+| 报告函数抛错不影响采集 | `note()` 的 catch 真的兜住，事件照样落盘 |
+| stop 之后不再开新会话 | 且 stop 之前已捕获的内容仍在 |
+
+`test/local/panel-cap-resume.test.mjs`（132 行 / 5 个用例），文件系统、时钟、报告函数全部注入。
+
+### 变异
+
+4 条：已封顶仍收事件 / 每个丢弃事件都写一个封顶标记 / 续读忘掉已有字节 / 续读忘掉已封顶。`stop()` 那一处修复**没有**对应变异——`activity.stop()` 与 `flush()` 的先后是多行顺序，不满足单行锚点，它的红色证据只有那条先红后绿的用例。
+
