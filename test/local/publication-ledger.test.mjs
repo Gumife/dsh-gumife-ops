@@ -417,3 +417,30 @@ test('a padded sink path is trimmed, and a session id that is not a string is no
     assert.equal(sessionIdOf({ session: { id: 7 } }), undefined, 'a numeric id is not a session id');
     assert.equal(sessionIdOf({ session: { get id() { throw new Error('gone'); } } }), undefined);
 });
+// --- the switches and the breaker, probed rather than assumed ----------------
+
+test('true is the on switch, so it resolves to the default target and not a directory named true', () => {
+    const home = path.join(root, '.scratch', 'home-true-switch');
+    const fallback = publicationTarget({ DSH_HOME: home });
+    assert.equal(publicationTarget({ DSH_HOME: home, [PUBLICATION_LOG_ENV]: 'true' }), fallback);
+    assert.ok(path.isAbsolute(publicationTarget({ [PUBLICATION_LOG_ENV]: 'true' })));
+});
+
+test('a zero duration is still a duration, so the fastest pass is describable', () => {
+    const file = path.join(scratch(), 'zero.jsonl');
+    const log = createPublicationLog({ target: file });
+    assert.equal(log.record({ ...base, kind: 'timing', durationMs: 0 }), true);
+    assert.equal(lines(file)[0].durationMs, 0);
+});
+
+test('the sink closes after exactly the declared number of consecutive failures', () => {
+    const file = path.join(scratch(), 'breaker.jsonl');
+    let writes = 0;
+    const log = createPublicationLog({ target: file, write: () => { writes += 1; throw new Error('EBUSY'); } });
+    for (let attempt = 0; attempt < MAX_WRITE_FAILURES; attempt += 1)
+        assert.equal(log.record({ ...base, kind: 'error', reason: 'other' }), false, 'a write that throws is a refusal');
+    assert.equal(writes, MAX_WRITE_FAILURES);
+    assert.equal(log.record({ ...base, kind: 'error', reason: 'other' }), false, 'a closed sink declines');
+    assert.equal(writes, MAX_WRITE_FAILURES, 'and does not try to write again');
+});
+
