@@ -2317,3 +2317,19 @@ read-files 补两处真正会漏的判定：
 `policy-space-left-bare`（把空格加进可裸用字符类，于是含空格的参数不再加引号）第一次单跑是 **survived**。原因是我写的带空格 URL 用例 `https://example.com/a b'c` 里同时有单引号，无论空格算不算可裸用，都走加引号那条分支——测试通过了，但它证明的是一件无关的事。
 
 补一条「只有空格」的用例（`https://example.com/a b.bin`）之后，该变异立刻变红。这是这一轮最值得留下的证据：变异不是给旧代码补账，它当场抓出了本轮新写断言的盲区——而那条断言从写出来到被它抓住，中间只隔了一次 `--only`。
+
+## 第 132 轮：回收器只测了「坏的时候」，没测「好的时候」
+
+`lib/cli/niubash-payload.js`（416 行）里 `reclaimNiubashSiblings` 负责处理上一次安装留在 payload 旁边的兄弟目录：verified 的 staged 树可以复用、verified 的 previous 树可以恢复、其余删掉。此前的 21 条断言全在失败路径上（rename 被拒、remove 被拒仍报 failed），**干净路径一条没测**：dry run 会不会真动盘、非目录兄弟会不会被交给校验、`bytes` 有没有真的数出来、target 自己会不会被当成兄弟、父目录不存在时是空结果还是抛错。
+
+这一半同样要紧，因为它的失败是静默的：dry run 真的删东西，调用方只会看到一份「建议删除」的清单，然后照做；`bytes` 恒为 0，回收报告就永远显得免费。
+
+新增 `test/local/niubash-reclaim-decisions.test.mjs`（164 行 / 9 个用例），用模块本来就提供的 `verify`/`rename`/`remove`/`now`/`log` 注入点把每条决定分别逼出来，并顺带钉住一个顺序性质：staged 树先于 previous 树被决定。
+
+### 写测试时踩到的一个注入点语义
+
+`now` 是**数值**不是函数（默认 `Date.now()` 当场取值，随后 `now.toString(36)`）。我先按时钟函数传 `() => 36`，aside 名字变成 `.reclaim-() => 36`，`rename` 当场 ENOENT、决定回落成 kept——错误信息把注入点的语义说清楚了，这比读代码快。
+
+### 变异
+
+8 条：跳过 target 的规则取反 / dry run 真删 / aside 名用十进制 / staged 校验被忽略 / previous 校验被忽略 / `bytes` 恒 0 / 非目录兄弟照收 / 父目录不存在改为抛错。
