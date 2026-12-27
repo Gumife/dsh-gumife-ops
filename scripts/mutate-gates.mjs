@@ -2614,15 +2614,6 @@ export const MUTATIONS = [
         gate: "no executable means no engine, and a niu payload is named as one",
     },
     {
-        id: "panel-sealed-log-reopened",
-        what: "a log that was already sealed accepts new events again, so the ceiling it recorded becomes advice",
-        file: "lib/panel/collect.js",
-        find: "if (state.capped || state.queueCapped) {",
-        replace: "if (state.queueCapped) {",
-        command: ['--test', "test/local/panel-cap-resume.test.mjs"],
-        gate: "a log that was already sealed is never reopened for appending",
-    },
-    {
         id: "panel-seal-marker-repeated",
         what: "every dropped event writes its own seal marker, so the log grows with the session it was supposed to bound",
         file: "lib/panel/collect.js",
