@@ -1164,6 +1164,24 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/client-baseline.test.mjs'],
         gate: 'a baseline entry that no longer matches anything fails the check',
     },
+    {
+        id: 'ptc-visibility-failopen-dropped',
+        what: 'a failed probe stops keeping the official tool, so a step that could not resolve hides a tool instead of failing open',
+        file: 'lib/publication/replacements.js',
+        find: 'if (probeFailed)',
+        replace: 'if (false)',
+        command: ['--test', 'test/local/ptc-servability.test.mjs'],
+        gate: 'a failed probe keeps the official name for a PTC agent',
+    },
+    {
+        id: 'ptc-visibility-hides-while-unadmitted',
+        what: 'the admission flag stops gating the hide, so an unadmitted replacement hides the official tool it never replaced',
+        file: 'lib/publication/replacements.js',
+        find: 'const hidden = candidate && published !== undefined && admitted === true;',
+        replace: 'const hidden = candidate && published !== undefined;',
+        command: ['--test', 'test/local/ptc-servability.test.mjs'],
+        gate: 'an unadmitted replacement keeps the official name',
+    },
 ];
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
