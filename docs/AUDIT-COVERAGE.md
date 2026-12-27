@@ -2344,7 +2344,9 @@ read-files 补两处真正会漏的判定：
 
 ### 变异
 
-8 条：`?? ` 退回 `||` / `enabled` 类型检查失效 / 信封检测少一个条件 / `flag` 把 `undefined` 当 `null` / 预算下界放松到 `< 0` / 上限变成开区间 / 退役名单失效 / 预设表无条件解包。
+7 条：`?? ` 退回 `||` / `enabled` 类型检查失效 / 信封检测少一个条件 / `flag` 把 `undefined` 当 `null` / 预算下界放松到 `< 0` / 上限变成开区间 / 退役名单失效。全部单跑 `caught 1`。
+
+第 8 条（预设表无条件解包）单跑 **survived**，实测 `customPresets(undefined)` 与 `customPresets({})` 都返回 `{}`，`Object.hasOwn(input, 'presets')` 为假的唯一输入就是键不存在，所以这条改不动行为——按等价变异删除，不留成假欠账。
 
 八条单跑全部 `caught 1`，全量 `caught 201, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 201`，`EXIT=0`（2026-12-28）。
 

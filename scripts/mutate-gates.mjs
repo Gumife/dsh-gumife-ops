@@ -2065,15 +2065,6 @@ export const MUTATIONS = [
         command: ['--test', "test/local/merged-precedence.test.mjs"],
         gate: "a retired section is tolerated and then dropped",
     },
-    {
-        id: "merged-presets-always-unwrapped",
-        what: "the preset table is unwrapped even when the row has none, so an absent table becomes an empty one",
-        file: "lib/settings/merged.js",
-        find: "Object.hasOwn(input, 'presets')",
-        replace: "true",
-        command: ['--test', "test/local/merged-precedence.test.mjs"],
-        gate: "presets are only unwrapped when the row has them",
-    },
 ];
 
 /**
