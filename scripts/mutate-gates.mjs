@@ -2539,7 +2539,7 @@ export const MUTATIONS = [
         find: "                matchesRequestedBase: Boolean(baseSha && sha(pr.baseRefOid) === baseSha),",
         replace: "                matchesRequestedBase: Boolean(sha(pr.baseRefOid) === baseSha),",
         command: ['--test', "test/local/review-snapshot.test.mjs"],
-        gate: "with no verified base there is nothing to match, even when the SHAs would be equal",
+        gate: "mergeability keeps three states, and only a verified base may be matched",
     },
     {
         id: "snapshot-answer-reused-for-another-pr",
