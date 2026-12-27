@@ -28,8 +28,8 @@
 
 | 本插件实现 | 0.4 宿主同类 | 判断 |
 |---|---|---|
-| `ops_glob` / `ops_grep` + `ops-search`/`ops-index`/`ops-*-index` 四 crate | `dsh-tool-fs-search`：**ripgrep 二进制**支撑的 glob/grep | **真冲突**。唯一的护城河是 Windows 索引与 `ops_*` 命名一致性；性能上没有证据说本插件更快 |
-| `publication/replacements.js`（669 行）+ apply_patch 路径 | `dsh-fs-patch`：Codex 风格补丁解析 + LF 更新 + 结构化失配 | **可委托**。补丁解析是纯函数，没有本插件特有的语义 |
+| `ops_glob` / `ops_grep` + `ops-search`/`ops-index`/`ops-*-index` 四 crate | `dsh-tool-fs-search`：**ripgrep 二进制**支撑的 glob/grep | **实测不冲突**：同一棵树、同三组查询、各 3 次取最小——worker 84/84/82 ms vs rg 251/100/98 ms，命中数逐项相同（0/627/266）。**保留自建**，不再考虑交出 |
+| `publication/replacements.js`（669 行） | `dsh-fs-patch`：Codex 风格补丁解析 + LF 更新 + 结构化失配 | **待核**：读源码后发现该文件讲的是工具段的发布替换，不是补丁解析；补丁实现位置尚未定位到，不能按文件名推重叠 |
 | `ptc/batching-guidance.js`（693 行）+ `publication/ptc.js`（906 行） | `dsh-tool-registry-ptc`：PTC 执行、工具绑定、**SDK 提示生成**；`dsh-ptc-runtime`：抽象接缝 | **部分可委托**。提示生成应收手给宿主，`ctx.ptcRuntime` 已经是在吃的接缝 |
 | `execution/` 的 JS↔Rust 边界 | `dsh-fs-exec-host`（`ctx.fs` 规则）、`dsh-sandbox-policy` | 已在消费 `sandboxPolicy`/`fs`，边界本身保留 |
 | `ops_documents`（docx/pdf/table）、`ops_batch` | **无对应** | **必须留**。这是真正的差异点 |
@@ -61,7 +61,7 @@
 
 ## 7. 需要现在拍板的三件事
 
-**7.1 搜索要不要交出去**：交出去=减重最大但放弃 Windows 索引与 `ops_*` 一致性；不交=继续维护 4 个 crate 与 ripgrep 竞争。**建议先做实测对比**（同一棵树、同一批查询，比命中与耗时），用数据决定，不要凭直觉。
+**7.1 搜索要不要交出去 —— 已用数据定：不交。** 实测（`lib/` 287 文件，各 3 次取最小）：零命中 worker 84 ms / rg 251 ms；高频 84 / 100 ms；中频 82 / 98 ms，命中数 0/627/266 逐项相同。自建在同等查询下命中一致且更快（risident worker 摊薄了进程启动），所以「交出去换减重」的收益前提不成立。保留 4 个 crate 与 `ops_*` 一致性。
 
 **7.2 委托是否默认开启**：建议**按宿主版本开**（0.4 上默认委托、0.3 上默认自建），而不是按服务探测——探测成功但语义不同会造成难查的差异。
 
