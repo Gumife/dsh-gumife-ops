@@ -3026,6 +3026,12 @@ read-files 补两处真正会漏的判定：
 
 7 条：负数 `seq` 放行 / 负时间放行 / 可选字符串不校验 / 文本块计数不校验 / token 总数不校验 / `toolCalls` 不校验 / bucket 元素类型不校验。
 
+7 条全部 `caught 1`。其中两条第一次是 `unlabeled`：我把 gate 写成表内标签（`a negative seq is refused (the identity case table)`），而 `node --test` 只打印用例名。**表驱动用例里的逐行标签不会出现在失败输出里**——gate 只能写用例名或断言原文，这条与前面几轮的归因教训是同一条。
+
+### 全量结果（2026-12-28）
+
+`caught 316, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行，`EXIT=0`。
+
 ### 全量结果（2026-12-28）
 
 `caught 309, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行，`EXIT=0`。
