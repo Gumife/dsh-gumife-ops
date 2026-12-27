@@ -3071,7 +3071,30 @@ read-files 补两处真正会漏的判定：
 
 ## 第 158 轮：先让变异找出缺口，再写断言
 
-`lib/ptc/config.js`（57 行）已有五份测试引用，所以这一轮反过来做：先加 6 条针对「最可能没人测」的判定的变异，逐条单跑，**留下继续存活的就是缺口清单**，再只给缺口写断言。契约的一半（空行加载整个可加载目录）放在 `test/local/ptc-config-contract.test.mjs`。全量 `caught 328, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`（2026-12-28）。
+`lib/ptc/config.js`（57 行）已有五份测试引用，所以这一轮反过来做：先加 6 条针对「最可能没人测」的判定的变异，逐条单跑，**留下继续存活的就是缺口清单**，再只给缺口写断言。契约的一半（空行加载整个可加载目录）放在 `test/local/ptc-config-contract.test.mjs`。
+
+### 结果：六条全存活，但那是我的骨架在说话
+
+六条变异第一次单跑 **全部 survived**。这不是“仓库里没人测”，而是变异器的 `command` 只跑我那个骨架文件，骨架只有一条空行断言——**一条变异的证明边界是它点名的那个文件**，存活只说明「这个文件没断言它」。
+
+逐条判断后：
+
+| 变异 | 结论 |
+|---|---|
+| 去重被拆（`return [...new Set(migrated)]` → `migrated`） | **等价变异**：`migrateRawNames` 自己就去重，第二次 `Set` 是冗余的，已删除 |
+| win32 绝对路径检查被拆 | **在本机等价**：`path.isAbsolute` 在 Windows 上已覆盖盘符，该分支只有在 posix 宿主上才可分，已删除 |
+| 旧名不再迁移 / 索引路径带空白 / 零预算被保留 / `required` 无默认 | 真缺口，四条各补一条断言后全部 `caught 1` |
+
+四条断言分别钉住：`allowedTools: ['read_many']` 必须变成 `read_files`（迁移发生在目录校验之前）、`' tools.json'` 与 `'tools.json '` 与 `'a/../tools.json'` 三种写法各自被拒、`maxLoadedChars: 0` 解析为 `undefined`（关掉预算 ≠ 预算是 0）、`required` 缺省为 `false` 而不是 `undefined`。
+
+### 两次工具级事故，都值得记
+
+1. **把 pwsh 的 stdout 当文件内容回写，会把文件截成碎片**。`Get-Content -Raw` 的输出被宿主截成尾部，写回后 `scripts/mutate-gates.mjs` 第 1 行变成 `mjs"],`，`node --check` 直接报语法错。还原只能 `git show HEAD:<path> > <path>`，不能靠“我记得文件多大”。改文件一律用 `tools.edit` / `apply_patch`，不要经 stdout 往返。
+2. **锚点里的反斜杠在两层字符串里各吃一次**。源码是 `indexFile.split(/[\\/]/u)`，我写的 `find` 在模块运行时变成 `[\/]`（一个反斜杠），于是锚点永远不匹配；`mutation-anchors` 报的是「the anchor moved or became ambiguous」。换成一个不含转义的锚点（`path.win32.isAbsolute(indexFile)`）即解；结论是**含反斜杠的锚点要么写四层转义、要么换掉**。
+
+### 全量结果（2026-12-28）
+
+`caught 332, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`。全量 `caught 328, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`（2026-12-28）。
 
 7 条全部 `caught 1`。其中两条第一次是 `unlabeled`：我把 gate 写成表内标签（`a negative seq is refused (the identity case table)`），而 `node --test` 只打印用例名。**表驱动用例里的逐行标签不会出现在失败输出里**——gate 只能写用例名或断言原文，这条与前面几轮的归因教训是同一条。
 
