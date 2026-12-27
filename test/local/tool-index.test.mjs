@@ -50,6 +50,22 @@ test('structural garbage is refused with the document named', () => {
 test('the entry cap is enforced before the map runs', () => {
     const many = Array.from({ length: 257 }, (_, index) => entry({ id: 'id' + index }));
     assert.throws(() => parseToolIndex(doc(...many), 'fixture'), /256-entry limit/u);
+    const exact = Array.from({ length: 256 }, (_, index) => entry({ id: 'id' + index }));
+    assert.equal(parseToolIndex(doc(...exact), 'fixture').length, 256, 'exactly the cap is allowed; the limit is 256, not 255');
+});
+
+test('a symlinked document is refused even when it points at a valid one', () => {
+    withHome(home => {
+        fs.writeFileSync(path.join(home, 'real.json'), JSON.stringify(doc(entry({ id: 'mine', name: 'Mine', executor: 'stat' }))));
+        try {
+            fs.symlinkSync(path.join(home, 'real.json'), path.join(home, 'link.json'), 'file');
+        }
+        catch {
+            return;
+        }
+        assert.throws(() => loadToolIndex({ userFile: 'link.json' }), /symbolic link/u,
+            'a link decides which file the session trusts, so it is not read');
+    });
 });
 
 test('an unknown field is refused instead of ignored', () => {

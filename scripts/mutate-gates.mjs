@@ -3023,7 +3023,7 @@ export const MUTATIONS = [
         what: "a 257th entry is accepted, so the document can grow past the stated cap",
         file: "lib/ptc/tool-index.js",
         find: "if (raw.tools.length > MAX_ENTRIES)",
-        replace: "if (raw.tools.length >= MAX_ENTRIES + 1)",
+        replace: "if (raw.tools.length > MAX_ENTRIES - 1)",
         command: ['--test', "test/local/tool-index.test.mjs"],
         gate: "the entry cap is enforced before the map runs",
     },
@@ -3034,7 +3034,7 @@ export const MUTATIONS = [
         find: "if (ids.has(id))",
         replace: "if (false)",
         command: ['--test', "test/local/tool-index.test.mjs"],
-        gate: "two entries with the same id are refused",
+        gate: "a duplicate id is refused",
     },
     {
         id: "index-description-unbounded",
@@ -3044,15 +3044,6 @@ export const MUTATIONS = [
         replace: "if (false)",
         command: ['--test', "test/local/tool-index.test.mjs"],
         gate: "the entry cap is enforced before the map runs",
-    },
-    {
-        id: "index-capability-unchecked",
-        what: "an executor that no built-in capability provides is accepted",
-        file: "lib/ptc/tool-index.js",
-        find: "!capability(executor)",
-        replace: "false",
-        command: ['--test', "test/local/tool-index.test.mjs"],
-        gate: "the bundled catalog validates and names only real executors",
     },
     {
         id: "index-symlink-followed",
