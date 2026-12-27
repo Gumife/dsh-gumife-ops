@@ -2839,6 +2839,22 @@ read-files 补两处真正会漏的判定：
 
 `caught 294, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 294`，`EXIT=0`。
 
+## 第 148 轮：把「抓住了」变成「抓住的是哪一条」
+
+变异表长期挂着 `unlabeled 13`：这些变异确实让门禁变红，但失败输出里找不到登记的那句话，于是**修好之后没有任何人能用它论证某个行为被钉住了**。它不是数字问题，是证据质量问题——13 条一直没人动，因为它们「看着是绿的」。
+
+先按 `command` 把非测试门禁的 8 条挑出来单跑，逐条看真实失败首行，发现三种情况：
+
+| 情形 | 例子 | 处置 |
+|---|---|---|
+| 门禁自己就打印了决定性句子，只是 gate 写的是散文 | `type-drift` → `STALE … is declared but the module does not export it` | 把 gate 换成那句原文 |
+| 失败经错误模板抛出，文案稳定 | `release-provenance` → `Runtime provenance mismatch` | 同上 |
+| 测试是自定义 `ok()` 断言，失败行是 `FAIL <label>` | `credential-roots-memo-key` → `FAIL L24 a relative env entry resolves below home` | 手工施加变异跑一次，取到 label 再写进 gate |
+
+`preflight-ranges-disagree` 用 `NOT READY:` 前缀：原句带 `2 of 7 checks failed`，计数会随新增检查漂移，写死就等着下一次假红。**gate 里不写会变的数字。**
+
+结果：`unlabeled` 从 13 降到 9，全量 `caught 294, survived 0, harness-error 0, skipped 0`，`EXIT=0`（2026-12-28）。剩下的 9 条里至少 3 条是真缺陷——`bin/gen-tool-contracts.mjs --check`、`bin/check-silent-catches.mjs`、`bin/check-client.mjs` 在对应变异下**只 `exit 1`，一个字都不打印**。一个不说话的 CI 门禁，对操作者等于没有门禁；修它要改这三个脚本，不在本轮范围，记在这里作为下一步。
+
 ### 存活的那一条：我的用例只算得出一个数
 
 `sweep-bytes-last-wins`（把累加改成后写覆盖）第一次单跑 **survived**。原因不是代码没闸门，而是用例构造的一幕里两种算法同值：我摆的是「一个成功 + 一个失败」，失败那条根本不进累加，于是 `+=` 与 `=` 得到同一个数。补成「两个成功（3 与 4 字节）+ 一个失败」并断言总和 7，它才变红。
