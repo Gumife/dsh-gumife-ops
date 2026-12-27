@@ -80,7 +80,7 @@ As of: 2026-12-27T20:20
 
 ## Next
 
-- 变异覆盖：`lib/` 里多数文件仍是零变异。**总数与目标文件数只写在下方数字块**（`mutations` / `mutated_files`）——这里原先手写的「61 个、21%」已经落后两个文件，正是「别在别处复写数字」那条规矩的现成反例。按判定密度排，最该补的是 `publication/ptc.js`、`client.js`（生成物）、`discovery/controller.js`、`cli/niubash-payload.js`、`disk/measure.js`、`panel/collect.js`；前两个已判结构性不可测，其余按后果挑。`lib/execution/` 的 `wsl-paths.js` 与 `wsl-worker.js` 已在最近两轮补上。
+- 变异覆盖：`lib/` 里多数文件仍是零变异。**总数与目标文件数只写在下方数字块**（`mutations` / `mutated_files`）——这里原先手写的「61 个、21%」已经落后两个文件，正是「别在别处复写数字」那条规矩的现成反例。按判定密度排，最该补的是 `publication/ptc.js`、`client.js`（生成物）、`discovery/controller.js`、`disk/measure.js`、`panel/collect.js`、`panel/fold.js`；前两个已判结构性不可测，其余按后果挑。`cli/niubash-payload.js` 的回收器那半已覆盖（第 132 轮）；它的 tar 读取与清单校验只能经一枚与清单 SHA 相符的归档到达，而清单把归档的 SHA 与字节数钉在源码里，本机无法构造这样的归档——这一半属于**不可达**，不是没测。
 - 已判结构性不可测：`publication/ptc.js`、`discovery/controller.js`（判据在 `docs/VERIFICATION-INVENTORY.md`）。
 - 0.4 运行时：套件已在 0.4.0-rc.1 全绿（1402 项）；面板 remote 未验，需人眼看 UI。
 
