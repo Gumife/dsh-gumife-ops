@@ -2640,6 +2640,42 @@ export const MUTATIONS = [
         command: ['--test', "test/local/panel-cap-resume.test.mjs"],
         gate: "a log that was already sealed is never reopened for appending",
     },
+    {
+        id: "sweep-bytes-last-wins",
+        what: "the sweep reports the last reclaim size instead of the total it freed",
+        file: "lib/cli/pending-scratch.js",
+        find: "result.bytes += item.measuredBytes;",
+        replace: "result.bytes = item.measuredBytes;",
+        command: ['--test', "test/local/pending-sweep-failures.test.mjs"],
+        gate: "the reported byte total counts only what was actually freed",
+    },
+    {
+        id: "sweep-aside-decimal-clock",
+        what: "the aside name is built in decimal, so a retry looks for a name that was never created",
+        file: "lib/cli/pending-scratch.js",
+        find: "const aside = item.scratch + '.reclaim-' + now.toString(36);",
+        replace: "const aside = item.scratch + '.reclaim-' + now.toString(10);",
+        command: ['--test', "test/local/pending-sweep-failures.test.mjs"],
+        gate: "a refused remove rewrites the record onto the aside name, so the next sweep can retry",
+    },
+    {
+        id: "sweep-record-stays-on-removed-name",
+        what: "the rewritten record keeps naming the deleted directory, so the retry never finds the bytes",
+        file: "lib/cli/pending-scratch.js",
+        find: "scratch: aside,",
+        replace: "scratch: item.scratch,",
+        command: ['--test', "test/local/pending-sweep-failures.test.mjs"],
+        gate: "a refused remove rewrites the record onto the aside name, so the next sweep can retry",
+    },
+    {
+        id: "sweep-unverified-reported-kept",
+        what: "an unverified record is filed as kept, so the operator cannot see which entry was refused",
+        file: "lib/cli/pending-scratch.js",
+        find: "result.unverified.push(item.scratch);",
+        replace: "result.kept.push(item.scratch);",
+        command: ['--test', "test/local/pending-sweep-failures.test.mjs"],
+        gate: "an unverified record is reported with its reason and never deleted",
+    },
 ];
 
 /**

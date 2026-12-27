@@ -2814,6 +2814,27 @@ read-files 补两处真正会漏的判定：
 
 `shell-removal-ignores-dry-run` 第一次单跑是 **caught 但 unlabeled**：我把 gate 写成了断言文案（`the dry run outranks the confirmation`），而这条变异真正先打断的是同用例里更早的那条 `assert.ok(existsSync(directory))`。改成用例名后归因正常，`unlabeled` 回到 13——**gate 写用例名比写断言文案稳**：一条用例里可以有几个断言，先红的不一定是我以为的那个。
 
+## 第 147 轮：会删东西的那一段，两条失败路径没人走过
+
+`lib/cli/pending-scratch.js` 分两段：`planPendingSweep` 只出计划，`sweepPendingScratch` 真动手。计划段上一轮已补，执行段此前只有两条用例（目录消失 → 丢记录、正常越限 → 回收），**两条失败路径一条都没有**：
+
+| 路径 | 不测的后果 |
+|---|---|
+| `rename` 被拒 | 记录应当仍指向原目录；没人验证过它没被改写。改错的代价是下一轮去删一个不存在的地方，而原目录留在盘上再无人管 |
+| `remove` 被拒 | 记录必须改写指向 `.reclaim-<ts>`，旧记录必须删掉。少做一步：aside 里的字节再也无人问；多做一步（留下旧记录）：同一个目录被两份记录指认，下一轮一份报 gone、一份报可回收 |
+
+新增 `test/local/pending-sweep-failures.test.mjs`（132 行 / 5 用例），除这两条还钉住：未验证记录必须带着理由出现在 `unverified` 且字节不动、坏记录文件必须被点名、`bytes` 只累计真正释放的部分。
+
+其中「remove 被拒」那条是**端到端**的：失败 → 记录改写到 aside → 换一个可删的时钟再扫 → aside 被回收、记录清空、临时根目录只剩空壳。只有这条能证明「aside 名仍满足前缀与段数约束、因此对下一轮可见」，而不仅仅是记录字符串写对了。
+
+### 又一个注入点形状
+
+`sweepPendingScratch` 的 `now` 是**函数**（`(options.now ?? Date.now)()`），而 `reclaimNiubashSiblings` 的 `now` 是**数值**。同一周里我先按数值写过一次，这次又按数值写；两次报错都直白（`is not a function` / `.reclaim-() => 36`）。结论：**注入点形状只能读代码确认，不能沿用上一个模块的记忆**。
+
+### 变异
+
+4 条：`bytes` 后写覆盖 / aside 名用十进制 / 改写后的记录仍指向被删目录 / 未验证项记成 kept。
+
 ## 第 146 轮：面板日志的封顶与续读，以及 stop() 丢掉已观察事件
 
 `lib/panel/collect.js`（381 行）的并发与查看器竞态早有测试（`panel-races`、`panel-viewer-retry`），但**日志自身的两条生命周期判定一条断言都没有**：封顶（越过 `maxSessionBytes` 时写一次标记、其余丢弃并计数）与续读（下一次宿主启动读到已封顶/已接近上限的日志该怎么继续）。两处判错的形态都是静默的：面板照常渲染，只是文档从此不再描述这个会话。
