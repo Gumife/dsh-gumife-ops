@@ -72,7 +72,7 @@ import { test } from 'node:test';
 // against its literal spelling and each carried its own copy of that rule; the copy that judged
 // every level refused any path below an 8.3 short name, which is a GitHub Actions temporary
 // directory. One shared predicate is what the three call now.
-const BUDGET = 978;
+const BUDGET = 979;
 const IDENTIFIER = /[A-Za-z_$][A-Za-z0-9_$]*/g;
 const DECLARATION = /^export\s+(?:async\s+)?(?:function|class|const|let)\s+([A-Za-z0-9_$]+)/gm;
 

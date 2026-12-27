@@ -24,3 +24,14 @@ if [ -f "$gates/check.mjs" ] && command -v node >/dev/null 2>&1; then
 else
     echo '  skip  ledger gates -- no ops-coverage in this checkout, or no node'
 fi
+
+# The export budget is the gate that catches a widened lib surface, and it costs about 0.2 s.
+# Adding an export without bumping it is a mistake that only CI used to catch (proxyFor,
+# 2026-12-27), which is one push and five minutes too late to be useful.
+if [ -f test/local/public-surface.test.mjs ] && command -v node >/dev/null 2>&1; then
+    if ! node --test test/local/public-surface.test.mjs >/dev/null 2>&1; then
+        echo "pre-commit: the lib export surface changed and its budget did not" >&2
+        echo "pre-commit: run node --test test/local/public-surface.test.mjs to see which name" >&2
+        exit 1
+    fi
+fi
