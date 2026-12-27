@@ -39,13 +39,14 @@ As of: 2026-12-27T20:20
 | 新文件忘 `git add` / 忘在审计文档点名 | `check-aux`（pre-commit 也跑） |
 | 手写台账行数写错 | `check-js-ranges` + `fix-ledgers` |
 | 提交前只跑了部分测试 | CI 的 suite job；本地用 `verify-suite --force` |
-| 断言恒真或恒假（永不失败） | 变异器：对应变异体会显示 survived |
+| 断言恒真或恒假（永不失败） | 变异器：对应变异体会显示 survived。**survived ≠ 等价变异体**——先查测试是不是把两种返回路径看成了同一个（例：假 subprocess 抛错被函数内部 `catch` 吞成同一种回退，于是「被拒绝」与「准备失败」结果相同，六条断言全成永真） |
+| 拒绝类断言只断言「结果是 false」 | 必须同时断言**副作用没发生**（一次都没 spawn / 没写盘），并留一条正向对照证明夹具真能走到那一步 |
 | 一个变异名两个测试文件 | `oneFileViolations`，harness 直接 exit 2 |
 | 锚点过长或多行 | `mutation-anchor-shape.test.mjs` |
 | 加了 export 没动预算 | `public-surface.test.mjs`（pre-commit 跑） |
 | 把「套件被跳过」当成「套件通过」 | stamp 时间戳；升级/改树后必须 `--force` |
 | 变异体的 `gate` 只是转述、不是断言原文 | 变异器报 `unlabeled`（当前 13/156，属已知） |
-| 改了 `scripts/` 或 `test/` 的文件后忘了重跑 `state-numbers` | 它在 CI 上红（本地漏跑就发现不了）；改完立刻跑一次 |
+| 改了 `scripts/` 或 `test/` 的文件后忘了重跑 `state-numbers` | `pre-commit` 现在会跑（仅当暂存了 `scripts/`、`test/`、`docs/STATE.md`）；在此之前一个会话里漏跑过三次 |
 | 文件末尾无换行时 `>>` 追加会粘到最后一行（台账、文档都中过） | 写后 `tail -1` 看有没有粘连；必要时先补换行 |
 
 ## 证据等级（写进文档前先定位自己在这一栏）
@@ -75,7 +76,7 @@ As of: 2026-12-27T20:20
 
 ## Next
 
-- 变异覆盖（2026-12-27 实测，算法＝按 `MUTATIONS` 的 `file` 字段计数）：`lib/` 287 个文件里 **61 个有变异（21%）**、226 个零变异。密度最高：`publication/ptc.js` 100、`client.js` 81（生成物）、`discovery/controller.js` 45、`cli/niubash-payload.js` 44、`disk/measure.js` 36、`panel/collect.js` 36。前两个已判结构性不可测，其余按后果挑。
+- 变异覆盖：`lib/` 里多数文件仍是零变异。**总数与目标文件数只写在下方数字块**（`mutations` / `mutated_files`）——这里原先手写的「61 个、21%」已经落后两个文件，正是「别在别处复写数字」那条规矩的现成反例。按判定密度排，最该补的是 `publication/ptc.js`、`client.js`（生成物）、`discovery/controller.js`、`cli/niubash-payload.js`、`disk/measure.js`、`panel/collect.js`；前两个已判结构性不可测，其余按后果挑。`lib/execution/` 的 `wsl-paths.js` 与 `wsl-worker.js` 已在最近两轮补上。
 - 已判结构性不可测：`publication/ptc.js`、`discovery/controller.js`（判据在 `docs/VERIFICATION-INVENTORY.md`）。
 - 0.4 运行时：套件已在 0.4.0-rc.1 全绿（1402 项）；面板 remote 未验，需人眼看 UI。
 
@@ -90,8 +91,9 @@ js_lines 38974
 rust_files 191
 rust_lines 52086
 aux_files 360
-aux_lines 35942
+aux_lines 35946
 mutations 169
+mutated_files 80
 test_files 310
 tracked_files 1414
 ```

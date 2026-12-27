@@ -24,9 +24,12 @@ const gate = (name) => {
     return { files: Number(m[1]), lines: Number(m[2]) };
 };
 const git = (args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+// Read once: the row below counts how many distinct files the mutations reach, which is the number
+// the guidance in STATE.md used to restate by hand and had already fallen two files behind.
+const mutationSource = readFileSync(join(root, 'scripts', 'mutate-gates.mjs'), 'utf8');
 
 test('the declared numbers are the numbers the gates report', () => {
-    assert.ok(declared.size >= 9, 'the block must list every measured number, found ' + declared.size);
+    assert.ok(declared.size >= 10, 'the block must list every measured number, found ' + declared.size);
     const js = gate('check');
     const rust = gate('check-rust');
     const aux = gate('check-aux');
@@ -34,7 +37,8 @@ test('the declared numbers are the numbers the gates report', () => {
         js_files: js.files, js_lines: js.lines,
         rust_files: rust.files, rust_lines: rust.lines,
         aux_files: aux.files, aux_lines: aux.lines,
-        mutations: (readFileSync(join(root, 'scripts', 'mutate-gates.mjs'), 'utf8').match(/^\s{8}id: '/gm) || []).length,
+        mutations: (mutationSource.match(/^\s{8}id: '/gm) || []).length,
+        mutated_files: new Set([...mutationSource.matchAll(/^\s{8}file: '([^']+)'/gm)].map((m) => m[1])).size,
         test_files: readdirSync(join(root, 'test', 'local')).filter((n) => n.endsWith('.test.mjs')).length,
         tracked_files: git(['ls-files']).split('\n').filter(Boolean).length,
     };
