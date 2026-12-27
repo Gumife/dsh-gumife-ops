@@ -23,7 +23,6 @@
     "lib/presets/ops-ptc/register.js": 106,
     "lib/profile-install.js": 81,
     "lib/ptc/config.js": 68,
-    "lib/ptc/shell-file-work.js": 59,
     "lib/ptc/tool-index.js": 64,
     "lib/publication/native.js": 86,
     "lib/publication/providers.js": 51,
@@ -36,7 +35,7 @@
     "lib/tui/activity.js": 71,
     "lib/tui/panel.js": 54,
     "lib/tui/result.js": 52,
-    "scripts/mutate-gates.mjs": 710,
+    "scripts/mutate-gates.mjs": 730,
     "scripts/release.mjs": 56,
     "bin/native-runtime.mjs": 70
   }
