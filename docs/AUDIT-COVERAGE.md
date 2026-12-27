@@ -2169,3 +2169,10 @@ README 与 0.4 优化文档里的数字已过期（786 文件 / 1302 项 / 283 �
 
 - `test/local/state-numbers.test.mjs`（44 行，read）
 
+
+## 第 118 轮：陌生条目使整根不可回收
+
+`inspectRoot` 的保守策略此前无断言：root 里出现任何不认识的条目，整根判 `unknown`、不进候选、不删。补一条真树用例（干净根会被回收 vs 同一根多一个 `stray.txt` 就永不回收），配变异 `gc-stray-entry-skipped`。
+
+- `test/local/result-cache-gc-unknown-entry.test.mjs`（61 行，read）
+
