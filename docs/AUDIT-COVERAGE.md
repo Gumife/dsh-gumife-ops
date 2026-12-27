@@ -3254,3 +3254,27 @@ read-files 补两处真正会漏的判定：
 
 `caught 359, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行，`EXIT=0`。
 
+## 第 170 轮：让“抓住”与“抓的是哪条”用同一个定义
+
+上一轮结束时 `unlabeled` 已是 0，但仍见过两种残留：详情那一行有时是一行 `PASS`，有时是别的检查的失败行。根因是变异器里有两套“哪一行算失败”的定义：`failureLines()` 先取 `✖`/`not ok`/`FAIL ` 开头的行，`firstFailureLine()` 另写一遍、只认 `✖|not ok`，再回退到含 `stale|cannot|failed` 的任意行——于是自制 harness 的 `FAIL ` 行被跳过，回退又把 `PASS  a parser throw cannot block a command` 当成失败句（它含 `cannot `）。
+
+| 改动 | 之前 | 之后 |
+|---|---|---|
+| 详情取哪一行 | 第一条失败行 | **第一条含 gate 的行**，找不到才退回 |
+| 回退过滤 | 只排除 `✔` | 也排除 `ok `/`PASS ` |
+| 失败行定义 | 两处各写一遍 | `firstFailureLine` 复用 `failureLines()[0]` |
+
+### 新增 `late` 计数
+
+`late N of M caught`：标了 gate、但**命名的检查不是第一个失败的**。这不是缺点（那条检查确实红了），但它说明证据来自一次运行里的靠后位置，核实的人要往下看。
+
+第一版把它定义成“详情不含 gate”——详情改成优先含 gate 之后它恒为 0：判据绑在被改进的对象上，指标就失去意义。改为对**第一条**失败行计算，才重新有信息量。
+
+### 我自己写坏的两条
+
+把 `preflight-ranges-disagree` 的占位 gate（`NOT READY:`）改成真实 `FAIL` 名时，定位脚本从 `gate: ` 往后找，越过了条目边界，把 `error-notice-dangling-fact` 的 gate 覆盖成了别人的文案，`unlabeled` 从 1 变 2、两条指向同一个错误。改为按“下一个 `id:` 之前”定位后修正；顺带发现文件里 id 混用单双引号——只认双引号的搜索会静默跳过一半条目。
+
+### 全量结果（2026-12-28）
+
+`caught 359, survived 0, harness-error 0, skipped 0`，`unlabeled` 0，`late 20 of 359`，`EXIT=0`。20 不是待修清单，是一个可追踪的数字：要降它，得让每条变异的命名检查成为首个失败，或把命令收窄到只跑那一个用例。
+
