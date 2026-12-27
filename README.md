@@ -32,10 +32,10 @@
 起因很具体：记录「哪些行读过」的 CSV 被整文件重写过两次，每次都因读取被截断而少几十行，校验脚本当时还报 PASS。于是把「读没读过」做成可校验的东西。
 
 - [docs/AUDIT-REPORT.md](docs/AUDIT-REPORT.md)：修掉的缺陷、核对后撤回的判断、故意不动的观察项
-- [docs/AUDIT-COVERAGE.md](docs/AUDIT-COVERAGE.md)：786 个文件逐个点名
+- [docs/AUDIT-COVERAGE.md](docs/AUDIT-COVERAGE.md)：逐个文件点名（数量见 [docs/STATE.md](docs/STATE.md) 的实测块）
 - [docs/MAINTENANCE.md](docs/MAINTENANCE.md)：改哪里、跑什么、什么时候生效
 
-数字（脚本输出，不是质量证明）：JS 287 文件 / Rust 191 文件 / 其余 308 文件，共 786 个文件、约 12.2 万行，`partial` 与 `unread` 均为 0；本地套件 1302 项、0 失败。
+数字（脚本输出，不是质量证明）：文件数、行数、变异条数、测试文件数由 `node scripts/session-brief.mjs` 与四道门禁产出，逐项列在 [docs/STATE.md](docs/STATE.md) 的实测块里并由测试比对；`partial` 与 `unread` 均为 0。
 
 ## 跑起来
 

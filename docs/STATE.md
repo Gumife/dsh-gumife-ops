@@ -50,3 +50,20 @@ As of: 2026-12-27T20:20
 - 变异覆盖：`lib/` 仍有约 170 个文件零变异；密度最高的是生成物 `client.js` 与已判不可测的两个模块。
 - 已判结构性不可测：`publication/ptc.js`、`discovery/controller.js`（判据在 `docs/VERIFICATION-INVENTORY.md`）。
 - 0.4 运行时：套件已在 0.4.0-rc.1 全绿（1402 项）；面板 remote 未验，需人眼看 UI。
+
+## 实测数字
+
+下面是门禁与变异器的**输出**，不是质量结论。`test/local/state-numbers.test.mjs` 每次重算并逐项比对：
+改代码会让它红，改这里不会。别在别处复写这些数字。
+
+```
+js_files 287
+js_lines 38974
+rust_files 191
+rust_lines 52086
+aux_files 355
+aux_lines 35433
+mutations 156
+test_files 305
+tracked_files 1409
+```

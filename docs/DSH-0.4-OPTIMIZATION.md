@@ -22,7 +22,7 @@
 | 入度最高 | `policy.js` 38、`paths.js` 33、`capabilities/registry.js` 22、`publication/publication-ledger.js` 18 |
 | 最大文件 | `publication/ptc.js` 906、`bash-ipc.js` 806、`cli/provision-shells.js` 782、`cli/cache-reclaim.js` 703、`ptc/batching-guidance.js` 693、`delivery-gate/gate.js` 670、`publication/replacements.js` 669、`kernel/result-cache-gc.js` 627 |
 | Rust | 10 个 crate（ops-files / ops-search / ops-index / ops-win-index / ops-linux-index / ops-mac-index / ops-documents / ops-batch / ops-results / ops-protocol） |
-| 测试 | 283 个 test 文件 / 1316 项断言 |
+| 测试 | 见 `docs/STATE.md` 实测块（数字会变，不在此处复写） |
 
 ## 3. 与 0.4 能力的重叠矩阵
 

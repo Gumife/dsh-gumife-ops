@@ -2162,3 +2162,10 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/living-docs-paths.test.mjs`（NaN 行，read）
 
+
+## 第 117 轮：数字的唯一出处
+
+README 与 0.4 优化文档里的数字已过期（786 文件 / 1302 项 / 283 个测试文件）。不再手改，而是把数字集中到 `docs/STATE.md` 的实测块，由 `state-numbers.test.mjs` 每次重算比对；README 与优化文档改为引用它。
+
+- `test/local/state-numbers.test.mjs`（44 行，read）
+
