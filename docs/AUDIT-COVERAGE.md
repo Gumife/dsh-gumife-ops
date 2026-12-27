@@ -3024,7 +3024,24 @@ read-files 补两处真正会漏的判定：
 
 ### 变异
 
+
 7 条：负数 `seq` 放行 / 负时间放行 / 可选字符串不校验 / 文本块计数不校验 / token 总数不校验 / `toolCalls` 不校验 / bucket 元素类型不校验。
+
+## 第 156 轮：TUI 的结论阶梯，没有任何测试 import 过
+
+`lib/tui/result.js`（58 行 / 52 个判定）把一条工具结果翻译成 TUI 上显示的结论：`completed` / `planned` / `partial` / `error` / `rejected` / `unknown` / `unconfirmed`。grep 全仓没有一个测试文件 import 它——**两个方向都静默**：失败被报成完成，或真实结果被压成 `unconfirmed`（那一行什么都不说）。
+
+新增 `test/local/tui-result-outcome.test.mjs`（96 行 / 7 个用例）。重点钉三件事：
+
+| 判定 | 为什么值得钉 |
+|---|---|
+| 阶梯的次序 | `failed` 计数压过 `completed`、`unknown` 计数压过 `completed`；`unconfirmed` 是兜底而不是 `completed` |
+| 宿主的降级 | 宿主侧报错时 `completed` / `planned` 降为 `unconfirmed`，但 `error` 保持 `error`；嵌套调用只读 `data.isError`，且拿不到宿主元数据 |
+| 信封的形状 | 只有「单个文本块 + JSON 对象」算信封；空数组、两个块、非文本块、非法 JSON、数组、超过 64 KiB 全部 `unconfirmed` |
+
+### 变异
+
+6 条：任何工具都可解析 / 嵌套调用读宿主元数据 / 多块也当信封 / 计数不校验 / 错误码任意字符串 / 宿主失败不再降级 `planned`。
 
 7 条全部 `caught 1`。其中两条第一次是 `unlabeled`：我把 gate 写成表内标签（`a negative seq is refused (the identity case table)`），而 `node --test` 只打印用例名。**表驱动用例里的逐行标签不会出现在失败输出里**——gate 只能写用例名或断言原文，这条与前面几轮的归因教训是同一条。
 
