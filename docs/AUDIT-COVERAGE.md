@@ -2598,3 +2598,38 @@ read-files 补两处真正会漏的判定：
 ### 全量结果（2026-12-28）
 
 `caught 249, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 249`，`EXIT=0`。同时把 `mutation-coverage-ratchet` 挂进 pre-commit（`lib/`、`scripts/`、`ops-coverage/`、`test/` 有改动时跑）——上一轮就是因为覆盖变好但基线没重算，CI 才红了一次。
+
+## 第 141 轮：一个被删掉的文件，会让去重整段失效
+
+`lib/projections/native/read-observation.js` 决定“一条读取结果够不够格被判定为**内容未变、已在上下文里**”。它已有 14 条拒绝断言 + 渲染器一致性 + symlink，覆盖不算薄；但它门里的 `fileEvidence` 直接调 `lstatSync`，**没有兜底**。
+
+调用方 `read-dedup.js` 的 `finalizeContent` 整个包在 `try/catch` 里，`catch` 里做的是 `forget(exec.agent)`。于是：文件在“worker 读完、宿主 stat 之前”被删（开发中再常见不过），`observeRead` 抛出 → 落到 `catch` → **这个 agent 已经记录的全部读取身份被清空**。去重不会出错，它只是从此不再生效，而且没有任何提示。
+
+修法不是把调用方的 `catch` 写窄，而是让这一处自己回答“这个文件不算证据”：
+
+| 位置 | 之前 | 之后 |
+|---|---|---|
+| `fileEvidence` 的 `lstatSync` | 抛出，冒到调用方 | `try/catch` 捕获后 `return undefined` |
+
+方向是安全的：返回 `undefined` 只意味着“不做去重判定”，原始内容照常交给模型；它不会让任何内容被当成“未变”。
+
+### 顺带补上的：`read_files` 的批量资格一条没测
+
+既有测试全部走单文件（`ops_read_file`）。批量分支（`ops_read_files`）的资格规则——`status` 只认 `completed`/`partial`、`pending`/`failed` 必须为 0、`nextIndex` 必须等于条数、调用点名的 `files` 数量必须等于返回条数、任一兄弟不合格则整批不合格——**零断言**。补了 6 条拒绝 + 2 条接受（含 `partial` 只要没有欠账就允许）。
+
+### 变异存活第二次出现在同一处：夹具被别的守卫遮住
+
+5 条变异里 2 条先存活，原因都不是代码缺守卫：
+
+- `observation-batch-arg-count-loose`（`!==` 改成 `<`）只被“点名更少”那条用例拦住，反向（点名更多）没测——补一条“点名 3 个、只回 2 个”的用例后变红。
+- `observation-budget-truncation-ignored`（去掉 `TruncatedBy: output-budget` 判定）被**渲染器一致性**先拒：我的夹具把标记加在 `content` 上而没加在渲染结果上，于是这条检查根本没被走到。改成让渲染器自己产出该标记，两条检查才各归各位。
+
+**教训与上一轮同源**：夹具里叠两种失败，通过/失败都不说明任何事。
+
+### 诚实缺口：这道兜底没有对应变异
+
+`try/catch` 的锚点是多行的（`catch {` + `return;`），不满足“变异锚点单行 ≤120 字符”，所以没有 `caught` 证明它。它的红色证据只有测试本身（`a file that vanished between the read and the stat is not evidence, and does not throw`）——删掉兜底，那条用例会抛错而不是返回 `undefined`。记在这里，免得日后读数字的人以为这一处也有变异盯着。
+
+### 全量结果（2026-12-28）
+
+`caught 254, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 254`，`EXIT=0`。待补覆盖文件 39 条（`read-observation.js` 已覆盖，`mutate-gates.mjs` 阈值 590 → 609）。
