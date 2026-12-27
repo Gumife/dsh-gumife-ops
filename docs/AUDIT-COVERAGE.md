@@ -2190,3 +2190,10 @@ README 与 0.4 优化文档里的数字已过期（786 文件 / 1302 项 / 283 �
 
 - `test/local/doc-evidence-levels.test.mjs`（28 行，read）
 
+
+## 第 125 轮：WSL 路径换算与不透明游标
+
+`lib/execution/wsl-paths.js`（72 行 / 10 个判定）此前没有任何测试导入。补五条行为断言：UNC 形状与发行版尾段、驱动器盘符、跨发行版拒绝、游标身份绑定、超长与畸形游标拒绝。配三条变异。
+
+- `test/local/wsl-paths.test.mjs`（47 行，read）
+
