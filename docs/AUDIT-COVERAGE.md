@@ -2026,3 +2026,10 @@ lib/review/ 四个文件此前从未被测试执行过（coverage-gaps 实测 14
 GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是注入的，所以九组分支全部可以在无网络、无 git 的前提下判定：输入契约、去重、base 无法验证时 unknown、事件/head 不精确时不当作通过、任务列表截断、风险分类、GraphQL 错误与缺失 head SHA 都降级为 unknown、认领证据分级。
 
 - `test/local/review-snapshot.test.mjs`（151 行，read）
+
+## 第 97 轮：review CLI 包装与 pinned Bash 守卫
+
+两个入口此前从未被测试执行。`commandReview` 的失败面是用户离线时真正会遇到的那半边（子命令缺失/多余/不认识、缺 --repo），统一成一个 `REVIEW_SNAPSHOT_UNAVAILABLE` 信封且退出 1；成功返回与 64 KiB 预算需要真实 GitHub 答案，已在文件内注明未覆盖。`pinnedBashExecutable` 的四个拒绝分支（无候选且非必需、必需时给出补救命令、相对路径、摘要不符）全部可造，摘要比对是重点：按存在性放行会让错误的 bash 冒充 pinned。匹配摘要与 MSYS 兄弟缺失两支需要已置备的运行时，同样注明。
+
+- `test/local/review-cli.test.mjs`（42 行，read）
+- `test/local/shells-pinned.test.mjs`（38 行，read）
