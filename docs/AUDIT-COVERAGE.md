@@ -2001,3 +2001,8 @@ const f = await tools.ops_grep({ path: dir, pattern: 'nextOffset', outputMode: '
 
 - `test/local/dsh-release-compat.test.mjs`（78 行，read）
 
+
+### 更正（同一轮内推翻）：服务键保持点号
+
+上面说「客户端三个关联服务键改为 `remote:<ns>`」是错的，已回退。依据：`cordis@4.3.0/lib/index.js:228` 的 `normalizeServiceName` 把点号全部替换为冒号并在 `get()` 中调用，所以**点号在 4.3 上同样解析**；而本地运行的 `cordis@4.2.1` 完全没有冒号处理（`normalizeServiceName` 命中 0 次）。冒号写法只在新宿主通、在现宿主静默失效——适配不能以弄坏当前可用状态为代价。保留的改动只有：`engines.dsh`/peer 放宽到 `<0.5.0-0`、cordis peer 覆盖 4.1–4.3。
+

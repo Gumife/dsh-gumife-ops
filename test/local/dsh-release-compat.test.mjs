@@ -1,6 +1,8 @@
 // The plugin declares which DSH releases it runs on, and DSH refuses the whole bundle
-// when the range misses. Two things broke between 0.3.0-rc.5 and 0.4.0-rc.1: the range
-// stopped at <0.4.0-0, and associated service keys moved from a dot to a colon.
+// when the range misses, so the range has to name the 0.4 line before that line ships.
+// Service keys stay in the dot form: cordis 4.3 normalises every dot to a colon inside
+// get(), while 4.2.1 has no colon handling at all, so the dot is the only spelling both
+// accept. Writing the colon here would run on 0.4 and silently blank the panel on 0.3.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -65,14 +67,14 @@ test('the cordis peer range spans the versions the accepted DSH releases vendor'
     for (const v of ['4.0.9', '4.4.0']) assert.equal(accepts(range, v), false, v);
 });
 
-test('client service keys use the colon form DSH 0.4 resolves', () => {
+test('client service keys stay in the dot form the running host resolves', () => {
+    const source = read('lib/client/index.js');
+    for (const key of ['remote.opsSettings', 'remote.dsh-gumife-ops', 'remote.pluginManager']) {
+        assert.ok(source.includes(key), 'lib/client/index.js must look up ' + key);
+    }
     for (const rel of ['lib/client/index.js', 'lib/client.js']) {
         const text = read(rel);
-        const dotted = text.match(/['\"]remote\.[A-Za-z]/g) ?? [];
-        assert.deepEqual(dotted, [], rel + ' still names an associated service with a dot');
-    }
-    const source = read('lib/client/index.js');
-    for (const key of ['remote:opsSettings', 'remote:dsh-gumife-ops', 'remote:pluginManager']) {
-        assert.ok(source.includes(key), 'lib/client/index.js must look up ' + key);
+        const colon = text.match(/['\"]remote:[A-Za-z]/g) ?? [];
+        assert.deepEqual(colon, [], rel + ' uses a colon key that cordis 4.2.1 cannot resolve');
     }
 });
