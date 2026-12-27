@@ -3271,16 +3271,26 @@ export const MUTATIONS = [
  * lives in the file nobody ran. Exported so the rule itself can be tested (2026-12-27).
  */
 export function oneFileViolations(entries) {
+    const patternShape = (command) => command.length === 4 && command[2] === '--test-name-pattern';
     return entries
-        .filter((item) => Array.isArray(item.command) && item.command[0] === '--test' && item.command.length !== 2)
+        .filter((item) => Array.isArray(item.command) && item.command[0] === '--test'
+        && item.command.length !== 2 && !patternShape(item.command))
         .map((item) => item.id);
 }
+/** A gate is prose, not a regex: escape it before node reads it as a pattern. */
+const asPattern = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
 function runCommand(args) {
     const [first, ...rest] = args;
-    const argv = first === '--test' ? ['--test', rest[0]] : [first, ...rest];
+    // An entry may narrow the run to the check it names; without this, a mutation that breaks
+    // several checks is reported against whichever one happens to fail first.
+    const argv = first === '--test'
+        ? rest[1] === '--test-name-pattern'
+            ? ['--test', rest[0], '--test-name-pattern', asPattern(rest[2])]
+            : ['--test', rest[0]]
+        : [first, ...rest];
     const result = spawnSync(process.execPath, argv, {
         cwd: ROOT,
         encoding: 'utf8',
@@ -3442,7 +3452,7 @@ async function main() {
         && !String(row.first ?? '').includes(row.gate));
     console.log('caught ' + caught + ', survived ' + survived + ', harness-error ' + broken + ', skipped ' + skipped);
     if (lateMatch.length > 0) {
-        console.log('late ' + lateMatch.length + ' of ' + caught + ' caught: the labelled check fails after another one (' + lateMatch.slice(0, 3).map((row) => row.id).join(', ') + ')');
+        console.log('late ' + lateMatch.length + ' of ' + caught + ' caught: the labelled check fails after another one (' + lateMatch.slice(0, 40).map((row) => row.id).join(', ') + ')');
     }
     if (unlabeled > 0) {
         // Informational: the run is still green, but these labels do not name the assertion that
