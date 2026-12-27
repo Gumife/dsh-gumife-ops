@@ -54,17 +54,16 @@ test('the entry cap is enforced before the map runs', () => {
     assert.equal(parseToolIndex(doc(...exact), 'fixture').length, 256, 'exactly the cap is allowed; the limit is 256, not 255');
 });
 
-test('a symlinked document is refused even when it points at a valid one', () => {
+test('a linked document is refused as a link, not as a bad file', () => {
+    // A file symlink needs elevation on Windows; a directory junction does not, and both
+    // report isSymbolicLink(). The message is the point: without the link guard the same
+    // input is refused later as "not a regular JSON file", which tells an operator nothing
+    // about a link deciding what the session trusts.
     withHome(home => {
-        fs.writeFileSync(path.join(home, 'real.json'), JSON.stringify(doc(entry({ id: 'mine', name: 'Mine', executor: 'stat' }))));
-        try {
-            fs.symlinkSync(path.join(home, 'real.json'), path.join(home, 'link.json'), 'file');
-        }
-        catch {
-            return;
-        }
+        fs.mkdirSync(path.join(home, 'pointed'));
+        fs.symlinkSync(path.join(home, 'pointed'), path.join(home, 'link.json'), 'junction');
         assert.throws(() => loadToolIndex({ userFile: 'link.json' }), /symbolic link/u,
-            'a link decides which file the session trusts, so it is not read');
+            'the link guard fires before the is-a-file guard');
     });
 });
 
