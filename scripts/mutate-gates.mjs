@@ -2521,7 +2521,7 @@ export const MUTATIONS = [
         find: "        || (pr.merge.status === 'unknown' && (!pr.githubMerge.matchesRequestedBase || pr.githubMerge.mergeable === null))",
         replace: "        || false",
         command: ['--test', "test/local/review-snapshot.test.mjs"],
-        gate: "an unanswered mergeability is not a clean merge",
+        gate: "the packet says partial for every reason that bounds the evidence, and completed only when none does",
     },
     {
         id: "snapshot-conflict-read-as-unknown",

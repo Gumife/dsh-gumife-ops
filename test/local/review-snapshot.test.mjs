@@ -218,6 +218,14 @@ test('mergeability keeps three states, and only a verified base may be matched',
     const unverifiedPr = (await reviewSnapshot({ repo: 'o/n', prs: [7] }, unverified.run)).prs[0];
     assert.equal(unverifiedPr.githubMerge.matchesRequestedBase, false,
         'with no verified base there is nothing to match, even when the SHAs would be equal');
+    const bothMissing = fakeRun([
+        ['commits/main', () => ({ code: 1, stdout: '', stderr: 'not found' })],
+        ['workflows', runs([aRun({ event: 'pull_request', head_sha: HEAD })])],
+        ['graphql', pullRequest({ baseRefOid: '' })],
+    ]);
+    const emptyPr = (await reviewSnapshot({ repo: 'o/n', prs: [7] }, bothMissing.run)).prs[0];
+    assert.equal(emptyPr.githubMerge.matchesRequestedBase, false,
+        'two empty strings are not a match: an unknown base must not report itself as the requested one');
 });
 
 test('an answer for another PR, or without a usable head SHA, is unknown rather than reused', async () => {
