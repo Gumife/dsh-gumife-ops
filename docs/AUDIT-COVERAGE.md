@@ -2718,3 +2718,29 @@ read-files 补两处真正会漏的判定：
 ### 全量结果（2026-12-28）
 
 `caught 275, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 275`，`EXIT=0`。
+
+## 第 143 轮：快照说「完整」时，凭的是什么
+
+`lib/review/snapshot.js`（144 行 / 87 个判定点）把 GitHub 的答案变成复核包。它已有 9 个用例：输入契约、重复 PR 只读一次、base 不可核实即 unknown、工作流必须精确匹配 event+head、任务列表截断、风险文件分类、GraphQL 错误、claim 分级。
+
+缺的那半边是**「这份证据完整吗」**，也就是 `partial` 与 `completed` 的判定表——它是整份复核包唯一诚实的出口。
+
+| 判定 | 判错了会怎样 |
+|---|---|
+| `pr.filesTruncated` / `pr.issuesTruncated` | 只扫了 25 个文件、3 个关联 issue 的 PR 被当成「证据完整」，风险分类与认领情况看起来是什么都没发现 |
+| `issue.truncated`（comments / assignees 分页） | 认领证据只看了最后 10 条评论却不说 |
+| `merge.status === 'unknown' && (!matchesRequestedBase \|\| mergeable === null)` | 本地合并探测没做成、GitHub 那边也没答案时，仍然报 completed |
+| `if (pr.number !== number \|\| !sha(pr.headRefOid))` | 把另一个 PR 的答案当成这个 PR 的 |
+| `renderSnapshot` 的 64 KiB 上限 | 超限包整份发出，或截断后不标 `outputTruncated` |
+| 多条匹配 run 时取 `created_at` 最新 | 取到最后一次失败之前的成功 run，绿灯是假的 |
+
+### 一处取舍值得单独写下来
+
+本地 `probeMerge` 探测失败（没 checkout 就是常态）时，**只要** GitHub 自己的 `mergeable` 有明确答案、且 PR 的 base 就是已验证的 base，整包仍可以是 `completed`。这是「两个来源有一个可用就够」的判断，反过来说：base 没核实就**不能**匹配（`matchesRequestedBase` 必须为 false），否则等于拿一个未验证的 SHA 去担保合并安全性。两边都写成断言了。
+
+### 断言与变异
+
+`test/local/review-snapshot.test.mjs` 9 → 13 个用例，新增：`partial` 判定表（含「红的工作流仍是完整答案」「仍在跑的 run 也是完整答案」两条反向对照）、`mergeable` 三态、未核实 base 不得匹配、编号/头 SHA 不符即 unknown、64 KiB 上限、最新 run 胜出。
+
+配 7 条变异：截断标记被忽略 / merge 未知仍算完整 / 冲突被抹成未知 / 未核实 base 也匹配 / 别的 PR 的答案被接受 / 上限放宽十倍 / 最早 run 胜出。
+

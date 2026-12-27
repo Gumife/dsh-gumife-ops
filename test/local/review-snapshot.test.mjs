@@ -149,3 +149,101 @@ test('claim evidence is graded, never asserted', async () => {
         assert.equal(result.prs[0].issues[0].claimStatus, expected);
     }
 });
+
+test('the packet says partial for every reason that bounds the evidence, and completed only when none does', async () => {
+    const answers = (prOver = {}, baseRunOver = {}, prRunOver = {}) => [
+        ['commits/main', { sha: BASE }],
+        ['workflows/ci.yml/runs?event=push', runs([aRun(baseRunOver)])],
+        ['workflows/ci.yml/runs?event=pull_request', runs([aRun({ event: 'pull_request', head_sha: HEAD, ...prRunOver })])],
+        ['graphql', pullRequest(prOver)],
+    ];
+    const status = async (prOver, baseRunOver, prRunOver) => {
+        const { run } = fakeRun(answers(prOver, baseRunOver, prRunOver));
+        return (await reviewSnapshot({ repo: 'o/n', prs: [7] }, run)).status;
+    };
+    assert.equal(await status(), 'completed', 'a verified base, a verified head and a clean merge assessment are enough');
+    assert.equal(await status({}, { conclusion: 'success' }, { conclusion: 'failure' }), 'completed',
+        'a red workflow is still a complete answer: the evidence exists and says failure');
+    assert.equal(await status({}, { status: 'in_progress', conclusion: null }), 'completed',
+        'a run still going is reported as it is; unknown is reserved for absence');
+    const filePage = { nodes: [{ path: 'a.js' }], pageInfo: { hasNextPage: true } };
+    assert.equal(await status({ files: filePage }), 'partial', 'a truncated file list bounds the risk scan');
+    const issuesPage = { nodes: [], pageInfo: { hasNextPage: true } };
+    assert.equal(await status({ closingIssuesReferences: issuesPage }), 'partial', 'a truncated issue list bounds the claim evidence');
+    assert.equal(await status({ baseRefOid: 'c'.repeat(40) }), 'partial',
+        'a PR built on a base this snapshot could not verify cannot be judged mergeable');
+    assert.equal(await status({ mergeable: 'UNKNOWN' }), 'partial', 'an unanswered mergeability is not a clean merge');
+    assert.equal(await status({ mergeable: 'CONFLICTING' }), 'completed', 'a stated conflict is an answer');
+    const { run } = fakeRun([['commits/main', { sha: BASE }], ['workflows', runs([])], ['graphql', pullRequest()]]);
+    const twoRuns = fakeRun([
+        ['commits/main', { sha: BASE }],
+        ['workflows/ci.yml/runs?event=pull_request', runs([
+            aRun({ event: 'pull_request', head_sha: HEAD, id: 1, conclusion: 'failure', created_at: '2026-01-01T00:00:00Z' }),
+            aRun({ event: 'pull_request', head_sha: HEAD, id: 2, conclusion: 'success', created_at: '2026-01-02T00:00:00Z' }),
+        ])],
+        ['graphql', pullRequest()],
+    ]);
+    const newest = (await reviewSnapshot({ repo: 'o/n', prs: [7] }, twoRuns.run)).prs[0];
+    assert.equal(newest.ci.conclusion, 'success', 'the newest matching run answers for the head, not the first listed');
+    assert.equal(newest.ci.url, 'https://x/run/99', 'and it is the run that was actually read');
+    const unknownBase = await reviewSnapshot({ repo: 'o/n', prs: [7] }, run);
+    assert.equal(unknownBase.status, 'partial', 'no base run at all is partial, not silent');
+    assert.equal(unknownBase.base.ci.status, 'unknown');
+});
+
+test('mergeability keeps three states, and only a verified base may be matched', async () => {
+    const cases = [['MERGEABLE', true], ['CONFLICTING', false], ['UNKNOWN', null]];
+    for (const [reported, expected] of cases) {
+        const { run } = fakeRun([
+            ['commits/main', { sha: BASE }],
+            ['workflows', runs([aRun({ event: 'pull_request', head_sha: HEAD })])],
+            ['graphql', pullRequest({ mergeable: reported })],
+        ]);
+        const pr = (await reviewSnapshot({ repo: 'o/n', prs: [7] }, run)).prs[0];
+        assert.equal(pr.githubMerge.mergeable, expected, reported);
+        assert.equal(pr.githubMerge.matchesRequestedBase, true, 'the PR base is the verified base');
+    }
+    const { run } = fakeRun([
+        ['commits/main', { sha: BASE }],
+        ['workflows', runs([aRun({ event: 'pull_request', head_sha: HEAD })])],
+        ['graphql', pullRequest({ baseRefOid: 'c'.repeat(40) })],
+    ]);
+    const pr = (await reviewSnapshot({ repo: 'o/n', prs: [7] }, run)).prs[0];
+    assert.equal(pr.githubMerge.matchesRequestedBase, false, 'a different base is not the requested one');
+    const unverified = fakeRun([
+        ['commits/main', () => ({ code: 1, stdout: '', stderr: 'not found' })],
+        ['workflows', runs([aRun({ event: 'pull_request', head_sha: HEAD })])],
+        ['graphql', pullRequest()],
+    ]);
+    const unverifiedPr = (await reviewSnapshot({ repo: 'o/n', prs: [7] }, unverified.run)).prs[0];
+    assert.equal(unverifiedPr.githubMerge.matchesRequestedBase, false,
+        'with no verified base there is nothing to match, even when the SHAs would be equal');
+});
+
+test('an answer for another PR, or without a usable head SHA, is unknown rather than reused', async () => {
+    for (const over of [{ number: 8 }, { headRefOid: 'not-a-sha' }, { headRefOid: '' }]) {
+        const { run } = fakeRun([
+            ['commits/main', { sha: BASE }],
+            ['workflows', runs([aRun()])],
+            ['graphql', pullRequest(over)],
+        ]);
+        const pr = (await reviewSnapshot({ repo: 'o/n', prs: [7] }, run)).prs[0];
+        assert.equal(pr.status, 'unknown', JSON.stringify(over));
+        assert.equal(pr.headSha, undefined, 'nothing is reported under a SHA the snapshot could not verify');
+    }
+});
+
+test('a packet over 64 KiB is bounded and marked, never silently shipped whole', async () => {
+    const { renderSnapshot } = await import('../../lib/review/snapshot.js');
+    const huge = { version: 1, status: 'completed', prs: [{ number: 7, headSha: HEAD, url: 'u', title: 'x'.repeat(70_000) }] };
+    const rendered = renderSnapshot(huge);
+    assert.ok(Buffer.byteLength(rendered) < 64 * 1024, 'the bounded packet fits the cap');
+    const parsed = JSON.parse(rendered);
+    assert.equal(parsed.status, 'partial');
+    assert.equal(parsed.outputTruncated, true);
+    assert.equal(parsed.prs[0].number, 7);
+    assert.equal(parsed.prs[0].headSha, HEAD);
+    assert.match(parsed.prs[0].omitted, /exceeded 64 KiB/u);
+    assert.equal(parsed.prs[0].title, undefined, 'the omitted field is what made it too big');
+    assert.equal(renderSnapshot({ prs: [] }), '{"prs":[]}', 'a packet under the cap is passed through unchanged');
+});
