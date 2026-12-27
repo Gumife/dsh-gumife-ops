@@ -144,3 +144,35 @@ test('the probe spawns with pipe stdio, like the feature it proves', async () =>
     assert.equal(record.ok, true);
     assert.deepEqual(seen.stdio, { stdin: "pipe", stdout: "pipe", stderr: "pipe" });
 });
+
+test('a live parent that never answers a frame is not proof', async () => {
+    const stdout = new EventEmitter();
+    let killed = 0;
+    const handle = {
+        stdin: { write() {}, end() {} },
+        stdout,
+        stderr: new EventEmitter(),
+        kill() { killed += 1; },
+        done: new Promise(() => {}),
+    };
+    const record = await probeParentShell({ spawn: () => handle, binary: '/bin/bash', cwd: CWD, aliveMs: 100, frameMs: 150 });
+    assert.equal(record.alive, true, 'it stayed up');
+    assert.equal(record.frameOk, false, 'no marker was ever written back');
+    assert.equal(record.ok, false, 'being alive is not the same as having answered');
+    assert.equal(killed, 1, 'the shell is ended even when it never answered');
+});
+
+test('a handle that cannot be written to says so instead of being driven', async () => {
+    const handle = { stdin: {}, stdout: new EventEmitter(), stderr: new EventEmitter(), kill() {}, done: new Promise(() => {}) };
+    const record = await probeParentShell({ spawn: () => handle, binary: '/bin/bash', cwd: CWD, aliveMs: 50, frameMs: 50 });
+    assert.equal(record.ok, false);
+    assert.match(record.error, /pipe stdio/);
+    assert.equal(record.pipes.stdin, false);
+    assert.equal(record.pipes.stdout, true, 'stdout works here, so stdin is the only reason it was refused');
+});
+
+test('the argv1 name alone keeps a test process off the real state file', () => {
+    assert.equal(parentSmokeFile({}, '/tmp/whatever.test.mjs'), undefined, 'no NODE_TEST_CONTEXT in this env');
+    assert.equal(parentSmokeFile({ NODE_TEST_CONTEXT: '' }, '/tmp/whatever.test.cjs'), undefined, 'an empty marker is not a marker');
+    assert.notEqual(parentSmokeFile({}, '/tmp/whatever.js'), undefined, 'a plain script does get a state file');
+});

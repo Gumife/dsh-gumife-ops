@@ -1552,6 +1552,33 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/wsl-worker-guards.test.mjs'],
         gate: 'a refused call never reaches the subprocess at all',
     },
+    {
+        id: 'parent-smoke-alive-counts-as-proof',
+        what: 'a parent that stayed up but never answered a frame is recorded as proof',
+        file: 'lib/execution/parent-smoke.js',
+        find: 'record.ok = record.alive === true && record.frameOk === true;',
+        replace: 'record.ok = record.alive === true || record.frameOk === true;',
+        command: ['--test', 'test/local/parent-smoke.test.mjs'],
+        gate: 'a live parent that never answers a frame is not proof',
+    },
+    {
+        id: 'parent-smoke-shell-left-running',
+        what: 'the probed shell is never ended, so every mount leaves a process behind',
+        file: 'lib/execution/parent-smoke.js',
+        find: 'handle.kill?.();',
+        replace: 'void 0;',
+        command: ['--test', 'test/local/parent-smoke.test.mjs'],
+        gate: 'a live parent that never answers a frame is not proof',
+    },
+    {
+        id: 'parent-smoke-unwritable-accepted',
+        what: 'a handle with no writable stdin is driven anyway, so the frame is written into nothing',
+        file: 'lib/execution/parent-smoke.js',
+        find: 'if (!pipes.stdin || !pipes.stdout) {',
+        replace: 'if (!pipes.stdout) {',
+        command: ['--test', 'test/local/parent-smoke.test.mjs'],
+        gate: 'a handle that cannot be written to says so instead of being driven',
+    },
 ];
 
 /**
