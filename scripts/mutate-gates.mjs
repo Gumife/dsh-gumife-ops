@@ -3426,7 +3426,16 @@ async function main() {
         console.log(String(row.id).padEnd(22) + ' ' + row.outcome.padEnd(14) + ' ' + String(row.detail ?? ''));
     console.log('');
     const unlabeled = results.filter((row) => row.outcome === 'caught' && row.labeled === false).length;
+    // A labelled catch can still point at a different check: the gate text appears somewhere in the
+    // failing lines, but the line quoted as detail is another one. That is weaker evidence than it
+    // looks, so it is counted rather than argued about.
+    const misattributed = results.filter((row) => row.outcome === 'caught' && row.labeled !== false
+        && typeof row.gate === 'string' && row.gate.trim() !== ''
+        && !String(row.detail ?? '').includes(row.gate));
     console.log('caught ' + caught + ', survived ' + survived + ', harness-error ' + broken + ', skipped ' + skipped);
+    if (misattributed.length > 0) {
+        console.log('misattributed ' + misattributed.length + ' of ' + caught + ' caught: the quoted failure line is not the labelled one (' + misattributed.slice(0, 3).map((row) => row.id).join(', ') + ')');
+    }
     if (unlabeled > 0) {
         // Informational: the run is still green, but these labels do not name the assertion that
         // fired, so the entry cannot be used to argue which behaviour is pinned.
