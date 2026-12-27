@@ -2176,3 +2176,10 @@ README 与 0.4 优化文档里的数字已过期（786 文件 / 1302 项 / 283 �
 
 - `test/local/result-cache-gc-unknown-entry.test.mjs`（61 行，read）
 
+
+## 第 121 轮：简报的两处易错读法
+
+`session-brief.mjs` 现在支持 `DSH_OPS_BRIEF_ROOT` / `DSH_OPS_BRIEF_WORKSPACE` 覆盖（默认行为不变），于是 stamp 年龄与 workspace gate 两处可以在临时树上用真实子进程验证：无 stamp/无脚本各有明确措辞，有则按键前 8 位与时间报出、并按名字报出旁边的验收脚本。
+
+- `test/local/brief-parts.test.mjs`（55 行，read）
+

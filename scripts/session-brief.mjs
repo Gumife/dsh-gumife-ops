@@ -11,7 +11,10 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = join(fileURLToPath(import.meta.url), '..', '..');
+// Overridable so the two fragile readings below (stamp age, the sibling acceptance script) can be
+// exercised against a temporary tree instead of only against this checkout.
+const ROOT = process.env.DSH_OPS_BRIEF_ROOT ?? join(fileURLToPath(import.meta.url), '..', '..');
+const WORKSPACE = process.env.DSH_OPS_BRIEF_WORKSPACE ?? join(ROOT, '..');
 const read = (rel) => { try { return readFileSync(join(ROOT, rel), 'utf8'); } catch { return ''; } };
 const git = (args) => { try { return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
 
@@ -39,7 +42,7 @@ say('mutations / suites', mutations + ' mutations, ' + suites + ' test files');
 // verify.ps1 lives beside the checkout, not inside it, so a fresh clone has the ledger gates and
 // nothing else. Saying which of the two gates exist stops "4 of 4 pass" from reading as the
 // whole acceptance story.
-const workspaceGate = ['verify.ps1', 'verify.sh'].find((name) => existsSync(join(ROOT, '..', name)));
+const workspaceGate = ['verify.ps1', 'verify.sh'].find((name) => existsSync(join(WORKSPACE, name)));
 say('workspace gate', workspaceGate === undefined
     ? 'absent -- this clone has the repository gates only'
     : workspaceGate + ' beside the checkout (live acceptance runnable)');
