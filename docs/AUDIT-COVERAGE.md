@@ -2014,3 +2014,9 @@ const f = await tools.ops_grep({ path: dir, pattern: 'nextOffset', outputMode: '
 - `scripts/dsh-04-preflight.mjs`（139 行，read）
 - `test/local/dsh-04-preflight.test.mjs`（40 行，read）
 
+
+## 第 95 轮：review 子命令的探针分支（226 行里先测 64 行）
+
+lib/review/ 四个文件此前从未被测试执行过（coverage-gaps 实测 144+50+18+14 行）。这一轮先钉住 merge 探针的全部分支：runner 是注入的，所以不需要真实 git 就能判定 clean / conflicts / 越界 / 缺失提交 / 抛错。
+
+- `test/local/review-probe.test.mjs`（98 行，read）
