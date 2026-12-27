@@ -2091,3 +2091,10 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/doctor-verify-contract.test.mjs`（61 行，read）
 
+
+## 第 105 轮：discovery 的查询准入（此前零断言）
+
+`requestedIndexQuery` 决定 agent 的 discovery 查询是否被受理，六个判定全无断言——被拒绝时返回 undefined，调用方只能报「没找到」，所以拒绝本身是不可见的失败面。现已覆盖：非对象形状、未知键、query 类型/空白/长度边界（256 收、257 拒）、id 折叠（裸 id 只取一行、显式 limit 不被覆盖）、id 语法两侧、limit 整数与 1–16 边界、默认值 8。
+
+- `test/local/discovery-query.test.mjs`（38 行，read）
+

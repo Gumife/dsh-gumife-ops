@@ -1209,6 +1209,24 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/outcome-contract.test.mjs'],
         gate: 'C11b 结果类续传必须带 page 动作',
     },
+    {
+        id: 'discovery-id-folding-dropped',
+        what: 'a bare id lookup asks for the default page instead of exactly one row',
+        file: 'lib/projections/ptc/discovery.js',
+        find: "return { query: 'id:' + id, limit: 1 };",
+        replace: "return { query: input.query, limit: 8 };",
+        command: ['--test', 'test/local/discovery-query.test.mjs'],
+        gate: 'an id lookup folds to one exact hit, and only for an id the catalogue accepts',
+    },
+    {
+        id: 'discovery-limit-ceiling-loosened',
+        what: 'the page size ceiling stops being enforced, so a caller can ask for anything',
+        file: 'lib/projections/ptc/discovery.js',
+        find: "|| limit < 1 || limit > 16)",
+        replace: "|| limit < 1 || limit > 1600)",
+        command: ['--test', 'test/local/discovery-query.test.mjs'],
+        gate: 'the limit is an integer inside the range the caller may ask for',
+    },
 ];
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
