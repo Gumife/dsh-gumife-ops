@@ -9,7 +9,6 @@
   "files": {
     "lib/bash-ipc-lifecycle.js": 72,
     "lib/cli/panel.js": 80,
-    "lib/cli/pending-scratch.js": 87,
     "lib/client.js": 403,
     "lib/client/detail.js": 81,
     "lib/client/row-form.js": 67,
@@ -42,7 +41,7 @@
     "lib/tui/panel.js": 54,
     "lib/tui/result.js": 52,
     "scripts/dsh-04-preflight.mjs": 90,
-    "scripts/mutate-gates.mjs": 631,
+    "scripts/mutate-gates.mjs": 644,
     "scripts/release.mjs": 56,
     "bin/native-runtime.mjs": 70
   }
