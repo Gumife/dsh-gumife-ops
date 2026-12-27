@@ -2334,6 +2334,27 @@ read-files 补两处真正会漏的判定：
 
 8 条：跳过 target 的规则取反 / dry run 真删 / aside 名用十进制 / staged 校验被忽略 / previous 校验被忽略 / `bytes` 恒 0 / 非目录兄弟照收 / 父目录不存在改为抛错。
 
+## 第 139 轮：合并测量与边界规则，两个都没人问过
+
+`lib/disk/measure.js`（290 行）里 `measureTree` / `measureFamily` 的预算与递归已被 `test/local/disk-measure-budget.test.mjs` 覆盖，但另外两件东西一条断言都没有：
+
+| 判定 | 不测的后果 |
+|---|---|
+| `combineMeasures` | 多份测量合成一行时少算字节、丢掉跳过记录、或让后一份把前一份的 bucket 覆盖掉——数字看起来合理，但和盘上对不上 |
+| `insideRoot` | 边界规则说错，测量就会包含调用方没要求看的目录；或者说错另一半，连边界自己都被判成树外，一行零字节且不给理由 |
+
+`combineMeasures` 在 `test/local/` 里此前**零引用**；`boundary` / `out-of-root` 也没有任何断言。新增 `test/local/disk-measure-merge.test.mjs`（105 行 / 9 个用例）：
+
+- 合并空集等于空测量（不是 undefined 字段）；四类计数逐项相加；任一份 truncated 即整体 truncated；
+- 跳过列表封顶 10、样本列表封顶 5，而 `skippedCount` 仍报真实总数（列表有界、计数不受限，这两件事必须分开断言）；
+- 合并后的 `ageMs` 取最老一份，`0` 是真实年龄而不是「没有年龄」；
+- bucket 并集，同键后者胜；合并不改写输入；
+- `measureTree` 的根落在边界外 → 一次 `out-of-root` 跳过、字节 0、且真的没走进去；根等于边界 → 算在界内；`measureFamily` 默认以自身为边界，显式缩小边界后整棵树变成一次跳过。
+
+### 变异
+
+8 条：字节只留最后一份 / 跳过计数只留最后一份 / truncated 改成 AND / 跳过列表去掉上限 / 样本列表去掉上限 / age 取最新而不是最老 / bucket 先到先得 / 边界不再包含自身。
+
 ## 第 138 轮：一个模块被 react 挡住，于是 120 个判定点全都不可达
 
 `lib/client/detail.js` 顶部 `import { jsx } from "react/jsx-runtime"`，而 `react` 只是 `peerDependencies` + `devDependencies`（本地 `node_modules/react` 不存在）。结果是：**只要 import 这个模块就 ESM 解析失败**，所以 `statusView` / `planLine` / `hasStatus` 里的 120 个判定点在测试里一个都到不了。有四个测试文件“碰过”它（own-flag、identity、public-surface、runtime-snapshot），没有一条断言任何分支——变异表里它也是 0 条。
