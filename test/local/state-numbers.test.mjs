@@ -37,12 +37,26 @@ test('the declared numbers are the numbers the gates report', () => {
         js_files: js.files, js_lines: js.lines,
         rust_files: rust.files, rust_lines: rust.lines,
         aux_files: aux.files, aux_lines: aux.lines,
-        mutations: (mutationSource.match(/^\s{8}id: '/gm) || []).length,
-        mutated_files: new Set([...mutationSource.matchAll(/^\s{8}file: '([^']+)'/gm)].map((m) => m[1])).size,
+        mutations: (mutationSource.match(/^\s{8}id: ['"]/gm) || []).length,
+        mutated_files: new Set([...mutationSource.matchAll(/^\s{8}file: ['"]([^'"]+)['"]/gm)].map((m) => m[1])).size,
         test_files: readdirSync(join(root, 'test', 'local')).filter((n) => n.endsWith('.test.mjs')).length,
         tracked_files: git(['ls-files']).split('\n').filter(Boolean).length,
     };
     const drift = Object.entries(measured).filter(([key, value]) => declared.get(key) !== value)
         .map(([key, value]) => key + ': declared ' + declared.get(key) + ', measured ' + value);
     assert.deepEqual(drift, [], 'update the block in docs/STATE.md: ' + drift.join(' | '));
+});
+
+test('the text counter sees every mutation the module declares', async () => {
+    // The counter matched only single quotes, so an entry written with double quotes was invisible
+    // and the documented total silently under-reported. Comparing against the module itself means
+    // a new entry style cannot hide again.
+    const { MUTATIONS } = await import('../../scripts/mutate-gates.mjs');
+    const counted = (mutationSource.match(/^\s{8}id: ['"]/gm) || []).length;
+    assert.equal(counted, MUTATIONS.length,
+        'the counter reads ' + counted + ' entries but the module declares ' + MUTATIONS.length);
+    const files = new Set([...mutationSource.matchAll(/^\s{8}file: ['"]([^'"]+)['"]/gm)].map((m) => m[1])).size;
+    const declaredFiles = new Set(MUTATIONS.map((m) => m.file).filter(Boolean)).size;
+    assert.equal(files, declaredFiles,
+        'the file counter reads ' + files + ' distinct files but the module declares ' + declaredFiles);
 });

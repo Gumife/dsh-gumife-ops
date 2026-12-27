@@ -92,9 +92,9 @@ js_lines 38974
 rust_files 191
 rust_lines 52086
 aux_files 360
-aux_lines 36019
-mutations 172
-mutated_files 81
+aux_lines 36099
+mutations 179
+mutated_files 83
 test_files 310
 tracked_files 1414
 ```

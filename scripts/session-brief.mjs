@@ -35,7 +35,10 @@ for (const gate of gates) {
 }
 say('ledger gates', failed.length === 0 ? gates.length + ' of ' + gates.length + ' pass' : 'FAILED: ' + failed.join(', '));
 
-const mutations = (read('scripts/mutate-gates.mjs').match(/^\s{8}id: '/gm) || []).length;
+// Both quote styles: an entry written with double quotes was invisible to this counter, and it
+// reported a smaller number without any way to notice. `state-numbers` now cross-checks the count
+// against the module itself.
+const mutations = (read('scripts/mutate-gates.mjs').match(/^\s{8}id: ['"]/gm) || []).length;
 const suites = existsSync(join(ROOT, 'test', 'local')) ? readdirSync(join(ROOT, 'test', 'local')).filter((n) => n.endsWith('.test.mjs')).length : 0;
 say('mutations / suites', mutations + ' mutations, ' + suites + ' test files');
 
