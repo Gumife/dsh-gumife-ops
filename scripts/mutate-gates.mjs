@@ -3171,7 +3171,7 @@ export const MUTATIONS = [
         find: "if (raw !== undefined && raw !== '1' && raw !== 'true')",
         replace: "if (raw !== undefined && raw !== '1')",
         command: ['--test', "test/local/publication-ledger.test.mjs"],
-        gate: "publication-ledger.test.mjs",
+        gate: "true is the on switch, so it resolves to the default target and not a directory named true"
     },
     {
         id: "ledger-unknown-reason-kept",
@@ -3180,7 +3180,7 @@ export const MUTATIONS = [
         find: "if (fields.reason !== undefined && !REASONS.includes(fields.reason))",
         replace: "if (false)",
         command: ['--test', "test/local/publication-ledger.test.mjs"],
-        gate: "publication-ledger.test.mjs",
+        gate: "an unknown kind, layer or reason is refused instead of written"
     },
     {
         id: "ledger-zero-duration-rejected",
@@ -3189,7 +3189,7 @@ export const MUTATIONS = [
         find: "fields.durationMs >= 0",
         replace: "fields.durationMs > 0",
         command: ['--test', "test/local/publication-ledger.test.mjs"],
-        gate: "publication-ledger.test.mjs",
+        gate: "a zero duration is still a duration, so the fastest pass is describable"
     },
     {
         id: "ledger-timing-without-duration",
@@ -3198,7 +3198,7 @@ export const MUTATIONS = [
         find: "if (fields.kind === 'timing' && fields.durationMs === undefined)",
         replace: "if (false)",
         command: ['--test', "test/local/publication-ledger.test.mjs"],
-        gate: "publication-ledger.test.mjs",
+        gate: "a slow pass is written with its duration, and a duration must be a number"
     },
     {
         id: "ledger-close-threshold-shifted",
@@ -3207,7 +3207,7 @@ export const MUTATIONS = [
         find: "export const MAX_WRITE_FAILURES = 3;",
         replace: "export const MAX_WRITE_FAILURES = 4;",
         command: ['--test', "test/local/publication-ledger.test.mjs"],
-        gate: "publication-ledger.test.mjs",
+        gate: "the sink closes after exactly the declared number of consecutive failures"
     },
 ];
 

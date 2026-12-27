@@ -437,10 +437,13 @@ test('the sink closes after exactly the declared number of consecutive failures'
     const file = path.join(scratch(), 'breaker.jsonl');
     let writes = 0;
     const log = createPublicationLog({ target: file, write: () => { writes += 1; throw new Error('EBUSY'); } });
-    for (let attempt = 0; attempt < MAX_WRITE_FAILURES; attempt += 1)
+    // The contract is three consecutive failures, written down here so the constant cannot be
+    // both the subject and its own expected value.
+    assert.equal(MAX_WRITE_FAILURES, 3, 'the documented threshold');
+    for (let attempt = 0; attempt < 3; attempt += 1)
         assert.equal(log.record({ ...base, kind: 'error', reason: 'other' }), false, 'a write that throws is a refusal');
-    assert.equal(writes, MAX_WRITE_FAILURES);
+    assert.equal(writes, 3);
     assert.equal(log.record({ ...base, kind: 'error', reason: 'other' }), false, 'a closed sink declines');
-    assert.equal(writes, MAX_WRITE_FAILURES, 'and does not try to write again');
+    assert.equal(writes, 3, 'and does not try to write again');
 });
 
