@@ -30,7 +30,8 @@ test('a missing shell component does not leave pwsh in the guidance', () => {
     const withShell = render([BASH_TOOL, 'pwsh']);
     assert.match(withShell, /pwsh \(host PowerShell\)/, 'published and mounted: the pwsh row is there');
     const withoutShell = render([BASH_TOOL, 'pwsh'], { shellComponent: false });
-    assert.doesNotMatch(withoutShell, /pwsh/, 'absent component: no pwsh anywhere in the guidance');
+    assert.doesNotMatch(withoutShell, /pwsh \(host PowerShell\)/, 'absent component: the row is gone');
+    assert.match(withoutShell, /No host pwsh tool is visible/, 'and the guidance says so instead of guessing');
 });
 
 test('extra guidance is carried through when it says something', () => {
