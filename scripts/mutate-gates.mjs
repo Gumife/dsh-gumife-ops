@@ -1522,6 +1522,9 @@ async function main() {
         copyFileSync(file, path.join(BACKUP_DIR, item.id + '-' + path.basename(item.file)));
         let outcome = 'survived';
         let detail = '';
+        // A catch is only attributed when the gate text this entry names appears in the failing
+        // output. Otherwise the suite went red for some other reason, and the label is a hope.
+        let labeled = true;
         try {
             let next = null;
             if (item.find === undefined) {
@@ -1557,6 +1560,9 @@ async function main() {
                 else {
                     outcome = 'caught';
                     detail = firstFailureLine(gate.output) ?? 'exit ' + gate.status;
+                    labeled = typeof item.gate !== 'string' || item.gate.trim() === '' || gate.output.includes(item.gate);
+                    if (!labeled)
+                        detail = '(unlabeled) ' + detail;
                 }
             }
         }
@@ -1567,7 +1573,7 @@ async function main() {
                 detail = 'restore mismatch; backup kept at ' + BACKUP_DIR;
             }
         }
-        results.push({ id: item.id, outcome, detail, gate: item.gate });
+        results.push({ id: item.id, outcome, detail, gate: item.gate, labeled });
     }
     const caught = results.filter((row) => row.outcome === 'caught').length;
     const survived = results.filter((row) => row.outcome === 'survived').length;
@@ -1578,7 +1584,13 @@ async function main() {
     for (const row of results)
         console.log(String(row.id).padEnd(22) + ' ' + row.outcome.padEnd(14) + ' ' + String(row.detail ?? ''));
     console.log('');
+    const unlabeled = results.filter((row) => row.outcome === 'caught' && row.labeled === false).length;
     console.log('caught ' + caught + ', survived ' + survived + ', harness-error ' + broken + ', skipped ' + skipped);
+    if (unlabeled > 0) {
+        // Informational: the run is still green, but these labels do not name the assertion that
+        // fired, so the entry cannot be used to argue which behaviour is pinned.
+        console.log('unlabeled ' + unlabeled + ' of ' + caught + ' caught: the named gate text was not in the failing output');
+    }
     if (gitClean() === false) {
         console.error('mutate-gates: the tree is dirty after the run; backups are in ' + BACKUP_DIR);
         return 2;
