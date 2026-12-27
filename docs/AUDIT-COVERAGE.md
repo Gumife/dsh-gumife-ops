@@ -3016,6 +3016,16 @@ read-files 补两处真正会漏的判定：
 
 补两条断言后都变红：`rm -rf build` 与 `mv a.txt b.txt` 属于文件操作；判别 heredoc 必须写成 `cat <<EOF; wc -l a.txt`——**能看到分号的那一侧，才是这条提前返回真正挡住的东西**。
 
+## 第 155 轮：事件校验器只被看过两个字段
+
+`lib/panel/types.js` 的 `foldEvent` 决定一条持久化事件能否进折叠日志。两个方向都是静默的：多放过一个字段，面板会把坏数据当真渲染；多拒一个字段，事件从面板里消失且没有任何提示。此前 `test/local/panel-event-kinds.test.mjs` 只看过 `surfaceOp` 的三种坏形状、`sourceEventSeqs` 两种、`jobId` 与 `start`——身份字段（`seq`、`time` 边界）、11 个可选字符串、文本块、usage、`toolCalls`、`usageBuckets` 一个都没问过。
+
+新增 `test/local/panel-fold-event-validator.test.mjs`（70 行 / 5 个用例，表驱动）：最小合法事件 + 带全部可选字段的事件、身份字段 11 种坏形状（含 `time` 恰好等于上界算合法）、11 个可选字符串字段逐个用数字打一遍、文本块的 7 种坏形状（字符串块、数组块、非有限字符数、strings 上限）、usage 与列表字段的 8 种形状。
+
+### 变异
+
+7 条：负数 `seq` 放行 / 负时间放行 / 可选字符串不校验 / 文本块计数不校验 / token 总数不校验 / `toolCalls` 不校验 / bucket 元素类型不校验。
+
 ### 全量结果（2026-12-28）
 
 `caught 309, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行，`EXIT=0`。
