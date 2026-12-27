@@ -1505,7 +1505,7 @@ export const MUTATIONS = [
         find: "if (env.DSH_OPS_WSL_READS !== '1')",
         replace: "if (false)",
         command: ['--test', 'test/local/wsl-worker-guards.test.mjs'],
-        gate: 'a call is only bridged when every precondition holds',
+        gate: 'a refused call never reaches the subprocess at all',
     },
     {
         id: 'wsl-windows-cursor-replayed',
@@ -1514,7 +1514,7 @@ export const MUTATIONS = [
         find: "if (continuation !== undefined && !pinned)",
         replace: "if (false)",
         command: ['--test', 'test/local/wsl-worker-guards.test.mjs'],
-        gate: 'a Windows cursor is never replayed against the WSL backend',
+        gate: 'a refused call never reaches the subprocess at all',
     },
     {
         id: 'wsl-explicit-worker-bridged',
@@ -1523,7 +1523,7 @@ export const MUTATIONS = [
         find: "config?.binaryPath !== undefined ||",
         replace: "false ||",
         command: ['--test', 'test/local/wsl-worker-guards.test.mjs'],
-        gate: 'a call is only bridged when every precondition holds',
+        gate: 'a refused call never reaches the subprocess at all',
     },
     {
         id: 'wsl-foreign-file-bridged',
@@ -1532,7 +1532,7 @@ export const MUTATIONS = [
         find: "|| path.resolve(file).toLowerCase() !== packaged.toLowerCase())",
         replace: "|| false)",
         command: ['--test', 'test/local/wsl-worker-guards.test.mjs'],
-        gate: 'a call is only bridged when every precondition holds',
+        gate: 'a refused call never reaches the subprocess at all',
     },
     {
         id: 'wsl-cross-distro-target-accepted',
@@ -1541,7 +1541,7 @@ export const MUTATIONS = [
         find: "targets.some(target => wslPath(target)?.distro.toLowerCase() !== root.distro.toLowerCase())",
         replace: "false",
         command: ['--test', 'test/local/wsl-worker-guards.test.mjs'],
-        gate: 'a path in another distribution is not translated into this one',
+        gate: 'a refused call never reaches the subprocess at all',
     },
     {
         id: 'wsl-deny-root-unmapped-accepted',
@@ -1550,7 +1550,7 @@ export const MUTATIONS = [
         find: "!windowsDrive(value) && wslPath(value)?.distro.toLowerCase() !== root.distro.toLowerCase()",
         replace: "false",
         command: ['--test', 'test/local/wsl-worker-guards.test.mjs'],
-        gate: 'a path in another distribution is not translated into this one',
+        gate: 'a refused call never reaches the subprocess at all',
     },
 ];
 
