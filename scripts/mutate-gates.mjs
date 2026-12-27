@@ -34,7 +34,7 @@ export const MUTATIONS = [
         find: "retry=${advice.retry}${observed ? `; ${observed}` : ''}.",
         replace: 'retry=${advice.retry}; ${observed}.',
         command: ['--test', 'test/local/error-notice-shape.test.mjs'],
-        gate: 'error notices name what they know',
+        gate: 'an error with no phase and no reason ends the notice cleanly',
     },
     {
         id: 'import-resolution',
@@ -43,7 +43,7 @@ export const MUTATIONS = [
         find: "from './boundary.js'",
         replace: "from './boundary-gone.js'",
         command: ['--test', 'test/local/import-resolution.test.mjs'],
-        gate: 'every relative import resolves',
+        gate: 'every relative import and require resolves',
     },
     {
         id: 'type-drift',
@@ -79,7 +79,7 @@ export const MUTATIONS = [
         find: 'const channels = snapshot?.channels;',
         replace: 'const channels = snapshot.channels;',
         command: ['--test', 'test/local/state-shape-invariants.test.mjs'],
-        gate: 'a damaged snapshot renders a report instead of throwing',
+        gate: 'a resident snapshot of any JSON shape renders a report, not a stack trace',
     },
     {
         id: 'resident-channels-trusted',
@@ -88,7 +88,7 @@ export const MUTATIONS = [
         find: "const mapped = channels !== null && typeof channels === 'object' && !Array.isArray(channels);",
         replace: 'const mapped = true;',
         command: ['--test', 'test/local/resident-cli.test.mjs'],
-        gate: 'a damaged snapshot names no channels it does not have',
+        gate: 'a channels field that is not a map names no channels',
     },
     {
         id: 'resident-frames-default-zero',
@@ -97,7 +97,7 @@ export const MUTATIONS = [
         find: "return Number.isFinite(value) ? String(value) : 'unknown';",
         replace: 'return String(value ?? 0);',
         command: ['--test', 'test/local/resident-cli.test.mjs'],
-        gate: 'a measurement this snapshot does not carry is not zero',
+        gate: 'a counter that is not a number is unknown, not zero',
     },
     {
         id: 'smoke-steps-not-a-list',
@@ -106,7 +106,7 @@ export const MUTATIONS = [
         find: 'if (!Array.isArray(record.steps))',
         replace: 'if (false)',
         command: ['--test', 'test/local/smoke-cli.test.mjs'],
-        gate: 'a shaped-but-wrong smoke record is reported, not crashed on',
+        gate: 'a record whose steps is not a list is reported instead of crashing',
     },
     {
         id: 'help-flag-rejected',
@@ -115,7 +115,7 @@ export const MUTATIONS = [
         find: "argument === '--help' || argument === '-h'",
         replace: "argument === '--help-disabled' || argument === '-h-disabled'",
         command: ['--test', 'test/local/cli-help.test.mjs'],
-        gate: 'asking the CLI what it does is not an error',
+        gate: '--help prints the usage block and succeeds',
     },
     {
         id: 'spill-measures-characters',
@@ -124,7 +124,7 @@ export const MUTATIONS = [
         find: 'return tokens > SPILL_THRESHOLD_TOKENS;',
         replace: 'return JSON.stringify(value).length > SPILL_THRESHOLD_CHARS;',
         command: ['--test', 'test/local/read-spill.test.mjs'],
-        gate: 'the spill budget is a token estimate',
+        gate: 'a non-ASCII receipt is measured as tokens, not as characters',
     },
     {
         id: 'terminate-without-escalation',
@@ -268,7 +268,7 @@ export const MUTATIONS = [
         find: '            traceFrame(seed, answer, Date.now() - startedAt);',
         replace: '            void seed;',
         command: ['--test', 'test/local/bash-frame-trace.test.mjs'],
-        gate: 'one settled frame, one line',
+        gate: 'nothing is recorded until tracing is asked for, and then one line per frame',
     },
     {
         id: 'parent-keyed-by-path',
@@ -295,7 +295,7 @@ export const MUTATIONS = [
         find: 'const directory = spillDir(sessionId);',
         replace: 'const directory = sessionTempDir(sessionId);',
         command: ['--test', 'test/local/read-spill.test.mjs'],
-        gate: 'the spill left the write fence',
+        gate: 'the full value is written once and the receipt keeps a preview',
     },
     {
         id: 'orphan-export',
@@ -304,7 +304,7 @@ export const MUTATIONS = [
         find: "export const DOCTOR_SCHEMA = 'dsh-ops/doctor@1';",
         replace: "export const DOCTOR_SCHEMA = 'dsh-ops/doctor@1';\nexport const UNUSED_PROBE = 1;",
         command: ['--test', 'test/local/public-surface.test.mjs'],
-        gate: 'every export is used outside its own file',
+        gate: 'the lib export surface stays inside its budget',
     },
     {
         id: 'usage-three-state',
@@ -331,7 +331,7 @@ export const MUTATIONS = [
         find: 'bash: entry.bash === true ? true : entry.bash === false ? false : undefined',
         replace: 'bash: entry.bash === true',
         command: ['--test', 'test/local/capability-cache.test.mjs'],
-        gate: 'missing capability evidence is re-probed',
+        gate: 'an entry written before a channel existed is re-asked, not read as no',
     },
     {
         id: 'grant-change-throws',
@@ -340,7 +340,7 @@ export const MUTATIONS = [
         find: "ctx.logger?.warn?.('dsh-ops: the session result cache grant changed; this call runs without a result cache');",
         replace: "throw new Error('Session cache grant changed');",
         command: ['--test', 'test/local/result-grant-change.test.mjs'],
-        gate: 'a changed grant answers without a cache',
+        gate: 'a grant that names a different cache root yields no cache instead of throwing',
     },
     {
         id: 'batch-record-dropped',
@@ -349,7 +349,7 @@ export const MUTATIONS = [
         find: "if (!['running', 'stopping'].includes(view?.status))",
         replace: 'if (true)',
         command: ['--test', 'test/local/batch-job-retention.test.mjs'],
-        gate: 'a running batch keeps its record',
+        gate: 'a batch still running after the bounded wait keeps its record',
     },
     {
         id: 'preset-identity-stale',
@@ -358,7 +358,7 @@ export const MUTATIONS = [
         find: "if (entry && entry.meta?.error !== true && typeof entry.value === 'string' && entry.value !== '')",
         replace: 'if (false)',
         command: ['--test', 'test/local/preset-identity-sources.test.mjs'],
-        gate: 'the recorded selection answers before the projection',
+        gate: 'a registry that cannot compose falls through to the recorded selection, not the projection',
     },
     {
         id: 'preset-source-unreported',
@@ -421,7 +421,7 @@ export const MUTATIONS = [
         find: "    return join(dshHome(env), 'dsh-ops', 'resident-health.json');",
         replace: "    return join(dshHome({}), 'dsh-ops', 'resident-health.json');",
         command: ['--test', 'test/local/resident-health.test.mjs'],
-        gate: 'a run with its own DSH_HOME never reads or writes the operator state directory',
+        gate: 'a test run never writes the operator state directory',
     },
     {
         id: 'capability-cache-ignores-home',
@@ -430,7 +430,7 @@ export const MUTATIONS = [
         find: "    return join(stateDirectory(env), 'capabilities.json');",
         replace: "    return join(stateDirectory({}), 'capabilities.json');",
         command: ['--test', 'test/local/capability-cache.test.mjs'],
-        gate: 'a capability verdict from a run with its own DSH_HOME stays in that home',
+        gate: 'a run with its own DSH_HOME keeps its capability verdict to itself',
     },
     {
         id: 'spawn-trace-ignores-home',
@@ -439,7 +439,7 @@ export const MUTATIONS = [
         find: "    return env.DSH_OPS_SPAWN_TRACE_MARKER || join(stateDirectory(env), 'spawn-trace.on');",
         replace: "    return env.DSH_OPS_SPAWN_TRACE_MARKER || join(stateDirectory({}), 'spawn-trace.on');",
         command: ['--test', 'test/local/spawn-trace.test.mjs'],
-        gate: 'a trace marker from a run with its own DSH_HOME is looked for in that home',
+        gate: 'a run with its own DSH_HOME keeps its trace paths to itself',
     },
     {
         id: 'description-names-native-alias',
@@ -457,7 +457,7 @@ export const MUTATIONS = [
         find: "String(data.detailsRef ?? '').startsWith('ref://')",
         replace: 'true',
         command: ['--test', 'test/local/outcome-guidance.test.mjs'],
-        gate: 'a batch partial names the job, not a paging call ops_result refuses',
+        gate: 'test\local\outcome-guidance.test.mjs',
     },
     {
         id: 'hoist-rewrites-envelope-path',
@@ -466,7 +466,7 @@ export const MUTATIONS = [
         find: "if (!HOISTING_TOOLS.has(tool) || data.path !== undefined || !Array.isArray(data.items) || data.items.length < 2)",
         replace: "if (!HOISTING_TOOLS.has(tool) || !Array.isArray(data.items) || data.items.length < 2)",
         command: ['--test', 'test/local/item-path-hoist.test.mjs'],
-        gate: 'an existing envelope path is left alone',
+        gate: 'a one-line page and an envelope that already has a path are left alone',
     },
     {
         id: 'hoist-single-row',
@@ -493,7 +493,7 @@ export const MUTATIONS = [
         find: "groups[at].matches.push(rest);",
         replace: "groups[at].matches.unshift(rest);",
         command: ['--test', 'test/local/item-path-hoist.test.mjs'],
-        gate: 'every match rebuilds in the original order',
+        gate: 'a grep page spread over files groups its matches under one path per file',
     },
     {
         id: 'grep-groups-keep-path',
@@ -502,7 +502,7 @@ export const MUTATIONS = [
         find: "const { path: _path, ...rest } = item;",
         replace: "const rest = item;",
         command: ['--test', 'test/local/item-path-hoist.test.mjs'],
-        gate: 'each group names its file once and the matches drop it',
+        gate: 'a grep page spread over files groups its matches under one path per file',
     },
     {
         id: 'grep-groups-count-rows',
@@ -511,7 +511,7 @@ export const MUTATIONS = [
         find: "if (!rows.every((item) => record(item) && typeof item.path === 'string' && Number.isSafeInteger(item.line)))",
         replace: "if (!rows.every((item) => record(item) && typeof item.path === 'string'))",
         command: ['--test', 'test/local/item-path-hoist.test.mjs'],
-        gate: 'a count-mode grep page is left flat',
+        gate: 'a count-mode grep page (path + count rows) is left flat',
     },
     {
         id: 'hoist-no-items-throws',
@@ -538,7 +538,7 @@ export const MUTATIONS = [
         find: "if (!entry.items.every((line) => record(line)?.path === path))",
         replace: "if (false)",
         command: ['--test', 'test/local/read-files-path-hoist.test.mjs'],
-        gate: 'read_files hoists a file page path and rebuilds every line',
+        gate: 'mixed, single-row, or mismatched paths stay as they are',
     },
     {
         id: 'read-files-hoist-returns-entry',
@@ -547,7 +547,7 @@ export const MUTATIONS = [
         find: "items: entry.items.map(",
         replace: "items: entry.items.slice(",
         command: ['--test', 'test/local/read-files-path-hoist.test.mjs'],
-        gate: 'read_files hoists a file page path and rebuilds every line',
+        gate: 'read_files hoists each file page path onto the file entry',
     },
     {
         id: 'pause-mask-template-interpolation',
@@ -673,7 +673,7 @@ export const MUTATIONS = [
         find: "    const suffix = parts.length === 0 ? '' : ' (lower bound: ' + parts.join('; ') + ')';",
         replace: "    const suffix = '';",
         command: ['--test', 'test/local/doctor-disk-lower-bound.test.mjs'],
-        gate: 'a disk walk that hit its cap says the numbers are a lower bound',
+        gate: 'a walk that hit its cap says the numbers are a lower bound',
     },
     {
         id: 'parent-death-cause-dropped-died',
@@ -682,7 +682,7 @@ export const MUTATIONS = [
         find: '                recordFallback("bash", "parent-died:" + cause);',
         replace: '                recordFallback("bash", "parent-died");',
         command: ['--test', 'test/local/persistent-bash-died.test.mjs'],
-        gate: 'a parent death names its exit code or signal in the ledger',
+        gate: 'a dead parent names its exit code, and the refusal repeats that cause',
     },
     {
         id: 'parent-death-cause-dropped-live',
@@ -691,7 +691,7 @@ export const MUTATIONS = [
         find: '                recordFallback("bash", "parent-died:" + cause);',
         replace: '                recordFallback("bash", "parent-died");',
         command: ['--test', 'test/local/persistent-bash-death-live.test.mjs'],
-        gate: 'a live parent death names its exit code in the ledger',
+        gate: 'a parent killed mid-call is recorded with the signal that killed it',
     },
     {
         id: 'parent-exit-status-dropped-adapter',
@@ -700,7 +700,7 @@ export const MUTATIONS = [
         find: 'onExit: (callback) => { Promise.resolve(handle.done).then((info) => callback(info?.exitCode, info?.signal), (error) => callback(undefined, undefined, error?.code)); },',
         replace: 'onExit: (callback) => { Promise.resolve(handle.done).then(() => callback(), () => callback()); },',
         command: ['--test', 'test/local/persistent-bash-adapter.test.mjs'],
-        gate: 'the host exit status reaches the death record instead of being dropped',
+        gate: 'the host exit status survives the adapter and names the death',
     },
     {
         id: 'parent-broken-cause-forgotten',
@@ -709,7 +709,7 @@ export const MUTATIONS = [
         find: '                recordFallback("bash", "parent-broken:" + broken.cause);',
         replace: '                recordFallback("bash", "parent-broken");',
         command: ['--test', 'test/local/persistent-bash-died.test.mjs'],
-        gate: 'the refusal window repeats the cause of the death that opened it',
+        gate: 'a dead parent names its exit code, and the refusal repeats that cause',
     },
     {
         id: 'liveness-probe-uses-get',
@@ -736,7 +736,7 @@ export const MUTATIONS = [
         find: '            if (!liveEntry(entry))',
         replace: '            if (!entry.ctx)',
         command: ['--test', 'test/local/session-shells-liveness-guard.test.mjs'],
-        gate: 'an Agent whose injected scope is retired is skipped, not thrown from',
+        gate: 'every place that touches an entry context asks whether it is still live',
     },
     {
         id: 'deferred-teardown-hidden',
@@ -745,7 +745,7 @@ export const MUTATIONS = [
         find: "    return record?.reason === 'deferred-failed' && record?.action === 'teardown';",
         replace: '    return false;',
         command: ['--test', 'test/local/doctor.test.mjs'],
-        gate: 'a teardown deferred failure is expected',
+        gate: 'a deferred failure at teardown is expected, one during a live session is not',
     },
     {
         id: 'receipt-merge-lost',
@@ -791,7 +791,7 @@ export const MUTATIONS = [
         find: 'const BUDGET = ',
         replace: 'const BUDGET = 1; // ',
         command: ['--test', 'test/local/public-surface.test.mjs'],
-        gate: 'the export surface stays inside its budget',
+        gate: 'the lib export surface stays inside its budget',
     },    {
         id: 'call-effects',
         what: 'a plan that changed nothing is reported as possible effect',
@@ -799,7 +799,7 @@ export const MUTATIONS = [
         find: "        return args?.action !== 'plan';",
         replace: "        return true;",
         command: ['--test', 'test/local/call-effects.test.mjs'],
-        gate: 'a read-only call is not reported as a possible write',
+        gate: 'a plan computes revisions and applies nothing',
     },
     {
         id: 'grace-ceiling',
@@ -808,7 +808,7 @@ export const MUTATIONS = [
         find: 'export const MAX_GRACE_MS = 60_000;',
         replace: 'export const MAX_GRACE_MS = 9007199254740991;',
         command: ['--test', 'test/local/bash-budget.test.mjs'],
-        gate: 'both ops_bash deadlines have a ceiling',
+        gate: 'a grace period above the ceiling is refused with the number that applies',
     },
     {
         id: 'tool-registry-shape',
@@ -817,7 +817,7 @@ export const MUTATIONS = [
         find: "    if (tools !== undefined && tools !== null && typeof tools.getAll === 'function') {",
         replace: '    if (false) {',
         command: ['--test', 'test/local/tool-registry-adapter.test.mjs'],
-        gate: 'both registry shapes answer',
+        gate: 'the 0.3 shape answers from getAll and ignores the captured set',
     },
     {
         id: 'ledger-note',
@@ -826,7 +826,7 @@ export const MUTATIONS = [
         find: "typeof last?.note === 'string' && last.note !== ''",
         replace: 'false',
         command: ['--test', 'test/local/doctor.test.mjs'],
-        gate: 'a warning carries the message that explains it',
+        gate: 'only recent ledger errors count',
     },
     {
         id: 'no-script-skipped',
@@ -835,7 +835,7 @@ export const MUTATIONS = [
         find: "verdict({ verdict: 'skipped', reason: 'no-script' });",
         replace: "verdict({ verdict: 'unavailable', reason: 'no-script' });",
         command: ['--test', 'test/local/gate-verdict-log.test.mjs'],
-        gate: 'nothing to run is a skip, not a broken gate',
+        gate: 'a workspace with no acceptance script is recorded once, not every turn',
     },
     {
         id: 'unchanged-without-tree',
@@ -853,7 +853,7 @@ export const MUTATIONS = [
         find: "'digest', 'scope', 'head', 'tree',",
         replace: "'digest', 'scope',",
         command: ['--test', 'test/local/gate-tree-stamp.test.mjs'],
-        gate: 'a verdict names the commit it judged',
+        gate: 'the ledger keeps the stamp and drops fields outside the shape',
     },
     {
         id: 'doctor-source',
@@ -862,7 +862,7 @@ export const MUTATIONS = [
         find: "    const source = report?.source ?? { state: 'none' };",
         replace: "    const source = { state: 'none' };",
         command: ['--test', 'test/local/doctor-source.test.mjs'],
-        gate: 'the report names the commit it judged',
+        gate: 'the rendered header carries the commit, or says why there is none',
     },
     {
         id: 'gate-env-scrubbed',
@@ -871,7 +871,7 @@ export const MUTATIONS = [
         find: "{ cwd, env: scrubbedEnv(), windowsHide: true, detached: !win }",
         replace: "{ cwd, env: process.env, windowsHide: true, detached: !win }",
         command: ['--test', 'test/local/gate-child-env.test.mjs'],
-        gate: 'the acceptance script never sees credentials',
+        gate: 'the spawned script sees the scrubbed environment, never the raw one',
     },
     {
         id: 'probe-failure-not-cached',
@@ -880,7 +880,7 @@ export const MUTATIONS = [
         find: 'if (entry.capabilities === undefined) {',
         replace: 'if (false) {',
         command: ['--test', 'test/local/capability-cache.test.mjs'],
-        gate: 'a failed probe writes nothing, so the next process asks again',
+        gate: 'a probe that failed is not an answer, so the next process asks again',
     },
     {
         id: 'spawn-error-skipped',
@@ -889,7 +889,7 @@ export const MUTATIONS = [
         find: "skip('spawn error: ' + String(error instanceof Error ? error.message : error));",
         replace: "finish(null);",
         command: ['--test', 'test/local/gate-child-env.test.mjs'],
-        gate: 'an instrument failure never spends the steer budget',
+        gate: 'an asynchronous spawn error skips the run instead of failing the workspace',
     },
     {
         id: 'frame-stderr-reset',
@@ -907,7 +907,7 @@ export const MUTATIONS = [
         find: '|PYTHONPATH|PYTHONHOME|',
         replace: '|',
         command: ['--test', 'test/local/gate-child-env.test.mjs'],
-        gate: 'the acceptance script never sees credentials',
+        gate: 'paths that make an interpreter load unwanted code are stripped too',
     },
     {
         id: 'abort-is-timeout',
@@ -916,7 +916,7 @@ export const MUTATIONS = [
         find: 'timedOut: timedOut === true,',
         replace: 'timedOut: timedOut === true || aborted === true,',
         command: ['--test', 'test/local/gate-child-env.test.mjs'],
-        gate: 'an instrument failure never spends the steer budget',
+        gate: 'a cancelled run settles even when the pipes never close',
     },
     {
         id: 'pool-persist-throttle',
@@ -925,7 +925,7 @@ export const MUTATIONS = [
         find: "    if (counters.instances === 0 || Date.now() - lastPersist >= PERSIST.frameMs)",
         replace: "    if (moved || Date.now() - lastPersist >= PERSIST.frameMs)",
         command: ['--test', 'test/local/resident-health.test.mjs'],
-        gate: 'a width change inside the window is held',
+        gate: 'pool counters ride along so a burst leaves a number behind',
     },
     {
         id: 'persistent-subshell',
@@ -943,7 +943,7 @@ export const MUTATIONS = [
         find: 'if (!force && previous?.key === computed.key) {',
         replace: 'if (!force) {',
         command: ['--test', 'test/local/verify-suite.test.mjs'],
-        gate: 'a changed tree has to run the gates',
+        gate: 'an unchanged tree skips both gates',
     },
     {
         id: 'verify-suite-stamps-a-failure',
@@ -952,7 +952,7 @@ export const MUTATIONS = [
         find: '    if (failed !== undefined)\n        return 1;',
         replace: '    if (failed !== undefined)\n        console.error("mutation: ignoring the failure");',
         command: ['--test', 'test/local/verify-suite.test.mjs'],
-        gate: 'a failed gate keeps the previous stamp and exits 1',
+        gate: 'a failing gate exits 1 and leaves the stamp alone',
     },
     {
         id: 'niubash-doc-drift',
@@ -961,7 +961,7 @@ export const MUTATIONS = [
         find: 'and the payload ignores `TMPDIR`',
         replace: 'and the payload reads `TMPDIR`',
         command: ['--test', 'test/local/niubash-limits.test.mjs'],
-        gate: 'the shell doc states what the payload needs from TEMP',
+        gate: 'both shells docs state the TEMP dependency',
     },
     {
         id: 'host-smoke-ok',
@@ -970,7 +970,7 @@ export const MUTATIONS = [
         find: '    record.ok = steps.length > 0 && steps.every((entry) => entry.ok === true);',
         replace: '    record.ok = true;',
         command: ['--test', 'test/local/host-smoke.test.mjs'],
-        gate: 'the mount proof reports the step that broke',
+        gate: 'a service whose spawn reads private state fails the spawn step and names the reason',
     },
     {
         id: 'anchor-cache',
@@ -1006,7 +1006,7 @@ export const MUTATIONS = [
         find: '        // same width again, which the change check turns into a no-op.\n        announce();',
         replace: '        // same width again, which the change check turns into a no-op.',
         command: ['--test', 'test/local/resident-worker.test.mjs'],
-        gate: 'a retirement reaches the snapshot without waiting for the reap',
+        gate: 'a retirement reaches the snapshot when the process never settles',
     },
     {
         id: 'retire-not-persisted',
@@ -1087,7 +1087,7 @@ export const MUTATIONS = [
         find: '    if (hit !== undefined && fresh !== undefined && hit.kind === fresh.kind && hit.value === fresh.value)',
         replace: '    if (hit !== undefined)',
         command: ['--test', 'test/local/authority-anchor-cache.test.mjs'],
-        gate: 'an anchor whose path now points elsewhere is re-resolved',
+        gate: 'test\local\authority-anchor-cache.test.mjs',
     },
     // The arch/ rules gate every refactor and had no mutation at all: nothing checked that a
     // rule still fires. A dormant rule reads exactly like a satisfied one.
@@ -1098,7 +1098,7 @@ export const MUTATIONS = [
         find: 'if (node.outdegree > ceiling) {',
         replace: 'if (node.outdegree > ceiling + 100) {',
         command: ['--test', 'test/local/arch-contract.test.mjs'],
-        gate: 'every hub stays under its measured ceiling',
+        gate: 'test\local\arch-contract.test.mjs',
     },
     {
         id: 'arch-apply-name-skipped',
@@ -1107,7 +1107,7 @@ export const MUTATIONS = [
         find: 'if (NAME_PATTERN.test(source)) continue;',
         replace: 'if (true) continue;',
         command: ['--test', 'test/local/arch-contract.test.mjs'],
-        gate: 'every apply export is addressable by name',
+        gate: 'test\local\arch-contract.test.mjs',
     },
     {
         id: 'arch-export-seeds-dropped',
@@ -1116,7 +1116,7 @@ export const MUTATIONS = [
         find: 'collect(manifest.exports);',
         replace: 'void 0;',
         command: ['--test', 'test/local/arch-contract.test.mjs'],
-        gate: 'reachability counts the export map as an entry',
+        gate: 'test\local\arch-contract.test.mjs',
     },
     {
         id: 'preflight-ranges-disagree',
@@ -1180,7 +1180,7 @@ export const MUTATIONS = [
         find: 'if (probeFailed)',
         replace: 'if (false)',
         command: ['--test', 'test/local/ptc-servability.test.mjs'],
-        gate: 'a failed probe keeps the official name for a PTC agent',
+        gate: 'a failed probe keeps the official tool',
     },
     {
         id: 'ptc-visibility-hides-while-unadmitted',
@@ -1189,7 +1189,7 @@ export const MUTATIONS = [
         find: 'const hidden = candidate && published !== undefined && admitted === true;',
         replace: 'const hidden = candidate && published !== undefined;',
         command: ['--test', 'test/local/ptc-servability.test.mjs'],
-        gate: 'an unadmitted replacement keeps the official name',
+        gate: 'a served, published name without a live admission stays official',
     },
     {
         id: 'alias-migration-dedupe-dropped',
@@ -1369,7 +1369,7 @@ export const MUTATIONS = [
         find: 'sites.every(match => TERMINAL_TOOL.test',
         replace: 'sites.some(match => TERMINAL_TOOL.test',
         command: ['--test', 'test/local/batching-guidance.test.mjs'],
-        gate: 'a resident call in the same program keeps terminalOnly false',
+        gate: 'test\local\batching-guidance.test.mjs',
     },
     {
         id: 'ptc-shell-file-work-not-a-bypass',
@@ -1378,7 +1378,7 @@ export const MUTATIONS = [
         find: 'BYPASS.test(readable.bare) || shellForFiles',
         replace: 'BYPASS.test(readable.bare)',
         command: ['--test', 'test/local/batching-regex.test.mjs'],
-        gate: 'a shell command that writes files is a bypass',
+        gate: 'a shell command that moves files is a bypass, whoever ran it',
     },
     {
         id: 'ptc-comment-dispatch-counted',
@@ -1387,7 +1387,7 @@ export const MUTATIONS = [
         find: "readable.bare.slice(match.index, match.index + 5) === 'tools'",
         replace: 'true',
         command: ['--test', 'test/local/batching-regex.test.mjs'],
-        gate: 'a commented-out call is not a call',
+        gate: 'a dispatch named inside a string is text, not a call site',
     },
     {
         id: 'pre-commit-scratch-gate-dropped',
