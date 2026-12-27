@@ -3213,3 +3213,21 @@ read-files 补两处真正会漏的判定：
 
 `caught 309, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行，`EXIT=0`。
 
+## 第 168 轮：发布账本的三个开关，以及「期望值来自被测对象」
+
+`lib/publication/publication-ledger.js`（163 行）早已有 419 行测试，看起来是覆盖最好的模块之一。先挂五条变异，三条存活：
+
+| 变异 | 为什么先活 | 改法 |
+|---|---|---|
+| `ledger-true-spelling-ignored` | 没有用例喂 `'true'`；喂过 `'1'` 就以为开关测完了 | 断言 `'true'` 与默认目标逐字相等 |
+| `ledger-zero-duration-rejected` | 只测过「正的时长」与「非数」，`0` 这一格空着 | 断言 `durationMs: 0` 被接受且落盘为 0 |
+| `ledger-close-threshold-shifted` | 断言的期望值**用了被变异的那个常量** | 期望写死 `3`，并先断言常量等于 3 |
+
+第三条是这一轮最值得记的：**期望值来自被测对象本身，等于没有期望**。它比空断言更难发现，因为读起来一切都在。
+
+另外一条环境事实：`node --test` 的失败行只打印用例名、不打印文件名，所以「用文件名当 gate」在 node:test 体系里一律归因不到（本轮四条变异这样暴露）。gate 必须写用例名，或写失败输出里真有的句子。
+
+### 全量结果（2026-12-28）
+
+`caught 353, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行。
+
