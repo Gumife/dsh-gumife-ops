@@ -5,9 +5,12 @@
  * today; per-row tool-suppression facts do not, so a row without runtime facts
  * renders nothing instead of inventing a green status. A disabled bundle or row
  * renders nothing at all, matching the proposal in issue #462.
+ *
+ * The facts themselves are declared in `detail-view.d.ts`, next to the module that
+ * computes them without importing react.
  */
 import type { PluginDetailProps } from '../adapter/dsh/types.js';
-import type { RuntimeRemote, RuntimeSnapshot } from '../settings/runtime-contract.js';
+import type { RuntimeRemote } from '../settings/runtime-contract.js';
 import type { Translator } from './locales.js';
 /** The host installer surface this page uses (a subset of `pluginManager`). */
 export interface PluginInstaller {
@@ -17,32 +20,6 @@ export interface PluginInstaller {
     /** Optional: resolve the spec first, so the preview can name the version. */
     inspect?(spec: string): Promise<unknown>;
 }
-/** One labelled fact of the status card. */
-export interface StatusFact {
-    readonly label: string;
-    readonly value: string;
-}
-/** The status card content, derived from a snapshot alone. */
-export interface StatusView {
-    readonly summary: string;
-    readonly facts: readonly StatusFact[];
-    readonly note: string;
-}
-/**
- * Map a runtime snapshot onto the facts an operator can verify.
- *
- * The summary is derived from what the Host actually resolves per mode, never from
- * an inventory list: a payload shipped inside the package is a working executor
- * even though nothing was installed into `<DSH_HOME>`.
- * @param snapshot - the Host answer, or undefined before the first one.
- * @param t - the row's locale.
- * @returns the fact list and the footnote.
- */
-export declare function statusView(snapshot: RuntimeSnapshot | undefined, t: Translator): StatusView;
-/** Translate the host's invariant plan lines, keeping any line this page cannot parse. */
-export declare function planLine(line: string, t: Translator): string;
-/** Whether this subject has a status section at all. */
-export declare function hasStatus(subject: PluginDetailProps['subject']): boolean;
 /**
  * The `plugins.detail.section` contribution.
  * @param props - the page subject, its translator and the runtime remote.
