@@ -3310,3 +3310,13 @@ read-files 补两处真正会漏的判定：
 
 6 条：运行中的行渲染成完成态 / `unknown` 副作用被压成普通错误 / 被截断的提醒数丢了 `+` / 容量为 0 时仍报一页 / 组合键被面板吞下 / 未聚焦也装处理器。
 
+### 首跑：3 条存活，正好是三个没测过的形状
+
+六条里 `panel-capped-alert-without-mark`、`panel-modified-keys-handed-to-host`、`panel-unfocused-host-gets-handler` 当场被抓住；另外三条存活，缺的正是这三种行/页：**运行中的行**（没有任何用例喂过 `status: 'running'`）、**`status: 'error'` 且 `outcome: 'unknown'`**（只有普通的 error）、**容量为 0 的页**（高度用例最小只用 4）。补三条断言后全红。
+
+补断言时又踩两个小坑，都记在这里：状态行的实际形状是 `  <状态> · <ms> ms`，我按整行相等断言，失败信息里才看出多了时长（改成前缀匹配）；高度 0 时整块输出被 `slice(0, size)` 裁空、页脚根本不出现，所以“容量为 0 仍报一页”只能在**页脚可见的最小高度**（6 = 3 行页眉 + 3 行页脚）上验。
+
+### 全量结果（2026-12-28）
+
+`caught 365, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行；`late 23 of 365`（另有一套“命名检查是否先红”的弱归因，见 `mutation-anchors`）。
+
