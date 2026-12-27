@@ -2355,6 +2355,10 @@ read-files 补两处真正会漏的判定：
 
 8 条：字节只留最后一份 / 跳过计数只留最后一份 / truncated 改成 AND / 跳过列表去掉上限 / 样本列表去掉上限 / age 取最新而不是最老 / bucket 先到先得 / 边界不再包含自身。
 
+8 条候选里 7 条 `caught 1`。第 8 条 `measure-root-equals-boundary`（删掉 `relative === '' ||`，让边界不再包含自身）**存活**，而它不是测试盲区：`path.relative(x, x)` 是空串，空串本来就满足 `!''.startsWith('..')` 且不是绝对路径，所以那一句是冗余判断，删掉后行为不变——等价变异。已删除该条目，不留在表里冒充欠账。
+
+这与第 130 轮那条 `unlabeled` 的教训是一对：**存活有两种**——测试没覆盖到（补断言），和代码里有两句说同一件事（删变异或删冗余）。判断依据只能是「改完之后行为有没有变」，不是「跑出来红不红」。
+
 ## 第 138 轮：一个模块被 react 挡住，于是 120 个判定点全都不可达
 
 `lib/client/detail.js` 顶部 `import { jsx } from "react/jsx-runtime"`，而 `react` 只是 `peerDependencies` + `devDependencies`（本地 `node_modules/react` 不存在）。结果是：**只要 import 这个模块就 ESM 解析失败**，所以 `statusView` / `planLine` / `hasStatus` 里的 120 个判定点在测试里一个都到不了。有四个测试文件“碰过”它（own-flag、identity、public-surface、runtime-snapshot），没有一条断言任何分支——变异表里它也是 0 条。

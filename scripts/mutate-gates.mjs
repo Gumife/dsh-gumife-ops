@@ -2200,15 +2200,6 @@ export const MUTATIONS = [
         command: ['--test', "test/local/disk-measure-merge.test.mjs"],
         gate: "buckets are unioned, and the later part wins a shared key",
     },
-    {
-        id: "measure-root-equals-boundary",
-        what: "the boundary no longer contains itself, so measuring the boundary path reports out-of-root",
-        file: "lib/disk/measure.js",
-        find: "return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));",
-        replace: "return (!relative.startsWith('..') && !path.isAbsolute(relative));",
-        command: ['--test', "test/local/disk-measure-merge.test.mjs"],
-        gate: "a tree outside its boundary is reported as out-of-root and never walked",
-    },
 ];
 
 /**
