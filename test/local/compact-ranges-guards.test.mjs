@@ -116,6 +116,15 @@ test('a requested range whose bounds are not positive integers is not rendered',
     })) {
         assert.equal(compactRanges({ files: [{ path: A, ...extra }] }, value), undefined, what);
     }
+    // A window that is internally consistent is the case where only the bound rule can refuse it:
+    // with offset 0 the numbers run 0,1,2 and with limit 0 the page holds no lines and is complete
+    // by its own arithmetic, so a dropped bound check would render either one.
+    const zeroOffset = fileValue({ lines: [line('one', 0), line('two', 1), line('three', 2)], lineCount: 3, nextOffset: 3, complete: false });
+    assert.equal(compactRanges({ files: [{ path: A, offset: 0, limit: 3 }] }, outer([zeroOffset])), undefined,
+        'a consistent window starting at line 0 is still not a range');
+    const zeroLimit = fileValue({ lines: [], lineCount: 3, nextOffset: 1, complete: false });
+    assert.equal(compactRanges({ files: [{ path: A, offset: 1, limit: 0 }] }, outer([zeroLimit])), undefined,
+        'a consistent empty limit is still not a range');
 });
 
 test('the line count, the continuation and the complete flag are cross-checked against the window', () => {
@@ -134,13 +143,13 @@ test('the line count, the continuation and the complete flag are cross-checked a
 test('every rendered line has to be the line at its position in its own file', () => {
     const wrongNumber = fileValue({ lines: [line('one', 2), line('two', 3), line('three', 4)] });
     assert.equal(compactRanges(request(), outer([wrongNumber])), undefined, 'the first line is numbered 2');
-    const hex = fileValue({ lines: [line('one', 1), { line: 2, text: '4142', view: 'hex' }, line('three', 3)] });
+    const hex = fileValue({ lines: [line('one', 1), { path: A, line: 2, text: '4142', view: 'hex' }, line('three', 3)] });
     assert.equal(compactRanges(request(), outer([hex])), undefined, 'a hex view cannot be renumbered as text');
-    const cut = fileValue({ lines: [line('one', 1), { line: 2, text: 'tw', truncatedInLine: true }, line('three', 3)] });
+    const cut = fileValue({ lines: [line('one', 1), { path: A, line: 2, text: 'tw', truncatedInLine: true }, line('three', 3)] });
     assert.equal(compactRanges(request(), outer([cut])), undefined, 'a cut line is not the line');
-    const notText = fileValue({ lines: [line('one', 1), { line: 2, text: 2 }, line('three', 3)] });
+    const notText = fileValue({ lines: [line('one', 1), { path: A, line: 2, text: 2 }, line('three', 3)] });
     assert.equal(compactRanges(request(), outer([notText])), undefined, 'text has to be a string');
-    const warned = fileValue({ lines: [line('one', 1), { line: 2, text: 'two', metadataWarnings: ['x'] }, line('three', 3)] });
+    const warned = fileValue({ lines: [line('one', 1), { path: A, line: 2, text: 'two', metadataWarnings: ['x'] }, line('three', 3)] });
     assert.equal(compactRanges(request(), outer([warned])), undefined, 'a line with warnings is not plain text');
 });
 
