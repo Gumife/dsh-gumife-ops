@@ -28,7 +28,7 @@
     "lib/shells/paths.js": 78,
     "lib/tui/activity.js": 71,
     "lib/tui/panel.js": 54,
-    "scripts/mutate-gates.mjs": 851,
+    "scripts/mutate-gates.mjs": 870,
     "scripts/release.mjs": 56,
     "bin/native-runtime.mjs": 70
   }
