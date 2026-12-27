@@ -58,3 +58,17 @@ test('a program with no dispatch is judged on its own file calls, not exempted',
     const valueOnly = shapeOf('const total = [1, 2, 3].reduce((a, b) => a + b, 0);');
     assert.deepEqual(violationsOf(valueOnly), { plan: false, bypass: false, shape: false });
 });
+
+test('a shell command that moves files is a bypass, whoever ran it', () => {
+    const shape = shapeOf("await tools.bash({ command: 'cp a.txt b.txt' });");
+    assert.equal(shape.bypassesFileTools, true, 'the file work happened through the shell slot');
+    assert.equal(violationsOf(shape).bypass, true);
+});
+
+test('a dispatch named inside a string is text, not a call site', () => {
+    const shape = shapeOf(`const note = 'call tools.glob({ pattern: ["*"] })';
+const total = 1 + 1;`);
+    assert.equal(shape.dispatchSites, 0, 'message text must not be read as a call');
+    assert.deepEqual(violationsOf(shape), { plan: false, bypass: false, shape: false });
+});
+
