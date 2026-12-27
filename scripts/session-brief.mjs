@@ -75,8 +75,17 @@ else {
     say('STATE.md', since + ' commit(s) since ' + declared + (Number(since) > 3 ? ' -- re-read it' : ''));
 }
 
+// The next block is guidance for a human, and printing all of it turns a push log into a wall.
+// The count is the signal; three bullets are enough to see what kind of work is queued.
+const afterNext = state.split('## Next')[1];
+const nextBlock = afterNext === undefined ? '' : afterNext.split('## ')[0];
+const nextItems = (nextBlock.match(/^- /gm) || []).length;
+say('next items', nextItems === 0 ? 'none in docs/STATE.md' : nextItems + ' in docs/STATE.md (first 3 printed)');
+
 console.log(lines.join(String.fromCharCode(10)));
-console.log('');
-const after = state.split('## Next')[1];
-const next = after === undefined ? '' : after.split('## ')[0];
-if (next && next.trim()) console.log('next, from docs/STATE.md:' + String.fromCharCode(10) + next.trim());
+const queued = nextBlock.split(String.fromCharCode(10)).filter((line) => line.startsWith('- ')).slice(0, 3);
+if (queued.length > 0) {
+    console.log('');
+    console.log('next, from docs/STATE.md (first ' + queued.length + ' of ' + nextItems + '):');
+    for (const line of queued) console.log(line);
+}

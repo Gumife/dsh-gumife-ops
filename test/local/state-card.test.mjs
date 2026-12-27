@@ -19,7 +19,7 @@ test('the state card keeps the sections a reader depends on', () => {
 
 test('the brief reports the facts it is trusted for', () => {
     const out = execFileSync(process.execPath, [path.join(root, 'scripts', 'session-brief.mjs')], { cwd: root, encoding: 'utf8' });
-    for (const label of ['head', 'branch', 'uncommitted', 'ledger gates', 'mutations / suites', 'suite stamp', 'workspace gate', 'closed items', 'STATE.md'])
+    for (const label of ['head', 'branch', 'uncommitted', 'ledger gates', 'mutations / suites', 'suite stamp', 'workspace gate', 'next items', 'closed items', 'STATE.md'])
         assert.ok(out.includes(label), 'the brief no longer reports ' + label);
     assert.match(out, /ledger gates\s+4 of 4 pass/, 'the brief must run the gates, not assume them');
     assert.match(out, /closed items\s+\d+ recorded/, 'the closed list must be countable, or "already done" stays a memory');
