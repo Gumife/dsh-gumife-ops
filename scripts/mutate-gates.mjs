@@ -3307,13 +3307,15 @@ function failureLines(output) {
     if (hard.length)
         return hard;
     // A gate that prints a sentence instead of a test name: keep the sentence, drop the passes.
-    return lines.filter((row) => /stale|drift|mismatch|error:|cannot |failed/iu.test(row) && !/^✔/u.test(row));
+    return lines.filter((row) => /stale|drift|mismatch|error:|cannot |failed/iu.test(row)
+        && !/^(✔|ok |PASS )/u.test(row));
 }
 function firstFailureLine(output) {
     const lines = output.split('\n').map((row) => row.trim()).filter((row) => row !== '');
     // A failure line, never a passing one: the passing lines of the same run say nothing about the mutation.
     return lines.find((row) => /^(✖|not ok)/u.test(row))
-        ?? lines.find((row) => /stale|drift|mismatch|error:|cannot |failed/iu.test(row) && !/^✔/u.test(row));
+        ?? lines.find((row) => /stale|drift|mismatch|error:|cannot |failed/iu.test(row)
+            && !/^(✔|ok |PASS )/u.test(row));
 }
 
 async function main() {
