@@ -1245,6 +1245,15 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/canonical-schema.test.mjs'],
         gate: 'glob publishes the two shapes it can return',
     },
+    {
+        id: 'pre-commit-scratch-gate-dropped',
+        what: 'the scratch pattern stops matching, so a leftover probe can be committed again',
+        file: '.githooks/pre-commit',
+        find: "(\\.probe|\\.scratch)",
+        replace: "(.probe-disabled|.scratch-disabled)",
+        command: ['--test', 'test/local/pre-commit-hook.test.mjs'],
+        gate: 'a scratch file cannot be committed, and the refusal names it',
+    },
 ];
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
