@@ -1903,6 +1903,33 @@ export const MUTATIONS = [
         command: ['--test', "test/local/panel-fold-fit.test.mjs"],
         gate: "a cap below every row still terminates and says what it kept",
     },
+    {
+        id: "ratchet-entry-dropped",
+        what: "a recorded blind spot loses its entry, so a dense file with no mutant is silently accepted again",
+        file: "ops-coverage/mutation-baseline.json",
+        find: "    \"lib/client.js\": 403,",
+        replace: "",
+        command: ['--test', "test/local/mutation-coverage-ratchet.test.mjs"],
+        gate: "every dense lib file either has a mutant or is a recorded blind spot",
+    },
+    {
+        id: "ratchet-stale-entry-kept",
+        what: "a file that has a mutant keeps its baseline entry, so the ratchet never shrinks and the list stops meaning anything",
+        file: "ops-coverage/mutation-baseline.json",
+        find: "  \"files\": {",
+        replace: "  \"files\": {\n    \"lib/config.js\": 147,",
+        command: ['--test', "test/local/mutation-coverage-ratchet.test.mjs"],
+        gate: "every dense lib file either has a mutant or is a recorded blind spot",
+    },
+    {
+        id: "ratchet-threshold-drift",
+        what: "the baseline is written at a different threshold than the test enforces, so the two disagree about which files matter",
+        file: "ops-coverage/mutation-baseline.json",
+        find: "  \"threshold\": 50,",
+        replace: "  \"threshold\": 40,",
+        command: ['--test', "test/local/mutation-coverage-ratchet.test.mjs"],
+        gate: "the baseline records the threshold it was built with",
+    },
 ];
 
 /**
