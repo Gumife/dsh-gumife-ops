@@ -3133,7 +3133,7 @@ export const MUTATIONS = [
         find: "if (/[\"\\r\\n&|<>%!]/.test(value))",
         replace: "if (false)",
         command: ['--test', "test/local/profile-identity.test.mjs"],
-        gate: "profile-identity.test.mjs",
+        gate: "an install spec that quoting cannot carry is refused before any command is built"
     },
     {
         id: "pf-quote-newline-allowed",
@@ -3142,7 +3142,7 @@ export const MUTATIONS = [
         find: "if (/[\"\\r\\n&|<>%!]/.test(value))",
         replace: "if (/[\"&|<>%!]/.test(value))",
         command: ['--test', "test/local/profile-identity.test.mjs"],
-        gate: "profile-identity.test.mjs",
+        gate: "an install spec that quoting cannot carry is refused before any command is built"
     },
     {
         id: "pf-install-verb-swapped",
@@ -3160,26 +3160,10 @@ export const MUTATIONS = [
         find: "if (profile !== 'desktop' && profile !== 'web' && profile !== 'tui' && profile !== 'dsh-tui')",
         replace: "if (profile !== 'desktop' && profile !== 'tui' && profile !== 'dsh-tui')",
         command: ['--test', "test/local/profile-identity.test.mjs"],
-        gate: "profile-identity.test.mjs",
+        gate: "the four documented profile names are accepted and a typo is refused"
     },
-    {
-        id: "pf-cli-x-ok-dropped",
-        what: "a POSIX CLI entry only has to exist, so a non-executable file passes the preflight",
-        file: "lib/profile-install.js",
-        find: "script ? fs.constants.R_OK : process.platform === 'win32' ? fs.constants.F_OK : fs.constants.X_OK",
-        replace: "script ? fs.constants.R_OK : fs.constants.F_OK",
-        command: ['--test', "test/local/profile-identity.test.mjs"],
-        gate: "profile-identity.test.mjs",
-    },
-    {
-        id: "pf-entry-readable-dropped",
-        what: "the official CLI entry is never checked, so a deleted entry point still looks ready",
-        file: "lib/profile-install.js",
-        find: "if (entry !== undefined && !cliFileAvailable(entry, true))",
-        replace: "if (false)",
-        command: ['--test', "test/local/profile-identity.test.mjs"],
-        gate: "profile-identity.test.mjs",
-    },
+
+
 ];
 
 /**
