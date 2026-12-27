@@ -2427,3 +2427,25 @@ read-files 补两处真正会漏的判定：
 ### 全量结果（2026-12-28）
 
 `caught 213, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 213`，`EXIT=0`。5 条棘轮变异单跑全 `caught 1`；其中两条第一次是 `unlabeled`——我把测试名从「every dense lib file…」改成「every dense file…」而 gate 文本还留旧名，改成新名后复跑归因正常。**改测试名必须同步改 gate**，否则「抓住」和「抓住的是那条」之间会缺一环。
+
+## 第 136 轮：保存按钮的三个决定函数
+
+`lib/client/row-schema.js`（289 行）里 `bundleGates`、`executorDiffers`、`executorOps` 在 `test/` 里 **grep 零引用**，却决定三件会伤到操作者的事：一个没动过的开关会不会被写成显式值、换了 rung 之后旧路径清不清、自定义预设会不会被顺手改写。三条都是纯函数，注入缝天生就有。
+
+### 写测试时先踩到的一个事实：`ops-ptc` 已退役
+
+我按 `keepModes(['minimal','standard','ptc','ops-ptc','cordis'])` 的源码把夹具写成 `'ops-ptc': { bashPath }`，结果 `executorOps` 少了一条 unset。原因是这个 fork 把 `ops-ptc` 列进 `RETIRED_MODES`，`keepModes` 会把它剔掉，`EXECUTOR_SECTIONS` 实际是 `['minimal','standard','ptc','cordis']`。这不是 bug，是**退役 mode 本来就不该被写入**——于是把它补成一条断言：`EXECUTOR_SECTIONS` 不得包含 `ops-ptc`，否则写出一个没人读的段落。
+
+### 钉住的语义
+
+| 决定 | 规则 |
+|---|---|
+| `bundleGates` | 只有字面 `false` 关闭开关；`0`、`"false"`、`null`、缺省都算开 |
+| `executorDiffers` | 默认 rung 与自己相同 → 不写；git 分支比 `choice.path.trim()` 与保存值；niubash rung 忽略路径（再选一次等于清除，不钉住某份 provision） |
+| `executorOps` | `clear` 只对**已保存**的路径发 unset（模式在前、预设在后）；无 file 且不 clear → 空；set 跳过已相同的段落；预设只在已经带过 bashPath 时才改 |
+
+10 个用例全绿（`test/local/row-schema-executor.test.mjs`，85 行）。变异 6 条（缺省开关算关 / 路径不比 trim / clear 被忽略 / 无 file 也写 / 已相同仍写 / 预设无条件改），总数 213 → 219。
+
+### 棘轮自己抓到了这一条
+
+加了变异后 `mutation-coverage-ratchet` 立刻红：`lib/client/row-schema.js` 已从「裸文件」变成「已覆盖」，基线里那条必须删。`--write` 重生成后 44 → 43 条，`scripts/mutate-gates.mjs` 的判定点从 489 涨到 511（这轮往变异器里加了 6 条）——账本按设计既拒绝留旧票，也记下自己被撑大了多少。
