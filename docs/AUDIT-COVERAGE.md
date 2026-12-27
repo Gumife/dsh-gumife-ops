@@ -2369,6 +2369,17 @@ read-files 补两处真正会漏的判定：
 
 拆分后 `lib/client.js` 从 1500 行变 1513 行、`lib/client/detail.js` 从 230 行变 130 行、新增 112 行 —— 台账三处都要跟着改，否则 `check-js-ranges` 会在 pre-commit 当场拦住（这一轮就被拦了一次）。
 
+### 搬家之后，四样东西必须跟着搬（CI 用两次红换来的）
+
+| 东西 | 症状 | 改法 |
+|---|---|---|
+| `.d.ts` 声明 | pre-push 的 `check-release` 报 `Type drift: 3 declaration(s) name something the module does not export` | 新建 `lib/client/detail-view.d.ts`，`detail.d.ts` 只留组件与 installer |
+| `arch/` 产物 | `arch-contract` 报 `graph.json / LAYERS.md / ARCHITECTURE.md is stale` | `node arch/scan.mjs`、`node arch/architecture.mjs` |
+| 按源码文本找判定的测试 | `identity-consistency` 报 `detail.js PACKAGE undefined`、`runtime-snapshot-rejection` 报 `derives the note` 失败 | 两处检查目标改指向 `detail-view.js`（判定随代码搬走，检查也得跟着走） |
+| `tracked_files` 数字 | CI suite 报 `declared 1425, measured 1426` | 两个新文件提交之后再写数字块 |
+
+四样里只有第一样是本机能提前发现的（pre-push 会跑 `check-release`）；另外三样都要等 CI 或全量套件，所以「搬一个判定」的真实成本不是搬代码，是搬完之后的四笔账。
+
 ## 第 137 轮：十四份测试碰过一个模块，没有一条会红
 
 `lib/settings/merged.js`（361 行 / 103 个判定点）被 14 个测试文件引用，`mutate-gates` 里**零条目**。这两件事放在一起是最坏的一种假安全感：看起来覆盖很厚，实际没有任何断言被证明能在行为变化时变红。

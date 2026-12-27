@@ -61,7 +61,8 @@ check('the client sources and the shipped bundle name this package, not the upst
             if (match[1] !== pkg.name) throw new Error(rel + ' fallback service key remote.' + match[1]);
     };
     inspect('lib/client.js', true);
-    inspect('lib/client/detail.js', true);
+    inspect('lib/client/detail-view.js', true);
+    inspect('lib/client/detail.js', false);
     inspect('lib/client/index.js', false);
 });
 console.log(`=== ${passed} passed, ${failures.length} failed`);

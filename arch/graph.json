@@ -2,8 +2,8 @@
   "generator": "arch/scan.mjs",
   "root": "lib",
   "scanned": {
-    "files": 287,
-    "edges": 822,
+    "files": 288,
+    "edges": 824,
     "excluded": [
       {
         "path": "native/target",
@@ -49,7 +49,7 @@
       "name": "domain",
       "title": "Domain — feature logic over primitives",
       "maxDepth": 5,
-      "files": 53
+      "files": 54
     },
     {
       "name": "surface",
@@ -114,6 +114,11 @@
         "from": "bin/build-client.mjs",
         "to": "client/row-settings.js",
         "specifier": "./client/row-settings.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "client/detail-view.js",
+        "specifier": "./client/detail-view.js"
       },
       {
         "from": "bin/build-client.mjs",
@@ -384,6 +389,7 @@
       "client/row-schema.js",
       "client/row-form.js",
       "client/row-settings.js",
+      "client/detail-view.js",
       "client/detail.js",
       "client/styles.js",
       "client/index.js",
@@ -431,7 +437,7 @@
       "adapter/dsh/host.js",
       "presets/preset-sync.js"
     ],
-    "reachable": 281,
+    "reachable": 282,
     "unreachable": [
       "adapter/dsh/types.js",
       "capabilities/types.js",
@@ -839,12 +845,21 @@
       "generated": true
     },
     {
-      "id": "client/detail.js",
+      "id": "client/detail-view.js",
       "dir": "client",
       "depth": 2,
       "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "client/detail.js",
+      "dir": "client",
+      "depth": 3,
+      "layer": "domain",
       "indegree": 2,
-      "outdegree": 3,
+      "outdegree": 4,
       "generated": false
     },
     {
@@ -859,7 +874,7 @@
     {
       "id": "client/index.js",
       "dir": "client",
-      "depth": 4,
+      "depth": 5,
       "layer": "domain",
       "indegree": 0,
       "outdegree": 6,
@@ -888,14 +903,14 @@
       "dir": "client",
       "depth": 1,
       "layer": "primitives",
-      "indegree": 3,
+      "indegree": 4,
       "outdegree": 1,
       "generated": false
     },
     {
       "id": "client/row-settings.js",
       "dir": "client",
-      "depth": 3,
+      "depth": 4,
       "layer": "domain",
       "indegree": 1,
       "outdegree": 4,
@@ -3486,6 +3501,16 @@
       "from": "cli/usage.js",
       "to": "paths.js",
       "specifier": "../paths.js"
+    },
+    {
+      "from": "client/detail-view.js",
+      "to": "client/row-schema.js",
+      "specifier": "./row-schema.js"
+    },
+    {
+      "from": "client/detail.js",
+      "to": "client/detail-view.js",
+      "specifier": "./detail-view.js"
     },
     {
       "from": "client/detail.js",

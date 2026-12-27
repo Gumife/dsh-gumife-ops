@@ -78,7 +78,7 @@ console.log('and the page shows the rejection instead of the help text');
         const text = readFileSync(join(root, file), 'utf8');
         return text.match(/const note = (snapshot\?\.configError \?\? t\('runtimeHelp'\));/u)?.[1];
     };
-    for (const file of ['lib/client/detail.js', 'lib/client.js']) {
+    for (const file of ['lib/client/detail-view.js', 'lib/client.js']) {
         const found = expression(file);
         check(`${file} derives the note from the snapshot`, typeof found === 'string');
         if (typeof found !== 'string')

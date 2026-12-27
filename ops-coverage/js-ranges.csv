@@ -244,7 +244,7 @@ lib/panel/fold.js,371,read,1-371
 lib/panel/render.js,25,read,1-25
 lib/panel/types.js,47,read,1-47
 lib/client/detail-view.js,112,read,1-112
-lib/client/detail.js,130,read,1-130
+lib/client/detail.js,129,read,1-129
 lib/client/forms.js,61,read,1-61
 lib/client/index.js,93,read,1-93
 lib/client/locales.js,182,read,1-182

@@ -15,8 +15,8 @@ JavaScript running in the host process.
 
 | what | count |
 | --- | --- |
-| lib/ JavaScript files | 287 |
-| lib/ import edges | 822 |
+| lib/ JavaScript files | 288 |
+| lib/ import edges | 824 |
 | files in an import cycle | 0 |
 | modules exporting apply (one plugin each) | 19 |
 | Rust crates in the workspace | 13 |
