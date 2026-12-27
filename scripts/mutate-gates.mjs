@@ -1452,6 +1452,15 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/result-cache-gc-win32-owner.test.mjs'],
         gate: 'the uid is not consulted on windows',
     },
+    {
+        id: 'gc-stray-entry-skipped',
+        what: 'an unrecognised entry inside a cache root is skipped instead of making the root unknown, so a directory nobody understood gets deleted',
+        file: 'lib/kernel/result-cache-gc.js',
+        find: "return unknownInspection(name, root, 'unknown-entry', mtimeMs, now);",
+        replace: 'continue;',
+        command: ['--test', 'test/local/result-cache-gc-unknown-entry.test.mjs'],
+        gate: 'one unrecognised entry makes the whole root unknown, and it is not removed',
+    },
 ];
 
 /**
