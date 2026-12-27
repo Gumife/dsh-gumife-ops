@@ -1,5 +1,10 @@
 {
-  "threshold": 50,
+  "thresholds": {
+    "lib": 50,
+    "scripts": 50,
+    "bin": 50,
+    "arch": 50
+  },
   "growthAllowance": 20,
   "files": {
     "lib/bash-ipc-lifecycle.js": 72,
@@ -41,6 +46,10 @@
     "lib/shells/paths.js": 78,
     "lib/tui/activity.js": 71,
     "lib/tui/panel.js": 54,
-    "lib/tui/result.js": 52
+    "lib/tui/result.js": 52,
+    "scripts/dsh-04-preflight.mjs": 90,
+    "scripts/mutate-gates.mjs": 489,
+    "scripts/release.mjs": 56,
+    "bin/native-runtime.mjs": 70
   }
 }
