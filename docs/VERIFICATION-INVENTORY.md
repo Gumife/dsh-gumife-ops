@@ -24,6 +24,7 @@
 |---|---|
 | `bin/build-client.mjs --check`（生成物是否是最新的） | 变异会改生成物本身，恢复机制依赖它自己没坏，风险高于收益 |
 | `scripts/check-preset-drift.mjs` | 在 CI 上它必然 exit 2（没有宿主源）。「无法检查」不能算「抓到」，所以它**明确不带变异** |
+| `bin/check-types.mjs` | 它的判定是「tsc 的声明产物与源码是否一致」，变异要改 `.d.ts` 再等一次完整 tsc；代价（分钟级）远高于它守护的风险，且失败面狭窄。缺的变异由 `bin/gen-tool-contracts.mjs --check` 的 A 级变异间接覆盖同一类漂移 |
 | `bin/check-release.mjs` 的 payload 收据校验 | 需要真实 payload 与已构建 worker；契约测试已覆盖七条拒绝 + 自洽树必须失败在 payload 门 |
 
 ## 三、仓库外、只能人工（C 级）
