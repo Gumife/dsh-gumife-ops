@@ -2904,3 +2904,11 @@ read-files 补两处真正会漏的判定：
 
 `caught 290, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 290`，`EXIT=0`。
 
+### 同一处断言的第二次修错：从毫秒依赖换成 `readdir` 依赖（2026-12-28）
+
+`result.removed` 的顺序断言先写成「靠 `Date.now()` 决定」：本机两条记录同毫秒（于是按路径字典序），CI 跨毫秒（于是按时间倒序），期望顺序正好反转，CI 红。我改成夹具给定时间（`now: () => 1000/2000/3000`）——CI 绿了，但**交付门仍旧红**：`sweepPendingScratch` 的执行顺序来自 `readdirSync` 的枚举顺序，本机 `freed` 在前，门禁环境 `freed2` 在前。
+
+`planPendingSweep` 救不了这个断言：它的 `items` 按记录读取顺序给出，只有内部的 `eligible` 排过序，而那个顺序没有暴露。结论是**执行顺序不是这个模块任何一层的承诺**，顺序断言没有合法的确定性来源。
+
+最终断言三件确定的事：计划判三份全部 `reclaimable`、`removed` 按集合比较、`bytes` 等于 7。一句话教训：断言顺序之前先问「这个顺序由谁保证」——`Date.now()` 不保证，`readdirSync` 也不保证，只有夹具显式给出的顺序或函数文档承诺的排序才算来源。
+

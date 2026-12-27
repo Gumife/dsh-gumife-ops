@@ -126,6 +126,11 @@ test('the reported byte total counts only what was actually freed', () => {
             writeFileSync(join(directory, 'payload.tgz'), bytes);
             recordPendingScratch({ root: pendingRoot(home), kind: 'bash', pinSha256: SHA, scratch: directory, reason: 'kept', now: () => at });
         }
+        // Order is not the sweep's promise: the plan decides eligibility per record, and the
+        // execution order follows the directory listing, which differs between file systems.
+        const planned = planPendingSweep({ home, tmpRoot, keepCount: 0, keepBytes: 0, keepAgeMs: 0 });
+        assert.equal(planned.items.filter((item) => item.decision === 'reclaimable').length, 3,
+            'every record is reclaimable; the sweep is what tells the stuck one apart');
         const result = sweepPendingScratch({
             home, tmpRoot, keepCount: 0, keepBytes: 0, keepAgeMs: 0,
             remove: (target) => {
@@ -134,7 +139,7 @@ test('the reported byte total counts only what was actually freed', () => {
                 rmSync(target, { recursive: true, force: true });
             },
         });
-        assert.deepEqual(result.removed, [alsoFreed, freed], 'newest record first, and the stuck one never reaches the list');
+        assert.deepEqual(new Set(result.removed), new Set([freed, alsoFreed]), 'both removable trees were freed, and the stuck one never reaches the list');
         assert.equal(result.bytes, 7, 'the total is the sum of what was freed, and a failed removal adds nothing');
         assert.equal(result.kept.length, 1);
         assert.match(String(result.kept[0]), /^.*dsh-ops-bash-stuck\.reclaim-/u);
