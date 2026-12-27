@@ -3164,6 +3164,51 @@ export const MUTATIONS = [
     },
 
 
+        {
+        id: "ledger-true-spelling-ignored",
+        what: "the sink treats true as a redirect path, so switching it on writes to a directory named true",
+        file: "lib/publication/publication-ledger.js",
+        find: "if (raw !== undefined && raw !== '1' && raw !== 'true')",
+        replace: "if (raw !== undefined && raw !== '1')",
+        command: ['--test', "test/local/publication-ledger.test.mjs"],
+        gate: "publication-ledger.test.mjs",
+    },
+    {
+        id: "ledger-unknown-reason-kept",
+        what: "a reason outside the table is written, so a report groups by a word nothing declared",
+        file: "lib/publication/publication-ledger.js",
+        find: "if (fields.reason !== undefined && !REASONS.includes(fields.reason))",
+        replace: "if (false)",
+        command: ['--test', "test/local/publication-ledger.test.mjs"],
+        gate: "publication-ledger.test.mjs",
+    },
+    {
+        id: "ledger-zero-duration-rejected",
+        what: "a zero duration is refused, so the fastest pass is the one the ledger cannot describe",
+        file: "lib/publication/publication-ledger.js",
+        find: "fields.durationMs >= 0",
+        replace: "fields.durationMs > 0",
+        command: ['--test', "test/local/publication-ledger.test.mjs"],
+        gate: "publication-ledger.test.mjs",
+    },
+    {
+        id: "ledger-timing-without-duration",
+        what: "a timing record with no duration is accepted, so a latency row carries a number that is not one",
+        file: "lib/publication/publication-ledger.js",
+        find: "if (fields.kind === 'timing' && fields.durationMs === undefined)",
+        replace: "if (false)",
+        command: ['--test', "test/local/publication-ledger.test.mjs"],
+        gate: "publication-ledger.test.mjs",
+    },
+    {
+        id: "ledger-close-threshold-shifted",
+        what: "the sink waits one more failure than the contract, so a broken sink keeps taking writes",
+        file: "lib/publication/publication-ledger.js",
+        find: "export const MAX_WRITE_FAILURES = 3;",
+        replace: "export const MAX_WRITE_FAILURES = 4;",
+        command: ['--test', "test/local/publication-ledger.test.mjs"],
+        gate: "publication-ledger.test.mjs",
+    },
 ];
 
 /**
