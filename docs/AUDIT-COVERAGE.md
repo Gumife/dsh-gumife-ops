@@ -2580,3 +2580,21 @@ read-files 补两处真正会漏的判定：
 ### 变异
 
 8 条：partial 状态放行 / 外层截断守卫丢失 / offset 0 放行 / limit 0 放行 / complete 不再对账 / hex 视图当源码 / 单文件也加 Base 行 / 空文件与空窗口文案对调。
+
+### 三条变异先存活，暴露的是夹具漏洞而不是覆盖缺口
+
+第一次单跑，`ranges-zero-offset-accepted`、`ranges-zero-limit-accepted`、`ranges-hex-view-rendered` 三条 **survived**。逐条查下去，原因都在夹具：
+
+| 存活变异 | 真实原因 |
+|---|---|
+| offset 0 放行 | 我传的窗口是 `offset 0 / limit 3`，但行的 `nextOffset` 按 `offset 1` 写，于是被“续读对不上”这条**别的**守卫先拒掉，`offset < 1` 那道根本没被问到 |
+| limit 0 放行 | 同上，`items.length` 与 `expected` 对不上，先被窗口算术拒掉 |
+| hex 视图当源码 | 那个 fake 行对象漏了 `path`，被“行路径必须属于本文件”先拒掉 |
+
+补成**只坏这一处**的夹具（行号从 0 开始且算术自洽的窗口、空页且 `complete` 自洽的窗口、hex 行带正确 `path`）后，三条全部 `caught 1`。
+
+这条比“补齐 8 条变异”更值得记：**变异存活先怀疑夹具**。三条里没有一条是代码真缺守卫，全是我的测试把两种失败叠在了一起——那种测试即便通过，也说不清它在证明什么。
+
+### 全量结果（2026-12-28）
+
+`caught 249, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 249`，`EXIT=0`。同时把 `mutation-coverage-ratchet` 挂进 pre-commit（`lib/`、`scripts/`、`ops-coverage/`、`test/` 有改动时跑）——上一轮就是因为覆盖变好但基线没重算，CI 才红了一次。
