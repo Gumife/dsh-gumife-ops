@@ -37,6 +37,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      # The ledgers were local only, which made "a clone can verify this" true for the
+      # suite and false for the ledgers themselves. They need no build and no install --
+      # git and node are enough -- so they run before pnpm, and a ledger out of step with
+      # the files fails in the first minute instead of after the four the suite takes.
+      - name: Ledger gates
+        shell: pwsh
+        run: |
+          foreach ($gate in @('check', 'check-js-ranges', 'check-rust', 'check-aux')) {
+            Write-Host "--- $gate"
+            node "ops-coverage/$gate.mjs"
+            if ($LASTEXITCODE -ne 0) { Write-Host "::error title=ledger-gate::$gate not satisfied"; exit $LASTEXITCODE }
+          }
       - name: Enable pnpm
         run: corepack enable
       - name: Install JS dev dependencies
