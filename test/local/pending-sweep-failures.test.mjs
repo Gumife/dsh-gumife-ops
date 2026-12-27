@@ -117,8 +117,9 @@ test('the reported byte total counts only what was actually freed', () => {
     const tmpRoot = realpathSync.native(mkdtempSync(join(os.tmpdir(), 'dsh-ops-fail-tmp-')));
     try {
         const freed = join(tmpRoot, 'dsh-ops-bash-freed');
+        const alsoFreed = join(tmpRoot, 'dsh-ops-bash-freed2');
         const stuck = join(tmpRoot, 'dsh-ops-bash-stuck');
-        for (const [directory, bytes] of [[freed, 'abc'], [stuck, 'defgh']]) {
+        for (const [directory, bytes] of [[freed, 'abc'], [alsoFreed, 'wxyz'], [stuck, 'defgh']]) {
             mkdirSync(directory);
             writeFileSync(join(directory, 'payload.tgz'), bytes);
             recordPendingScratch({ root: pendingRoot(home), kind: 'bash', pinSha256: SHA, scratch: directory, reason: 'kept' });
@@ -131,8 +132,8 @@ test('the reported byte total counts only what was actually freed', () => {
                 rmSync(target, { recursive: true, force: true });
             },
         });
-        assert.deepEqual(result.removed, [freed]);
-        assert.equal(result.bytes, 3, 'a failed removal must not be counted as freed');
+        assert.deepEqual(result.removed, [freed, alsoFreed]);
+        assert.equal(result.bytes, 7, 'the total is the sum of what was freed, and a failed removal adds nothing');
         assert.equal(result.kept.length, 1);
         assert.match(String(result.kept[0]), /^.*dsh-ops-bash-stuck\.reclaim-/u);
     }
