@@ -3311,11 +3311,9 @@ function failureLines(output) {
         && !/^(✔|ok |PASS )/u.test(row));
 }
 function firstFailureLine(output) {
-    const lines = output.split('\n').map((row) => row.trim()).filter((row) => row !== '');
-    // A failure line, never a passing one: the passing lines of the same run say nothing about the mutation.
-    return lines.find((row) => /^(✖|not ok)/u.test(row))
-        ?? lines.find((row) => /stale|drift|mismatch|error:|cannot |failed/iu.test(row)
-            && !/^(✔|ok |PASS )/u.test(row));
+    // One definition of "the line that failed": the detail and the label must not disagree, and a
+    // runner that prints its own FAIL label (not node:test's ✖) has to reach the report too.
+    return failureLines(output)[0];
 }
 
 async function main() {
