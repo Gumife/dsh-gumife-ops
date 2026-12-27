@@ -1080,6 +1080,35 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/authority-anchor-cache.test.mjs'],
         gate: 'an anchor whose path now points elsewhere is re-resolved',
     },
+    // The arch/ rules gate every refactor and had no mutation at all: nothing checked that a
+    // rule still fires. A dormant rule reads exactly like a satisfied one.
+    {
+        id: 'arch-hub-ceiling-dormant',
+        what: 'the hub ceiling comparison is loosened, so a hub can grow silently',
+        file: 'arch/contract.mjs',
+        find: 'if (node.outdegree > ceiling) {',
+        replace: 'if (node.outdegree > ceiling + 100) {',
+        command: ['--test', 'test/local/arch-contract.test.mjs'],
+        gate: 'every hub stays under its measured ceiling',
+    },
+    {
+        id: 'arch-apply-name-skipped',
+        what: 'the apply-needs-name rule stops looking at the name export',
+        file: 'arch/contract.mjs',
+        find: 'if (NAME_PATTERN.test(source)) continue;',
+        replace: 'if (true) continue;',
+        command: ['--test', 'test/local/arch-contract.test.mjs'],
+        gate: 'every apply export is addressable by name',
+    },
+    {
+        id: 'arch-export-seeds-dropped',
+        what: 'the reachability walk stops reading package.json exports, so live rows look dead',
+        file: 'arch/scan.mjs',
+        find: 'collect(manifest.exports);',
+        replace: 'void 0;',
+        command: ['--test', 'test/local/arch-contract.test.mjs'],
+        gate: 'reachability counts the export map as an entry',
+    },
 ];
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
