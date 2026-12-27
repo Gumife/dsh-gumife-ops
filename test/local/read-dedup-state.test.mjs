@@ -146,8 +146,19 @@ test('a disposed agent drops the evidence', async () => {
 });
 
 test('reusing a call id drops the evidence instead of trusting it twice', async () => {
-    const noticed = await noticeAfter(({ handlers, agent, session }) =>
-        record(handlers, agent, session, { callId: 'c1', messageId: 'm2' }));
+    // A second result for a call id already recorded means the host saw two results for one call.
+    // The second body is not evidence for the first, and neither is the first for it: the whole
+    // agent's record is dropped. Reaching this branch needs a fresh token, or the pending map has
+    // nothing to compare and the read never gets that far.
+    const noticed = await noticeAfter(({ handlers, agent, wrapped }) => {
+        // Same call id, different arguments: the key misses, so this read is compared again
+        // instead of being answered from memory -- which is what makes it reach the record check.
+        const repeat = callFor({ agent, callId: 'c1', token: 't2', args: { files: [file], offset: 1 } });
+        // The notice is answered from memory at this point -- the duplicate is only visible once
+        // the second result lands, which is where the record has to be dropped.
+        wrapped.finalizeContent(repeat.exec, repeat.result);
+        handlers.get('tools/result')(repeat.exec, repeat.result);
+    });
     assert.equal(noticed, undefined);
 });
 
