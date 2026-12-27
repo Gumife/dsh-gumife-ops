@@ -2912,3 +2912,17 @@ read-files 补两处真正会漏的判定：
 
 最终断言三件确定的事：计划判三份全部 `reclaimable`、`removed` 按集合比较、`bytes` 等于 7。一句话教训：断言顺序之前先问「这个顺序由谁保证」——`Date.now()` 不保证，`readdirSync` 也不保证，只有夹具显式给出的顺序或函数文档承诺的排序才算来源。
 
+## 第 149 轮：三道不说话的门禁，和一条只认大写的识别规则
+
+`unlabeled` 从 13 降到 6，靠的是三处「失败时说不出话」的修复。
+
+| 变异 | 原来的样子 | 改法 |
+|---|---|---|
+| `tool-contracts` | 干净退出 1、没有任何可识别失败行；登记的 gate 还是**成功**那句 `docs/tool-contracts.md matches the catalogue` | 脚本改说 `has drifted from the catalogue`（含 `drift`），gate 对齐到这句 |
+| `silent-catch` | 只打印 `new silent catch without a note:`，没有失败词 | 汇总行改成 `silent-catch: allowlist mismatch (…)`，gate 对齐 |
+| `client-baseline` | 文案本身没问题，但句子是 `is stale`（小写），而识别规则只认 `STALE` | 识别规则改成大小写不敏感 |
+
+第三条值得单独记：它的 `detail` 一直是 `exit 1`，我先误判成「脚本没输出」，手工施加变异跑了一遍才确认输出完整。**`(unlabeled)` 前缀的有无才是归因信号，`detail` 退化只是「找到了输出但认不出失败行」**——两者混为一谈会去改本来没问题的脚本。
+
+剩下 6 条的失败行都是文件级的 `✖ test\local\xxx.test.mjs (Nms)`，说明断言在文件作用域就抛了（还没进到某个 `test()`），登记的是测试名自然对不上。这类要改的是测试粒度或改用例名，不是改脚本。
+
