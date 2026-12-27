@@ -2202,3 +2202,12 @@ README 与 0.4 优化文档里的数字已过期（786 文件 / 1302 项 / 283 �
 
 `unwrapCursor` 的 `value.length > 254` 一时看着像安全上限，实测存活：合法游标最长恰为 254 字符（`w1:` + 32 位身份 + 20 位偏移 + 形状），更长的必然过不了随后的 `/^s1:…$/` 形状正则。所以它是**防御性早退**，不是独立判定——按既有规矩删掉该变异，而不是给它补一个造不出来的断言。
 
+
+## 第 127 轮：WSL 桥的每一条拒绝
+
+`lib/execution/wsl-worker.js`（143 行 / 24 个判定）此前无人导入。它可注入（`options.packageRoot` / `env` / `platform` / `warn`），因此不伪造 worker：测试用临时 package root 写一份**真能通过校验**的 provenance（真实 `verifyPackagedWorker` 路径），再逐条单独触发拒绝。
+
+覆盖：未开 opt-in 标志、工具不在白名单、显式指定 binaryPath、按环境变量指定 worker、非打包二进制、Windows 游标不得回放到 Linux 后端、无后端的 pinned continuation 报 `SEARCH_STALE`、payload 校验失败要 `warn` 且退回剩余预算、版本 bump 使 provenance 重新存疑、跨发行版路径与 `deny_roots` 一律拒绝。
+
+- `test/local/wsl-worker-guards.test.mjs`（136 行，read）
+
