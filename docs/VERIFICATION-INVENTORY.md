@@ -102,3 +102,10 @@
 ## 已补的一条真缺口
 
 `decodeContinuation` 里有一条不显眼的守卫：`tool === 'result'` 时必须带 `action: 'page'`，否则返回 undefined。此前**没有任何断言覆盖它**——也就是说，去掉这行不会有测试变红，agent 会跟着一个并不存在的分页走。现已补断言（C11b）与变异（`continuation-result-nonpage-accepted`）。
+
+## 提交前拦截（2026-12-27 起）
+
+`.githooks/pre-commit`（A 级，有行为测试与变异）：拒绝暂存 `.probe*` / `.scratch*` / `*.log` / `*.tmp` / `*.bak-<date>`，并在提交前跑四道台账门禁。pre-push 仍重复跑同样四道——两个窗口拦的不是同一件事：提交进了日志，就不能不重写历史地撤掉。
+
+测试：`test/local/pre-commit-hook.test.mjs`；变异：`pre-commit-scratch-gate-dropped`。
+
