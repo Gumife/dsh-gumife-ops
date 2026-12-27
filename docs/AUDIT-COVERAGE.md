@@ -2924,5 +2924,29 @@ read-files 补两处真正会漏的判定：
 
 第三条值得单独记：它的 `detail` 一直是 `exit 1`，我先误判成「脚本没输出」，手工施加变异跑了一遍才确认输出完整。**`(unlabeled)` 前缀的有无才是归因信号，`detail` 退化只是「找到了输出但认不出失败行」**——两者混为一谈会去改本来没问题的脚本。
 
+## 第 150 轮：最后六条失标签，根因是写入时被吞掉的反斜杠
+
+`unlabeled` 从 6 走到 0。这六条不是「失败文本里没有可用句子」，而是**登记时字符串就已经坏了**：
+
+- `gate: 'test\local\outcome-guidance.test.mjs'` 这种单引号字符串里，`\l` 和 `\a` 都是无效转义，JS 会把反斜杠吃掉，最终存进去的是 `testlocaloutcome-guidance.test.mjs`——一个永远不可能出现在输出里的字符串；
+- 六条里有三条共用同一个坏字符串（`testlocalarch-contract.test.mjs`），所以「按 id 找唯一检测点」也救不了它们：门禁红着，却没有任何东西能把红归到某条行为上。
+
+处理办法分两种，按失败发生的层决定：
+
+| 失败发生在 | 可用的句子 | 改法 |
+|---|---|---|
+| 某个 `test()` 内 | `FAIL <用例名> :: …` 或 `✖ <用例名>` | gate 写成用例名 |
+| 文件作用域（模块级 `assert` 或自定义 `ok()` 末尾抛 `'test failed'`） | 只有 `FAIL <标签>: <原因>` 或断言消息 | gate 写成那条标签/消息 |
+
+六条实际用的是：`batch partial with an id this call cannot page says so`、`an anchor whose path now points elsewhere must be re-resolved`、`hub-ceiling did not fire`、`apply-needs-name did not fire`、`arch/graph.json is stale`、`pairing the loader with a resident call still counts as batching`。
+
+### 手工取证时踩的坑：python 文本模式写回把 LF 变成了 CRLF
+
+为了拿到真实失败文本，我用 `cp` 备份 + `python -c` 替换 + 跑测试 + `cp` 还原。还原后 `git status` 报 5 个文件 M，而 `git diff --numstat` 是空的——因为 python 的文本模式读入时把 CRLF 归一成 `\n`、写回时再按平台转成 CRLF，文件从 7566 字节变成 7746 字节（恰好多出 180 个换行）。改用 `git show HEAD:<path> > <path>` 还原字节后干净。**用脚本改工作区里的源码，还原要走 git，不要走自己写的备份。**
+
+### 全量结果（2026-12-28）
+
+`caught 294, survived 0, harness-error 0, skipped 0`，`EXIT=0`；输出中没有 `unlabeled` 行——294 条里每一条都能说出它抓的是哪个断言。
+
 剩下 6 条的失败行都是文件级的 `✖ test\local\xxx.test.mjs (Nms)`，说明断言在文件作用域就抛了（还没进到某个 `test()`），登记的是测试名自然对不上。这类要改的是测试粒度或改用例名，不是改脚本。
 
