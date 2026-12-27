@@ -99,7 +99,7 @@ js_lines 39012
 rust_files 191
 rust_lines 52086
 aux_files 377
-aux_lines 39508
+aux_lines 39514
 mutations 297
 mutated_files 101
 test_files 327

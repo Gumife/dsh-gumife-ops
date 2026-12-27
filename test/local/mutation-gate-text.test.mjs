@@ -72,7 +72,13 @@ test('the rule accepts a label that names a real sentence and rejects the rest',
         { id: 'missing' },
     ];
     const problems = labelProblems(samples, 'a real sentence from the output and more');
-    assert.deepEqual(problems.map((line) => line.split(' ')[0]), ['short', 'absent', 'multi', 'empty', 'missing']);
+    assert.deepEqual(problems, [
+        'short label is too short to be evidence',
+        'absent label exists nowhere in the code',
+        'multi label spans lines',
+        'empty has no label',
+        'missing has no label',
+    ]);
 });
 
 test('every label in the table survives the rule', () => {
