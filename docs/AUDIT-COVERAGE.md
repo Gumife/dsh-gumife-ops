@@ -2359,6 +2359,10 @@ read-files 补两处真正会漏的判定：
 
 这与第 130 轮那条 `unlabeled` 的教训是一对：**存活有两种**——测试没覆盖到（补断言），和代码里有两句说同一件事（删变异或删冗余）。判断依据只能是「改完之后行为有没有变」，不是「跑出来红不红」。
 
+### 全量结果（2026-12-28）
+
+`caught 241, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 241`，`EXIT=0`。删掉那条等价变异后总数为 241（本轮净增 7）。
+
 ## 第 138 轮：一个模块被 react 挡住，于是 120 个判定点全都不可达
 
 `lib/client/detail.js` 顶部 `import { jsx } from "react/jsx-runtime"`，而 `react` 只是 `peerDependencies` + `devDependencies`（本地 `node_modules/react` 不存在）。结果是：**只要 import 这个模块就 ESM 解析失败**，所以 `statusView` / `planLine` / `hasStatus` 里的 120 个判定点在测试里一个都到不了。有四个测试文件“碰过”它（own-flag、identity、public-surface、runtime-snapshot），没有一条断言任何分支——变异表里它也是 0 条。
