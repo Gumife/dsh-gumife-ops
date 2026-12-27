@@ -72,8 +72,9 @@ git -C E:/deepseek-workspace/dsh-gumife-ops checkout v0.6.0-local.7 -- .   # 或
 
 **一个必须记住的陷阱**：升级不改文件树，所以 `verify.ps1` 第一次报 PASS 是**复用了升级前的 stamp**（stamp 时间 17:47，升级在 18:20 之后）。要让「在 0.4 上跑过」成立，必须 `node scripts/verify-suite.mjs --force`。上表那一行来自强制运行。
 
-**仍未验证的两项**（受限于验证方式，不是遗漏）：
+**另有补充验证（同一轮稍后补上）**：
 
-- 设置页的 remote 是否可读：需要人眼或辅助技术看 UI，我这一侧看不到浏览器渲染结果。服务键用点号，按 cordis 4.3 的规范化规则应当命中，但这是推断。
-- `ops_glob` / `ops_grep` 未在本会话实际调用过（它们不在当前作用域的 SDK 里），只有注册层面的测试覆盖。
+- **设置页 remote 可读**：用户在 0.4.0-rc.1 上打开了 dsh-ops 设置页，四张预设卡、「其他」、Bash 执行器、运行时状态全部正常渲染，运行时状态带刷新时间。面板读 `remote.opsSettings` 是通的。
+- **`ops_glob` 实调通过**：`path=arch, pattern=[*.mjs]` → `status=completed`，`scanComplete=true`、`pageComplete=true`，返回 5 个文件。
+- **`ops_grep` 实调通过，但 `lib/` 下返回 `RESULT_PARTIAL`**：不是故障。`lib/` 里有 15 个 `icon.png` 不是合法 UTF-8，worker 记为 `skipReasons.invalid-encoding:15`，整次遍历于是算「不完整」。**这条行为在 `docs/AUDIT-REPORT.md:113-124` 早有分析与实测记录**（连 oversized 与 invalid-encoding 的提示文案都专门拆分过），所以本轮不改代码，只在此处记明：在插件自己的 `lib/`，任何全类型 grep 都会返回 partial，命中项仍正常返回。
 
