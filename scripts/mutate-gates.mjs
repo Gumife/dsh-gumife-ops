@@ -1368,7 +1368,7 @@ export const MUTATIONS = [
         file: 'lib/ptc/batching-guidance.js',
         find: 'BYPASS.test(readable.bare) || shellForFiles',
         replace: 'BYPASS.test(readable.bare)',
-        command: ['--test', 'test/local/batching-guidance.test.mjs', '--test', 'test/local/batching-regex.test.mjs'],
+        command: ['--test', 'test/local/batching-regex.test.mjs'],
         gate: 'a shell command that writes files is a bypass',
     },
     {
@@ -1377,7 +1377,7 @@ export const MUTATIONS = [
         file: 'lib/ptc/batching-guidance.js',
         find: "readable.bare.slice(match.index, match.index + 5) === 'tools'",
         replace: 'true',
-        command: ['--test', 'test/local/batching-guidance.test.mjs'],
+        command: ['--test', 'test/local/batching-regex.test.mjs'],
         gate: 'a commented-out call is not a call',
     },
     {
@@ -1399,6 +1399,17 @@ export const MUTATIONS = [
         gate: 'the documented stdout spellings stay allowed',
     },
 ];
+
+/**
+ * Entries whose command names more than one test file. runCommand only ever passes rest[0],
+ * so a second `--test` is dropped and the entry then reports `survived` for an assertion that
+ * lives in the file nobody ran. Exported so the rule itself can be tested (2026-12-27).
+ */
+export function oneFileViolations(entries) {
+    return entries
+        .filter((item) => Array.isArray(item.command) && item.command[0] === '--test' && item.command.length !== 2)
+        .map((item) => item.id);
+}
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
@@ -1451,6 +1462,14 @@ async function main() {
     }
     mkdirSync(TMP, { recursive: true });
     mkdirSync(BACKUP_DIR, { recursive: true });
+    // One mutation runs one test file: runCommand only ever passes rest[0], so a second
+    // `--test` used to be dropped silently and the entry then reported `survived` for
+    // an assertion that lived in the file nobody ran (2026-12-27).
+    const manyFiles = oneFileViolations(chosen);
+    if (manyFiles.length > 0) {
+        console.error('mutate-gates: ' + manyFiles.join(', ') + ' name more than one test file; one mutation runs exactly one, and a second --test would be dropped silently');
+        return 2;
+    }
     const results = [];
     for (const item of chosen) {
         if (item.skipOn !== undefined && eval(item.skipOn)) {
