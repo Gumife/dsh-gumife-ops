@@ -7,7 +7,6 @@
   },
   "growthAllowance": 20,
   "files": {
-    "lib/bash-ipc-lifecycle.js": 72,
     "lib/cli/panel.js": 80,
     "lib/client.js": 403,
     "lib/client/detail.js": 81,
@@ -26,7 +25,7 @@
     "lib/settings/runtime-actions.js": 52,
     "lib/shells/paths.js": 78,
     "lib/tui/activity.js": 71,
-    "scripts/mutate-gates.mjs": 911,
+    "scripts/mutate-gates.mjs": 920,
     "scripts/release.mjs": 56,
     "bin/native-runtime.mjs": 70
   }

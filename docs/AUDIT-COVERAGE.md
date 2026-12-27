@@ -3320,3 +3320,17 @@ read-files 补两处真正会漏的判定：
 
 `caught 365, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行；`late 23 of 365`（另有一套“命名检查是否先红”的弱归因，见 `mutation-anchors`）。
 
+## 第 173 轮：锁归属——两种错都贵，而且只在一个函数里判断
+
+`lib/bash-ipc-lifecycle.js`（72 判定 / 251 行）管 IPC 目录的 generation / retired / quarantine 与生命周期锁，零变异。这一轮测锁的那一层：
+
+- `lockOwnerState`：一份读不出来的 `owner.json` 只能得出“没有可指名的持有者”；`pid` 为 0、为小数都不算持有者；`probe` 抛 `ESRCH` 才算走了，抛 `EPERM`（进程在、但属于别的账户）仍算活着。
+- `withLifecycleLock`：拿到锁后把自己的 pid + token 写进去；释放后锁目录不留；同一进程内的嵌套调用直接进临界区（不自我死锁）；争用时**活的**持有者报 `bash-lifecycle-lock-contended`、死的或没有 owner 文件报 `bash-lifecycle-lock-busy`；owner 写不进去时**必须把刚建的锁目录删掉**再报 `bash-lifecycle-lock-unrecorded`，否则下一次调用会把全部等待耗在 `EEXIST` 上然后报一个替换层视为不可恢复的 busy；临界区内抛错也要释放锁。
+- `recoverBashLifecycleLock`：没有 `confirmedStopped` 一律拒绝；记录里的 owner 还活着也拒绝；只有确认已死才清掉 owner 与锁。
+
+新增 `test/local/bash-ipc-lock-owner.test.mjs`（125 行 / 8 用例）。夹具用临时目录，`probe` 只在 `lockOwnerState` 上注入——`withLifecycleLock` 不转发 `probe`，第一次写用例时因此把“活着的持有者”写成假 pid 而失败，改成当前进程 pid 才对。
+
+### 变异
+
+6 条：零 pid 当持有者 / 任何探针错误都算死 / 活的持有者报 busy / 写不进 owner 时把锁留下 / 恢复跳过确认 / 恢复在持有者还活着时照做。
+
