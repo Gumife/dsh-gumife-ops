@@ -1109,6 +1109,16 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/arch-contract.test.mjs'],
         gate: 'reachability counts the export map as an entry',
     },
+    {
+        id: 'preflight-ranges-disagree',
+        what: 'engines.dsh stops matching the DSH peer range the same manifest declares',
+        file: 'package.json',
+        find: '"dsh": ">=0.2.2-rc.1 <0.5.0-0"',
+        replace: '"dsh": ">=0.2.2-rc.1 <0.4.0-0"',
+        command: ['scripts/dsh-04-preflight.mjs'],
+        exit: 1,
+        gate: 'the 0.4 preflight reads both ranges and refuses to contradict itself',
+    },
 ];
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -1199,8 +1209,16 @@ async function main() {
             if (next !== null) {
                 writeFileSync(file, next);
                 const gate = runCommand(item.command);
+                const wanted = item.exit;
                 if (gate.status === 0) {
                     detail = 'the gate passed on broken input';
+                }
+                else if (wanted !== undefined && gate.status !== wanted) {
+                    // Some gates use exit 2 for "I cannot check this here", which is not a catch:
+                    // a machine without the thing being checked would otherwise report a red it
+                    // never made. Such an entry names the exit its refusal uses.
+                    outcome = 'harness-error';
+                    detail = 'the gate exited ' + gate.status + ' instead of ' + wanted + ' (refused to check?)';
                 }
                 else {
                     outcome = 'caught';
