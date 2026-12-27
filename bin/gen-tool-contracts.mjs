@@ -100,7 +100,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
             process.exit(1);
         }
         if (existing !== next) {
-            console.error('tool-contracts: docs/tool-contracts.md does not match the catalogue; run npm run contracts:build');
+            console.error('tool-contracts: docs/tool-contracts.md has drifted from the catalogue; run npm run contracts:build');
             process.exit(1);
         }
         console.log('tool-contracts: docs match the catalogue (' + CAPABILITIES.length + ' tools, ' + ERROR_CODES.length + ' codes)');

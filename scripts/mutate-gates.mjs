@@ -60,7 +60,7 @@ export const MUTATIONS = [
         find: '| `grep` | file | resident | 否 |',
         replace: '| `grep` | file | resident | 是 |',
         command: ['bin/gen-tool-contracts.mjs', '--check'],
-        gate: 'docs/tool-contracts.md matches the catalogue',
+        gate: 'docs/tool-contracts.md has drifted from the catalogue',
     },
     {
         id: 'golden-worker',
