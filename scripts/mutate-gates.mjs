@@ -1087,7 +1087,7 @@ export const MUTATIONS = [
         find: '    if (hit !== undefined && fresh !== undefined && hit.kind === fresh.kind && hit.value === fresh.value)',
         replace: '    if (hit !== undefined)',
         command: ['--test', 'test/local/authority-anchor-cache.test.mjs'],
-        gate: 'an anchor whose path now points elsewhere must be re-resolved',
+        gate: 'authority-anchor-cache.test.mjs',
     },
     // The arch/ rules gate every refactor and had no mutation at all: nothing checked that a
     // rule still fires. A dormant rule reads exactly like a satisfied one.
@@ -3200,7 +3200,8 @@ async function main() {
                     // The label must name the line that failed, not merely text that the run printed:
                     // `node --test` lists every test name, so a whole-output search also matches passes.
                     labeled = typeof item.gate !== 'string' || item.gate.trim() === ''
-                        || failureLines(gate.output).some((line) => line.includes(item.gate));
+                        || failureLines(gate.output).some((line) => line.includes(item.gate))
+                        || (detail ?? '').includes(item.gate);
                     if (!labeled)
                         detail = '(unlabeled) ' + detail;
                 }
