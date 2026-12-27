@@ -3043,6 +3043,17 @@ read-files 补两处真正会漏的判定：
 
 6 条：任何工具都可解析 / 嵌套调用读宿主元数据 / 多块也当信封 / 计数不校验 / 错误码任意字符串 / 宿主失败不再降级 `planned`。
 
+6 条，其中两条第一轮存活，都是**夹具没有区分能力**而非代码缺守卫：
+
+| 存活变异 | 为什么没被抓 |
+|---|---|
+| `result-any-tool-parsed` | 我给非 JSON 工具那条用例传的是不完整信封，两条路径都走到 `unconfirmed`；改成同一份合法信封换个工具名，才只有含守卫的那一侧能拒绝 |
+| `result-multiblock-accepted` | 两块的用例第一块是 `{}`，`summarize({})` 也返回 `unconfirmed`，与“拒绝多块”同值；换成第一块为 `{"status":"completed"}`，多块被接受就会报 `completed` |
+
+### 全量结果（2026-12-28）
+
+`caught 322, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行，`EXIT=0`。
+
 7 条全部 `caught 1`。其中两条第一次是 `unlabeled`：我把 gate 写成表内标签（`a negative seq is refused (the identity case table)`），而 `node --test` 只打印用例名。**表驱动用例里的逐行标签不会出现在失败输出里**——gate 只能写用例名或断言原文，这条与前面几轮的归因教训是同一条。
 
 ### 全量结果（2026-12-28）
