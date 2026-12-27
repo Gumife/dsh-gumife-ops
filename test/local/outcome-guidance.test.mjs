@@ -258,3 +258,19 @@ if (failed > 0) {
     process.exit(1);
 }
 console.log(passed + ' passed');
+
+// The two branches both mention detailsRef, so only the difference between them can fail: a
+// non-pageable id says the call cannot page it, and an audit id says ops_result can. Asserting
+// that the id appears passed with the wrong advice, which is how this survived a gate mutation.
+check("batch partial with an id this call cannot page says so, instead of advising a paging call", () => {
+    const out = toOutcome("batch", { action: "plan" }, { status: "partial", done: 0, failed: 1, detailsRef: "j-abc123" });
+    assert.match(out.error.nextAction, /cannot page/);
+    assert.doesNotMatch(out.error.nextAction, /action:"page"/);
+});
+check("batch partial with a real job audit id is advised to page it", () => {
+    const id = "j-7f3a1c2e-9b4d-4e5f-8a6b-1c2d3e4f5a6b";
+    const out = toOutcome("batch", { action: "plan" }, { status: "partial", done: 0, failed: 1, detailsRef: id });
+    assert.match(out.error.nextAction, /action:"page"/);
+    assert.match(out.error.nextAction, new RegExp(id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+});
+
