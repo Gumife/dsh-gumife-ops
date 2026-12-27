@@ -1407,6 +1407,33 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/download-detect.test.mjs'],
         gate: 'the documented stdout spellings stay allowed',
     },
+    {
+        id: 'panel-id-traversal-allowed',
+        what: 'a session id may contain a path separator, so the capture can name a file outside its directory',
+        file: 'lib/panel/config.js',
+        find: '[A-Za-z0-9._-]{0,127}',
+        replace: '[A-Za-z0-9._-/\\\\]{0,127}',
+        command: ['--test', 'test/local/panel-paths.test.mjs'],
+        gate: 'a session id is a file name only when it cannot leave the directory',
+    },
+    {
+        id: 'panel-writes-into-dsh-home',
+        what: 'a session running inside the harness home gets captured, writing into the directory the fork promised never to touch',
+        file: 'lib/panel/config.js',
+        find: 'if (within(root, dshHome(options.env)))',
+        replace: 'if (false)',
+        command: ['--test', 'test/local/panel-paths.test.mjs'],
+        gate: 'a session running inside the harness home is not captured',
+    },
+    {
+        id: 'panel-relative-cwd-accepted',
+        what: 'a relative workspace is resolved against the process cwd, so the capture lands wherever the host happens to run',
+        file: 'lib/panel/config.js',
+        find: '!path.isAbsolute(cwd)',
+        replace: 'false',
+        command: ['--test', 'test/local/panel-paths.test.mjs'],
+        gate: 'a relative workspace is refused',
+    },
 ];
 
 /**

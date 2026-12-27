@@ -2133,3 +2133,10 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/proxy-env.test.mjs`（23 行，read）
 
+
+## 第 113 轮：采集目录与文件名
+
+`lib/panel/` 整个子系统此前零测试，而它决定「捕获写到哪里、文件叫什么」。三条路径穿越风险逐一钉住：会话 id 含分隔符、cwd 是相对路径、会话就跑在 DSH home 里。配三条变异：放开 id 字符集、去掉 home 判定、接受相对 cwd。
+
+- `test/local/panel-paths.test.mjs`（58 行，read）
+
