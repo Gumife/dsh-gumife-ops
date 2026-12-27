@@ -36,6 +36,17 @@ const mutations = (read('scripts/mutate-gates.mjs').match(/^\s{8}id: '/gm) || []
 const suites = existsSync(join(ROOT, 'test', 'local')) ? readdirSync(join(ROOT, 'test', 'local')).filter((n) => n.endsWith('.test.mjs')).length : 0;
 say('mutations / suites', mutations + ' mutations, ' + suites + ' test files');
 
+// The suite reuses a stamp when the tree is unchanged, so "the gate passed" can mean "nothing
+// ran". On 2026-12-27 that read as a verified 0.4 run and was not one, so the age is printed.
+const stamp = read('native/target/verify-suite.stamp.json');
+if (stamp === '') say('suite stamp', 'none -- the suite has not run in this checkout');
+else {
+    const at = (/"at": "([^"]+)"/.exec(stamp) || [])[1] || '';
+    const key = (/"key": "([^"]+)"/.exec(stamp) || [])[1] || '';
+    const since = at === '' ? '' : git(['rev-list', '--count', '--since=' + at, 'HEAD']);
+    say('suite stamp', key.slice(0, 8) + ' written ' + at + (since === '' ? '' : ' (' + since + ' commit(s) since)'));
+}
+
 // A commit hash goes stale the moment it is committed; a timestamp ages honestly, so the note
 // says when it was written and this counts the commits since. Past a handful, re-read the note
 // instead of trusting it.
