@@ -4,6 +4,16 @@
 
 A personal fork of [`dsh-ops`](https://github.com/T-Auto/dsh-ops), installed into the local DSH profile with `link:` and run from source. Not published to npm. The changes were made by an AI at my request -- no promise that it works, do not run it in production. Bug reports are welcome; there is no promise to fix them and no pull requests.
 
+## One command before you touch anything
+
+```bash
+node scripts/session-brief.mjs
+```
+
+It prints where the checkout stands right now: HEAD and branch, uncommitted paths, the **actually executed** result of the four ledger gates, mutation and test-file counts, whether `verify.ps1` exists beside the checkout (it lives in the workspace root, not in this repository, so a fresh clone has the repository gates only), when the suite last **really** ran (stamp age, so a reused stamp cannot read as verified), and how many closed items `docs/STATE.md` records -- "have I already done this?" should be a lookup, not a memory.
+
+Every number there is computed by the command; none is read from documentation.
+
 ## Baseline
 
 - **Version**: `0.6.0-local.7` here; upstream `main` is `0.5.11`. The local number advances on its own, so it **does not** name any upstream tag.
