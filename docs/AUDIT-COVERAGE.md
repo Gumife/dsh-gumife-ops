@@ -3031,7 +3031,7 @@ read-files 补两处真正会漏的判定：
 
 `lib/tui/result.js`（58 行 / 52 个判定）把一条工具结果翻译成 TUI 上显示的结论：`completed` / `planned` / `partial` / `error` / `rejected` / `unknown` / `unconfirmed`。grep 全仓没有一个测试文件 import 它——**两个方向都静默**：失败被报成完成，或真实结果被压成 `unconfirmed`（那一行什么都不说）。
 
-新增 `test/local/tui-result-outcome.test.mjs`（96 行 / 7 个用例）。重点钉三件事：
+新增 `test/local/tui-result-outcome.test.mjs`（99 行 / 7 个用例）。重点钉三件事：
 
 | 判定 | 为什么值得钉 |
 |---|---|

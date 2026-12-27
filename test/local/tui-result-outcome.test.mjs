@@ -19,6 +19,8 @@ const host = (value, extra = {}) => ({ message: envelope(value), ...extra });
 
 test('a tool outside the JSON set, or data that is not a record, proves nothing', () => {
     assert.deepEqual(resultDetails('some_other_tool', { status: 'completed' }), { outcome: 'unconfirmed' });
+    assert.deepEqual(resultDetails('some_other_tool', host({ status: 'completed' })), { outcome: 'unconfirmed' },
+        'the same envelope from a tool outside the set still proves nothing');
     assert.deepEqual(resultDetails(TOOL, []), { outcome: 'unconfirmed' });
     assert.deepEqual(resultDetails(TOOL, null), { outcome: 'unconfirmed' });
     assert.equal(record({}), true);
@@ -67,8 +69,9 @@ test('host presentation metadata wins over the parsed envelope', () => {
 
 test('only one text block holding JSON is an envelope', () => {
     assert.deepEqual(resultDetails(TOOL, { message: { content: [] } }), { outcome: 'unconfirmed' });
-    assert.deepEqual(resultDetails(TOOL, { message: { content: [{ type: 'text', text: '{}' }, { type: 'text', text: '{}' }] } }),
-        { outcome: 'unconfirmed' }, 'a spill preview plus locator is not the envelope');
+    const completedBlock = { type: 'text', text: JSON.stringify({ status: 'completed' }) };
+    assert.deepEqual(resultDetails(TOOL, { message: { content: [completedBlock, { type: 'text', text: 'locator' }] } }),
+        { outcome: 'unconfirmed' }, 'a spill preview plus locator is not the envelope, whatever the first block says');
     assert.deepEqual(resultDetails(TOOL, { message: { content: [{ type: 'image', text: '{}' }] } }), { outcome: 'unconfirmed' });
     assert.deepEqual(resultDetails(TOOL, { message: { content: [{ type: 'text', text: 'not json' }] } }), { outcome: 'unconfirmed' });
     assert.deepEqual(resultDetails(TOOL, { message: { content: [{ type: 'text', text: '[1]' }] } }),
