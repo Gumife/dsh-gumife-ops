@@ -1265,10 +1265,10 @@ export const MUTATIONS = [
     },
     {
         id: 'policy-shell-component-ignored',
-        what: 'the pwsh row survives a missing shell component: names.delete still runs, but hasPwsh stops asking about the component',
+        what: 'pwsh stays in the table after the shell component is gone, because the delete that would remove it stops running',
         file: 'lib/policy.js',
-        find: 'const hasPwsh = shellComponent && names.has(',
-        replace: 'const hasPwsh = names.has(',
+        find: 'if (!shellComponent)',
+        replace: 'if (false)',
         command: ['--test', 'test/local/policy-render.test.mjs'],
         gate: 'a missing shell component does not leave pwsh in the guidance',
     },
