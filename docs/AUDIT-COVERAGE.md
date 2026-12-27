@@ -2968,3 +2968,11 @@ read-files 补两处真正会漏的判定：
 
 3 条：阈值归零 / 语料把自己读回来 / 语料漏掉 `test/`。
 
+### 全量结果（2026-12-28）
+
+`caught 297, survived 0, harness-error 0, skipped 0`，无 `unlabeled` 行，`EXIT=0`。
+
+### 阈值变异第一次存活：断言了「谁错」却没断言「错在哪」
+
+`gate-label-length-unchecked`（`MIN_LENGTH` 10 → 0）第一次存活。原因不是阈值不起作用，而是我的样本用例只断言出问题的 id 列表（`['short', 'absent', …]`）：阈值归零后 `'x'` 不再因「太短」被拒，却仍因「语料里找不到」被列出，id 相同、顺序相同，断言照样通过。**同一组 id 可以由不同原因产生时，只断言 id 等于没断言。** 改成断言完整原因串（`short label is too short to be evidence` 等五条）后该变异立刻变红。
+
