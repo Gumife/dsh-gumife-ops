@@ -23,14 +23,13 @@
     "lib/publication/native.js": 86,
     "lib/publication/providers.js": 51,
     "lib/publication/ptc.js": 312,
-    "lib/publication/publication-ledger.js": 59,
     "lib/publication/reentry.js": 86,
     "lib/settings/runtime-actions.js": 52,
     "lib/shells/job-wait-guidance.js": 53,
     "lib/shells/paths.js": 78,
     "lib/tui/activity.js": 71,
     "lib/tui/panel.js": 54,
-    "scripts/mutate-gates.mjs": 803,
+    "scripts/mutate-gates.mjs": 831,
     "scripts/release.mjs": 56,
     "bin/native-runtime.mjs": 70
   }
