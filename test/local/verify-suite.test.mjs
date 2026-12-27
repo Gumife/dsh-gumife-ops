@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { bashCandidateDir, main, treeKey } from "../../scripts/verify-suite.mjs";
+import { bashCandidateDir, loadSensitiveOnly, main, treeKey } from "../../scripts/verify-suite.mjs";
 
 function fixture() {
     const root = mkdtempSync(join(tmpdir(), "ops-verify-suite-"));
@@ -149,3 +149,24 @@ test('a bash candidate may name the bin directory or bash.exe itself', () => {
     assert.equal(bashCandidateDir(undefined), undefined);
     rmSync(dir, { recursive: true, force: true });
 });
+
+// The retry covers a fixed list of names. It held only the two timing suites, so a load-induced
+// EPERM in a suite that spawns bash turned the delivery gate red with nothing to fall back on.
+test("the retry covers the suite that spawns bash, not only the two that time workers", () => {
+    assert.equal(loadSensitiveOnly("test at test/local/bash-budget.test.mjs:12:1\n"), true,
+        "bash-budget starts a real bash child: under a dozen parallel suites it failed here with EPERM");
+    assert.equal(loadSensitiveOnly("test at test/local/resident-burst.test.mjs:9:3\n"), true);
+    assert.equal(loadSensitiveOnly("test at test/local/resident-busy-real.test.mjs:7:1\n"), true);
+});
+
+test("one unrelated failure is not load, so the retry is refused", () => {
+    const log = "test at test/local/bash-budget.test.mjs:12:1\ntest at test/local/arch-contract.test.mjs:4:2\n";
+    assert.equal(loadSensitiveOnly(log), false);
+});
+
+test("a missing or unreadable log means cannot tell, which is a no", () => {
+    assert.equal(loadSensitiveOnly(undefined), false);
+    assert.equal(loadSensitiveOnly(""), false);
+    assert.equal(loadSensitiveOnly("nothing failed here\n"), false);
+});
+

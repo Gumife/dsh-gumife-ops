@@ -26,10 +26,13 @@ const SKIP = new Set(["node_modules", "target", ".git"]);
 const STAMP = join(ROOT, "native", "target", "verify-suite.stamp.json");
 const FAILURE_LOG = join(ROOT, "native", "target", "test-failure.log");
 /**
- * Suites whose assertions start real workers and time them: under a dozen parallel suites they can
- * fail on a busy machine. Only these earn the sequential re-run; anything else fails immediately.
+ * Suites whose assertions start real workers, or start a real child process and time it: under a
+ * dozen parallel suites they can fail on a busy machine. Only these earn the sequential re-run;
+ * anything else fails immediately.
  */
-const LOAD_SENSITIVE = new Set(["resident-burst.test.mjs", "resident-busy-real.test.mjs"]);
+// bash-budget spawns bash and failed here once with EPERM and a 140 s timeout while the other
+// suites were running; alone it passes in 7 ms. Spawning is the load-sensitive part.
+const LOAD_SENSITIVE = new Set(["resident-burst.test.mjs", "resident-busy-real.test.mjs", "bash-budget.test.mjs"]);
 
 function walk(dir, out) {
     let names;
@@ -215,7 +218,7 @@ export function main(argv = process.argv.slice(2), options = {}) {
     const root = options.root ?? ROOT;
     const gates = options.gates ?? DEFAULT_GATES;
     let failed = runGates(quiet, root, gates);
-    if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly()) {
+    if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly(readFailureLog())) {
         // A suite that fails while a dozen others run beside it is measuring the load, not the code:
         // the timing assertions here start real workers. Re-run one suite at a time to tell the two
         // apart, and say so instead of quietly passing or failing on a coin flip.
@@ -254,15 +257,23 @@ function retryLoadSensitive(quiet, root) {
     }).status ?? 1;
 }
 
-/** Did only the load-sensitive suites fail? A missing log means "cannot tell", which is a no. */
-function loadSensitiveOnly() {
-    let text;
+/** The failing run's log, or undefined when the run did not leave one. */
+function readFailureLog() {
     try {
-        text = readFileSync(FAILURE_LOG, "utf8");
+        return readFileSync(FAILURE_LOG, "utf8");
     }
     catch {
-        return false;
+        return undefined;
     }
+}
+
+/**
+ * Did only the load-sensitive suites fail? A missing log means "cannot tell", which is a no.
+ * Takes the text rather than the path so the test can ask the question without a real run.
+ */
+export function loadSensitiveOnly(text) {
+    if (text === undefined)
+        return false;
     const files = new Set();
     for (const match of text.matchAll(/test at \S*?([A-Za-z0-9._-]+\.test\.mjs)/g))
         files.add(match[1]);
