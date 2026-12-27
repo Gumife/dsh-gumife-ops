@@ -2853,7 +2853,13 @@ read-files 补两处真正会漏的判定：
 
 `preflight-ranges-disagree` 用 `NOT READY:` 前缀：原句带 `2 of 7 checks failed`，计数会随新增检查漂移，写死就等着下一次假红。**gate 里不写会变的数字。**
 
-结果：`unlabeled` 从 13 降到 9，全量 `caught 294, survived 0, harness-error 0, skipped 0`，`EXIT=0`（2026-12-28）。剩下的 9 条里至少 3 条是真缺陷——`bin/gen-tool-contracts.mjs --check`、`bin/check-silent-catches.mjs`、`bin/check-client.mjs` 在对应变异下**只 `exit 1`，一个字都不打印**。一个不说话的 CI 门禁，对操作者等于没有门禁；修它要改这三个脚本，不在本轮范围，记在这里作为下一步。
+结果：`unlabeled` 从 13 降到 9，全量 `caught 294, survived 0, harness-error 0, skipped 0`，`EXIT=0`（2026-12-28）。
+
+### 同一条 CI 红暴露的第二个问题：断言依赖了毫秒
+
+改完 gate 推送后 CI 红在 `the reported byte total counts only what was actually freed`：本地绿、CI 红。日志给出的差异是 `removed` 数组顺序对调。根因是我的夹具连写三条记录，靠 `Date.now()` 取时间，**同一台机器上三条落在同一毫秒**（按路径字典序决胜负，恰好是我写期望的顺序），CI 上跨了毫秒（按时间倒序，顺序反转）。
+
+修法不是把顺序断言删掉，而是让夹具把时间说出来：`recordPendingScratch({ …, now: () => 1_000 / 2_000 / 3_000 })`，顺序就由输入决定，与机器无关；期望改成 `[alsoFreed, freed]` 并注明「新记录优先，卡住的那条从不进列表」。**凡是断言顺序，就先让顺序有一个确定的来源；`Date.now()` 不是来源。**剩下的 9 条里至少 3 条是真缺陷——`bin/gen-tool-contracts.mjs --check`、`bin/check-silent-catches.mjs`、`bin/check-client.mjs` 在对应变异下**只 `exit 1`，一个字都不打印**。一个不说话的 CI 门禁，对操作者等于没有门禁；修它要改这三个脚本，不在本轮范围，记在这里作为下一步。
 
 ### 存活的那一条：我的用例只算得出一个数
 
