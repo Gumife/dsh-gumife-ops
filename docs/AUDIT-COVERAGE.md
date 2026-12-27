@@ -2084,3 +2084,10 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 - `scripts/check-credits-source.mjs`（68 行，read）
 - `test/local/credits-source.test.mjs`（67 行，read）
 
+
+## 第 104 轮：doctor 与验收脚本的文本契约
+
+`verify.ps1` 先看退出码，再在失败时用 `\s+fail\s` 从输出里挑出要展示的行。这条 PowerShell 判定与 `renderDoctor` 的列布局是一份隐式契约：标签或对齐一变，脚本会退化成「最后三行就是故事」，运维读到摘要而读不到是哪项坏了。本轮把它变成断言：失败检查必须以能被该过滤器命中的形式出现**且仍带着它的 id**，只有告警的报告必须让每个检查行都落在过滤器之外。工作区里存在 `verify.ps1` 时，测试会回读它的正则与 `--quick` 作用域，两侧不能各自漂移。
+
+- `test/local/doctor-verify-contract.test.mjs`（61 行，read）
+

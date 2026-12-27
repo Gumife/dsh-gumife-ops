@@ -1137,6 +1137,15 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/credits-source.test.mjs'],
         gate: 'the script a source.json names has to be a file, not just a string',
     },
+    {
+        id: 'doctor-fail-label-unnamed',
+        what: 'the failing check prints a state the acceptance filter cannot see, so the operator reads the summary instead of the check',
+        file: 'lib/cli/doctor.js',
+        find: "String(item.state ?? '?').padEnd(6)",
+        replace: "String(item.state === 'fail' ? 'error' : item.state ?? '?').padEnd(6)",
+        command: ['--test', 'test/local/doctor-verify-contract.test.mjs'],
+        gate: 'a failing check can be named by the filter, not just counted',
+    },
 ];
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
