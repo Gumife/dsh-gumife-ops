@@ -58,3 +58,22 @@ git -C E:/deepseek-workspace/dsh-gumife-ops checkout v0.6.0-local.7 -- .   # 或
 ```
 
 `link:` 安装意味着回退就是改源码，不需要重新安装包；回退后必须重启宿主才生效。
+## 实测记录：2026-12-27，DSH 0.4.0-rc.1
+
+宿主从 0.3.0-rc.5 升级到 **0.4.0-rc.1**（预发布线），插件未被拒绝，会话里 ops 工具照常工作。实测：
+
+| 检查 | 结果 |
+|---|---|
+| `scripts/dsh-04-preflight.mjs` | **7/7 ok**（范围接受 0.4、拒绝 0.5；peer 一致；cordis 跨 4.1–4.3；服务键点号；无宿主包 import；exports 有实体；worker 已构建） |
+| 全量套件（`verify-suite.mjs --force`） | **1402 项 / 1396 通过 / 0 失败 / 6 跳过**，EXIT=0 |
+| 三道 suite gate | 全过（套件、release closure、`cargo check --all-targets`） |
+| 四道台账门禁 | `check`/`check-js-ranges`/`check-rust`/`check-aux` 全部 exit=0 |
+| `verify.ps1` | PASS: 12 checks |
+
+**一个必须记住的陷阱**：升级不改文件树，所以 `verify.ps1` 第一次报 PASS 是**复用了升级前的 stamp**（stamp 时间 17:47，升级在 18:20 之后）。要让「在 0.4 上跑过」成立，必须 `node scripts/verify-suite.mjs --force`。上表那一行来自强制运行。
+
+**仍未验证的两项**（受限于验证方式，不是遗漏）：
+
+- 设置页的 remote 是否可读：需要人眼或辅助技术看 UI，我这一侧看不到浏览器渲染结果。服务键用点号，按 cordis 4.3 的规范化规则应当命中，但这是推断。
+- `ops_glob` / `ops_grep` 未在本会话实际调用过（它们不在当前作用域的 SDK 里），只有注册层面的测试覆盖。
+
