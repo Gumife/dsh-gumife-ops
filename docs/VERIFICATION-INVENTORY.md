@@ -10,9 +10,9 @@
 | **B 契约测试** | 它的判定被单独断言过，但没在真实失败场景里抖动过 | `test/local/` 里有对应测试 |
 | **C 仅人工** | 只能靠人看，或依赖仓库外的活体状态 | 下面逐条说明理由 |
 
-## 一、仓库内、有变异（A 级，122 条）
+## 一、仓库内、有变异（A 级）
 
-`scripts/mutate-gates.mjs` 当前 122 个条目，CI 的 `Every gate can fail` 步骤要求 `survived 0`。覆盖的门禁族：
+`scripts/mutate-gates.mjs` 的条目数与覆盖以 `docs/STATE.md` 实测块为准（数字会变，不在此处复写），CI 的 `Every gate can fail` 步骤要求 `survived 0`。覆盖的门禁族：
 
 `check-client`、`check-types`、`check-silent-catches`、`check-release`、`gen-tool-contracts`、`verify-suite` 的三道 gate、`arch/` 五条规则中的三条、`scripts/dsh-04-preflight.mjs`、以及 100 余条针对产品行为的断言。
 
@@ -39,17 +39,17 @@
 | `profile entry points elsewhere` | 软链指向别的目录 | 同上 |
 | `credits report entry is missing` / `modules are missing` | `credits-expiry-report/` 被清理 | **已下沉**：判定在 `scripts/check-credits-source.mjs`，临时目录里可造；`verify.ps1` 无 node 时内联兜底 |
 | `source.json names no script` / `points at a missing script` / `is unreadable` | `~/.dsh/credits-expiry/source.json` 被改坏 | **已下沉**：同一模块，`--source` 是参数；变异体 `credits-source-trusted` |
-| `dsh-ops doctor is missing` / `doctor failed` | `bin/dsh-ops.mjs doctor` 消失或报错 | doctor 本身有 A 级变异（3 条），但「缺失」这一支没有 |
+| `dsh-ops doctor is missing` / `doctor failed` | `bin/dsh-ops.mjs doctor` 消失或报错 | doctor 本身有 A 级变异（11 条），但「缺失」这一支没有 |
 | `pre-push hook is missing` / `core.hooksPath is ... not '.githooks'` | 钩子被删或 hooksPath 被改 | **已升级为 A 级**：判定逻辑搬到 `scripts/check-hook-installed.mjs`，有真仓库单测 + 变异体 `hook-hooks-path-trusted`；`verify.ps1` 仅调用它（无 node 时保留内联兜底） |
 | `the repository gate script is missing` / `repository gates failed` | `scripts/verify-suite.mjs` 消失或红 | 后者由 A 级变异间接覆盖（套件红时它必红） |
 
 ## 四、结论与建议
 
-**A 级已到 122 条且 CI 强制，B 级有三条明确记录的理由，C 级全部归因于同一个结构原因：检查逻辑住在仓库外。**
+**A 级由 CI 强制，B 级有三条明确记录的理由，C 级全部归因于同一个结构原因：检查逻辑住在仓库外。**
 
 这意味着 `verify.ps1` 的 12 项检查里，只有「仓库门禁」那两项能被间接证明会红，其余十项**从未被证明会失败**——它们是「一直绿所以看起来对」，而不是「红过所以确定对」。
 
-**建议（未实施）**：把纯逻辑部分（hook 存在性、hooksPath、活体链接解析）下沉为仓库内一个新脚本（拟建，尚未存在；名字未定），让 `verify.ps1` 变成薄壳调用它。这样这些检查就进入了可变异、可 CI 的范围，与其它 122 条同级。代价是改动工作区根那个常驻脚本，属于结构性改动，需单独决策。
+**建议（未实施）**：把纯逻辑部分（hook 存在性、hooksPath、活体链接解析）下沉为仓库内一个新脚本（拟建，尚未存在；名字未定），让 `verify.ps1` 变成薄壳调用它。这样这些检查就进入了可变异、可 CI 的范围，与其它条目同级。代价是改动工作区根那个常驻脚本，属于结构性改动，需单独决策。
 ## 判定面覆盖（2026-12-27 实测）
 
 变异条数不是覆盖率的答案。下面的数字回答的是另一个问题：**有多少「会改变行为的分支」背后站着一条变异**。
