@@ -3003,3 +3003,20 @@ read-files 补两处真正会漏的判定：
 
 `caught 303, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行。
 
+## 第 154 轮：有测试、没有变异体的分类器
+
+`lib/ptc/shell-file-work.js`（94 行 / 59 个判定）判断一条 shell 命令算不算「动了文件」，输出进入 PTC 的拒绝文案。它有 83 行测试、6 个用例，却**零变异体**——正是「测试存在、但没被证明能失败」那一类。
+
+6 条变异，两条第一轮存活，都是真盲区：
+
+| 存活变异 | 为什么没被抓 |
+|---|---|
+| `sfw-rm-not-file-work`（把 `rm` 移出命令白名单） | 用例表里没有一个删除命令；`rm` 落到后面的分支同样返回 `false` |
+| `sfw-heredoc-is-file-work`（去掉 `<<` / `<<<` 的提前返回） | 我用换行分隔正文，而 tokenizer 只把 `; & | < >` 当分隔符，正文一律被当成更多参数，两条路径同值 |
+
+补两条断言后都变红：`rm -rf build` 与 `mv a.txt b.txt` 属于文件操作；判别 heredoc 必须写成 `cat <<EOF; wc -l a.txt`——**能看到分号的那一侧，才是这条提前返回真正挡住的东西**。
+
+### 全量结果（2026-12-28）
+
+`caught 309, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行，`EXIT=0`。
+
