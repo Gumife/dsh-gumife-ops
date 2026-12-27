@@ -3215,8 +3215,8 @@ export const MUTATIONS = [
         file: "lib/shells/job-wait-guidance.js",
         find: "if (typeof command !== 'string')",
         replace: "if (false)",
-        command: ["--test", "test/local/sleep-guard.test.mjs"],
-        gate: "a bare sleep is read as seconds, minutes, hours and days",
+        command: ["test/local/sleep-guard.test.mjs"],
+        gate: "anything that is not one bounded sleep command parses to null",
     },
     {
         id: "sleep-milliseconds-as-seconds",
@@ -3224,8 +3224,8 @@ export const MUTATIONS = [
         file: "lib/shells/job-wait-guidance.js",
         find: "(powershell[1].toLowerCase() === 'milliseconds' ? 1000 : 1)",
         replace: "1",
-        command: ["--test", "test/local/sleep-guard.test.mjs"],
-        gate: "a prefixed and a powershell sleep are read too",
+        command: ["test/local/sleep-guard.test.mjs"],
+        gate: "powershell sleeps parse to seconds",
     },
     {
         id: "sleep-hint-boundary-exclusive",
@@ -3233,8 +3233,8 @@ export const MUTATIONS = [
         file: "lib/shells/job-wait-guidance.js",
         find: "seconds !== null && seconds >= LONG_SLEEP_HINT_SECONDS",
         replace: "seconds !== null && seconds > LONG_SLEEP_HINT_SECONDS",
-        command: ["--test", "test/local/sleep-guard.test.mjs"],
-        gate: "the hint fires at its threshold and not below",
+        command: ["test/local/sleep-guard.test.mjs"],
+        gate: "the post-execute hint keeps its 20 second threshold",
     },
     {
         id: "sleep-deny-boundary-inclusive",
@@ -3242,8 +3242,8 @@ export const MUTATIONS = [
         file: "lib/shells/job-wait-guidance.js",
         find: "seconds === null || seconds < LONG_SLEEP_DENY_SECONDS",
         replace: "seconds === null || seconds <= LONG_SLEEP_DENY_SECONDS",
-        command: ["--test", "test/local/sleep-guard.test.mjs"],
-        gate: "the denial starts at its threshold and not below",
+        command: ["test/local/sleep-guard.test.mjs"],
+        gate: "the denial threshold is five seconds and inclusive",
     },
     {
         id: "sleep-unit-ignored",
@@ -3251,8 +3251,8 @@ export const MUTATIONS = [
         file: "lib/shells/job-wait-guidance.js",
         find: "m: 60, h: 3600, d: 86400",
         replace: "m: 1, h: 3600, d: 86400",
-        command: ["--test", "test/local/sleep-guard.test.mjs"],
-        gate: "a bare sleep is read as seconds, minutes, hours and days",
+        command: ["test/local/sleep-guard.test.mjs"],
+        gate: "posix sleeps parse to seconds",
     },
     {
         id: "sleep-sudo-prefix-dropped",
@@ -3260,8 +3260,8 @@ export const MUTATIONS = [
         file: "lib/shells/job-wait-guidance.js",
         find: "sudo",
         replace: "shdo",
-        command: ["--test", "test/local/sleep-guard.test.mjs"],
-        gate: "a prefixed and a powershell sleep are read too",
+        command: ["test/local/sleep-guard.test.mjs"],
+        gate: "posix sleeps parse to seconds",
     },
 ];
 
