@@ -3119,7 +3119,34 @@ read-files 补两处真正会漏的判定：
 
 ### 全量结果（2026-12-28）
 
-`caught 337, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`。全量 `caught 328, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`（2026-12-28）。
+`caught 337, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`。
+
+## 第 160 轮：把「归因」从“出现在输出里”收紧到“出现在失败行里”
+
+上一轮发现 `unlabeled 0` 是假的：`node --test` 会打印所有用例名，而判据是整份输出 `includes(gate)`，所以一条**通过**的用例也能让标签成立。这一轮改的是判据本身：
+
+- 新增 `failureLines(output)`：先取硬失败行（`✖` / `not ok` / 自定义 `ok()` 的 `FAIL ` 前缀），没有硬失败行时退到含 `stale|drift|mismatch|error:|cannot |failed` 且不以 `✔` 开头的行；
+- `labeled` 改为「失败行里有一行包含 gate 文本」，并把 `detail`（即报告出来的那条失败行）也算进去——门禁打印的是一句话而不是用例名时，那句话就是证据。
+
+### 收紧后暴露出的 18 条
+
+同一批 337 条变异，判据收紧后 `unlabeled` 从 0 变成 **18**。它们分三类：
+
+| 类别 | 例子 | 处理 |
+|---|---|---|
+| gate 写了断言文案，实际先红的是同用例更早的断言 | `reclaim-target-counted-as-sibling` | 改成实测到的用例名 |
+| gate 名与实测用例不符（职责漂移后没同步） | `index-description-unbounded`（真正的用例是 `unprintable or overlong text is refused`） | 按日志逐条改正 |
+| 失败发生在文件作用域（模块级抛出），没有用例名可写 | `anchor-freshness-ignored` | 写文件名 `authority-anchor-cache.test.mjs` |
+
+改完 `unlabeled` 18 → 3 → **1**。
+
+### 剩下的 1 条是已知限制，不是待办
+
+`anchor-cache` 的门禁是**只返回退出码**的脚本（`detail` 一直是 `exit 1`），它没有任何文本可供归因。把 gate 写成 `exit 1` 能让数字变 0，但那是拿报告的措辞当证据——所以留着它并写明：**这条变异能证明「脚本拒绝了」，不能证明「哪条断言拒绝了」**。要它变绿，得先让那个脚本在失败时打印原因。
+
+### 全量结果（2026-12-28）
+
+`caught 337, survived 0, harness-error 0, skipped 0`，`unlabeled 1 of 337`，`EXIT=0`。全量 `caught 328, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`（2026-12-28）。
 
 7 条全部 `caught 1`。其中两条第一次是 `unlabeled`：我把 gate 写成表内标签（`a negative seq is refused (the identity case table)`），而 `node --test` 只打印用例名。**表驱动用例里的逐行标签不会出现在失败输出里**——gate 只能写用例名或断言原文，这条与前面几轮的归因教训是同一条。
 
