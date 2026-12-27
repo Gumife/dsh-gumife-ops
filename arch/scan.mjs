@@ -213,6 +213,66 @@ export function buildGraph({ root = DEFAULT_ROOT, includeRust = true } = {}) {
         edgesById.get(edge.from).push(edge.to);
         indegree.set(edge.to, indegree.get(edge.to) + 1);
     }
+    // Reachability needs the entry points outside lib/. Every subcommand starts at
+    // bin/dsh-ops.mjs and the browser modules are listed in bin/build-client.mjs, so a graph
+    // built from lib/ alone called 57 live files unreachable. Seeds are the host entry plus
+    // every lib file an entry names; what is left over is worth reporting, not deleting.
+    const entryEdges = [];
+    const addEntryEdges = (fromFile, label, specifiers) => {
+        for (const specifier of specifiers) {
+            const target = resolveSpecifier(fromFile, specifier);
+            const toId = target === null ? undefined : idOf.get(target);
+            if (toId !== undefined) entryEdges.push({ from: label, to: toId, specifier });
+        }
+    };
+    const binRoot = path.join(root, 'bin');
+    // bin/ starts runs and scripts/ is what CI and the release path execute: both are entries.
+    if (fs.existsSync(binRoot)) {
+        for (const name of fs.readdirSync(binRoot).sort()) {
+            if (!name.endsWith('.mjs')) continue;
+            const entryFile = path.join(binRoot, name);
+            const text = fs.readFileSync(entryFile, 'utf8');
+            addEntryEdges(entryFile, 'bin/' + name, parseSpecifiers(text));
+            // build-client lists its browser modules as string literals, not as imports.
+            if (name === 'build-client.mjs') {
+                const listed = [...text.matchAll(/'([^']*\.js)'/g)].map((m) => './' + m[1].replace(/^lib\//, ''));
+                addEntryEdges(path.join(libRoot, 'index.js'), 'bin/' + name, listed);
+            }
+        }
+    }
+    // package.json exports are entries too: a component reached only through the export map
+    // (./file -> lib/components/file/index.js) has no import anywhere, and the graph called it
+    // unreachable until this was added.
+    const manifestPath = path.join(root, 'package.json');
+    if (fs.existsSync(manifestPath)) {
+        const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+        const exported = [];
+        const collect = (value) => {
+            if (typeof value === 'string') { if (value.endsWith('.js')) exported.push(value); return; }
+            if (value && typeof value === 'object') for (const inner of Object.values(value)) collect(inner);
+        };
+        collect(manifest.exports);
+        if (typeof manifest.main === 'string') exported.push(manifest.main);
+        addEntryEdges(path.join(libRoot, 'index.js'), 'package.json exports', exported.map((p) => './' + path.posix.relative('lib', p.replace(/^\.\//, ''))));
+    }
+    const scriptsRoot = path.join(root, 'scripts');
+    if (fs.existsSync(scriptsRoot)) {
+        for (const name of fs.readdirSync(scriptsRoot).sort()) {
+            if (!name.endsWith('.mjs')) continue;
+            const entryFile = path.join(scriptsRoot, name);
+            addEntryEdges(entryFile, 'scripts/' + name, parseSpecifiers(fs.readFileSync(entryFile, 'utf8')));
+        }
+    }
+    const seeds = ['index.js', ...new Set(entryEdges.map((edge) => edge.to))].filter((id) => indegree.has(id));
+    const reachable = new Set();
+    const pending = [...seeds];
+    while (pending.length > 0) {
+        const id = pending.pop();
+        if (reachable.has(id)) continue;
+        reachable.add(id);
+        for (const next of edgesById.get(id) ?? []) pending.push(next);
+    }
+    const unreachable = ids.filter((id) => !reachable.has(id)).sort();
     const depth = computeDepths(ids, edgesById);
     const groups = stronglyConnected(ids, edgesById);
     const cyclic = groups.filter((group) => group.length > 1);
@@ -246,6 +306,7 @@ export function buildGraph({ root = DEFAULT_ROOT, includeRust = true } = {}) {
             cyclicGroups: cyclic.map((group) => group.slice().sort()),
         },
         layers: layerCounts,
+        reachability: { entries: entryEdges, seeds, reachable: reachable.size, unreachable },
         nodes,
         edges,
         hubs: { byIndegree, byOutdegree },
@@ -268,6 +329,7 @@ export function renderLayers(graph) {
     lines.push('- import edges: ' + graph.scanned.edges);
     lines.push('- strongly connected components with more than one member: ' + graph.components.stronglyConnected);
     lines.push('- files inside a cycle: ' + graph.components.cyclicFiles);
+    lines.push('- unreachable from any entry: ' + graph.reachability.unreachable.length);
     lines.push('');
     lines.push('Excluded from the walk:');
     lines.push('');

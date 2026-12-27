@@ -108,3 +108,23 @@
 ### 仪器自身的两个坑
 1. `NODE_V8_COVERAGE` 下每个子进程退出时各写一份 JSON，必须全量聚合（本次 344 份）；只读一份会得到荒谬结论。
 2. 我第一版聚合脚本产出的 `gaps.json` 与第二版口径不一致（同一次运行给出 27 vs 22 个零覆盖文件）。**同一事实两种口径时必须重算到唯一脚本**，最终以 `coverage-gaps.mjs` 单脚本为准。
+
+### 9.1 修好仪器：进口从 1 个变成 3 类，不可达从 57 降到 6
+
+`arch/scan.mjs` 原来只扫 `lib/`，把「没有 import 它的文件」误判为不可达。补上三类真实入口后重算：
+
+| 入口 | 形态 |
+|---|---|
+| `lib/index.js` | 宿主加载的唯一模块 |
+| `bin/*.mjs` | 每个子命令的起点（`bin/dsh-ops.mjs` 突破 57 个误报的主因） |
+| `scripts/*.mjs` | CI 与发布流程执行的脚本（`preset-sync.js` 的引入者在这里） |
+| `package.json` 的 `exports` | 组件走包导出表加载，**全仓无任何 import** |
+
+| 指标 | 修正前 | 修正后 |
+|---|---|---|
+| 入口种子 | 1 | 58 |
+| 不可达 | 57 文件 | **6 文件 / 28 行** |
+
+残余 6 个是真正的孤立文件，已写成双向断言（新孤儿会红，清单过期也会红）：`adapter/dsh/types.js`、`capabilities/types.js`、`consumer/types.js`、`kernel/outcome.js`（各 1 行类型桩）、`components/defaults.js`（14 行）、`components/mode-ops-ptc/index.js`（10 行，FORK-NOTES 记载它已从 `COMPONENTS` 列表移除）。
+
+**因此可删集合 = 28 行**，不是 1,000 行。目标里那条指标按代码事实不可达，已在轮 2/3 两轮独立核实。

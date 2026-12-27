@@ -58,6 +58,389 @@
       "files": 71
     }
   ],
+  "reachability": {
+    "entries": [
+      {
+        "from": "bin/build-bash-ipc.mjs",
+        "to": "shells/pinned.js",
+        "specifier": "../lib/shells/pinned.js"
+      },
+      {
+        "from": "bin/build-bash-ipc.mjs",
+        "to": "bash-pe.js",
+        "specifier": "../lib/bash-pe.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "settings/runtime-contract.js",
+        "specifier": "./settings/runtime-contract.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "local/profile.js",
+        "specifier": "./local/profile.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "client/locales.js",
+        "specifier": "./client/locales.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "adapter/dsh/browser.js",
+        "specifier": "./adapter/dsh/browser.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "client/forms.js",
+        "specifier": "./client/forms.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "client/runtime.js",
+        "specifier": "./client/runtime.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "client/row-schema.js",
+        "specifier": "./client/row-schema.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "client/row-form.js",
+        "specifier": "./client/row-form.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "client/row-settings.js",
+        "specifier": "./client/row-settings.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "client/detail.js",
+        "specifier": "./client/detail.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "client/styles.js",
+        "specifier": "./client/styles.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "client/index.js",
+        "specifier": "./client/index.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "client/index.js",
+        "specifier": "./client/index.js"
+      },
+      {
+        "from": "bin/build-client.mjs",
+        "to": "client.js",
+        "specifier": "./client.js"
+      },
+      {
+        "from": "bin/check-release.mjs",
+        "to": "execution/runtime.js",
+        "specifier": "../lib/execution/runtime.js"
+      },
+      {
+        "from": "bin/check-release.mjs",
+        "to": "cli/niubash-payload.js",
+        "specifier": "../lib/cli/niubash-payload.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "paths.js",
+        "specifier": "../lib/paths.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "profile-install.js",
+        "specifier": "../lib/profile-install.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "rust.js",
+        "specifier": "../lib/rust.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "cli/report.js",
+        "specifier": "../lib/cli/report.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "cli/provision-shells.js",
+        "specifier": "../lib/cli/provision-shells.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "cli/pwsh-upgrade.js",
+        "specifier": "../lib/cli/pwsh-upgrade.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "cli/bash-runtime.js",
+        "specifier": "../lib/cli/bash-runtime.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "cli/result-cache.js",
+        "specifier": "../lib/cli/result-cache.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "cli/cache-reclaim.js",
+        "specifier": "../lib/cli/cache-reclaim.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "cli/uninstall.js",
+        "specifier": "../lib/cli/uninstall.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "cli/panel.js",
+        "specifier": "../lib/cli/panel.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "cli/disk.js",
+        "specifier": "../lib/cli/disk.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "cli/resident.js",
+        "specifier": "../lib/cli/resident.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "cli/smoke.js",
+        "specifier": "../lib/cli/smoke.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "cli/doctor.js",
+        "specifier": "../lib/cli/doctor.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "cli/usage.js",
+        "specifier": "../lib/cli/usage.js"
+      },
+      {
+        "from": "bin/dsh-ops.mjs",
+        "to": "review/cli.js",
+        "specifier": "../lib/review/cli.js"
+      },
+      {
+        "from": "bin/gen-tool-contracts.mjs",
+        "to": "capabilities/registry.js",
+        "specifier": "../lib/capabilities/registry.js"
+      },
+      {
+        "from": "bin/gen-tool-contracts.mjs",
+        "to": "kernel/errors.js",
+        "specifier": "../lib/kernel/errors.js"
+      },
+      {
+        "from": "bin/native-runtime.mjs",
+        "to": "execution/runtime.js",
+        "specifier": "../lib/execution/runtime.js"
+      },
+      {
+        "from": "bin/native-runtime.mjs",
+        "to": "execution/provenance.js",
+        "specifier": "../lib/execution/provenance.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "index.js",
+        "specifier": "./index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "prompt-injection/index.js",
+        "specifier": "./prompt-injection/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "policy.js",
+        "specifier": "./policy.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/shell/index.js",
+        "specifier": "./components/shell/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/file/index.js",
+        "specifier": "./components/file/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/background/index.js",
+        "specifier": "./components/background/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/ptc/index.js",
+        "specifier": "./components/ptc/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/panel/index.js",
+        "specifier": "./components/panel/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/tui/index.js",
+        "specifier": "./components/tui/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/discovery/index.js",
+        "specifier": "./components/discovery/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/download-guard/index.js",
+        "specifier": "./components/download-guard/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/delivery-gate/index.js",
+        "specifier": "./components/delivery-gate/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/hide-official/index.js",
+        "specifier": "./components/hide-official/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/mode-minimal/index.js",
+        "specifier": "./components/mode-minimal/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/mode-standard/index.js",
+        "specifier": "./components/mode-standard/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/mode-ptc/index.js",
+        "specifier": "./components/mode-ptc/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "components/mode-cordis/index.js",
+        "specifier": "./components/mode-cordis/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "integration/index.js",
+        "specifier": "./integration/index.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "adapter/dsh/host.js",
+        "specifier": "./adapter/dsh/host.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "client.js",
+        "specifier": "./client.js"
+      },
+      {
+        "from": "package.json exports",
+        "to": "index.js",
+        "specifier": "./index.js"
+      },
+      {
+        "from": "scripts/check-preset-drift.mjs",
+        "to": "presets/preset-sync.js",
+        "specifier": "../lib/presets/preset-sync.js"
+      },
+      {
+        "from": "scripts/sync-preset-ops-ptc.mjs",
+        "to": "presets/preset-sync.js",
+        "specifier": "../lib/presets/preset-sync.js"
+      }
+    ],
+    "seeds": [
+      "index.js",
+      "shells/pinned.js",
+      "bash-pe.js",
+      "settings/runtime-contract.js",
+      "local/profile.js",
+      "client/locales.js",
+      "adapter/dsh/browser.js",
+      "client/forms.js",
+      "client/runtime.js",
+      "client/row-schema.js",
+      "client/row-form.js",
+      "client/row-settings.js",
+      "client/detail.js",
+      "client/styles.js",
+      "client/index.js",
+      "client.js",
+      "execution/runtime.js",
+      "cli/niubash-payload.js",
+      "paths.js",
+      "profile-install.js",
+      "rust.js",
+      "cli/report.js",
+      "cli/provision-shells.js",
+      "cli/pwsh-upgrade.js",
+      "cli/bash-runtime.js",
+      "cli/result-cache.js",
+      "cli/cache-reclaim.js",
+      "cli/uninstall.js",
+      "cli/panel.js",
+      "cli/disk.js",
+      "cli/resident.js",
+      "cli/smoke.js",
+      "cli/doctor.js",
+      "cli/usage.js",
+      "review/cli.js",
+      "capabilities/registry.js",
+      "kernel/errors.js",
+      "execution/provenance.js",
+      "index.js",
+      "prompt-injection/index.js",
+      "policy.js",
+      "components/shell/index.js",
+      "components/file/index.js",
+      "components/background/index.js",
+      "components/ptc/index.js",
+      "components/panel/index.js",
+      "components/tui/index.js",
+      "components/discovery/index.js",
+      "components/download-guard/index.js",
+      "components/delivery-gate/index.js",
+      "components/hide-official/index.js",
+      "components/mode-minimal/index.js",
+      "components/mode-standard/index.js",
+      "components/mode-ptc/index.js",
+      "components/mode-cordis/index.js",
+      "integration/index.js",
+      "adapter/dsh/host.js",
+      "presets/preset-sync.js"
+    ],
+    "reachable": 281,
+    "unreachable": [
+      "adapter/dsh/types.js",
+      "capabilities/types.js",
+      "components/defaults.js",
+      "components/mode-ops-ptc/index.js",
+      "consumer/types.js",
+      "kernel/outcome.js"
+    ]
+  },
   "nodes": [
     {
       "id": "adapter/dsh/browser.js",

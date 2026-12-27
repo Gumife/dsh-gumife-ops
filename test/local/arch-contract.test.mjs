@@ -141,5 +141,22 @@ check('no line reference in the map is a dead pointer', () => {
     if (/not found\)/u.test(text)) throw new Error('a resolved reference was not found: ' + (/[^\s]*\([^)]*not found\)/u.exec(text)?.[0] ?? ''));
 });
 
+check('every lib file is reachable from an entry, except the six documented stubs', () => {
+    // Two-way on purpose: a new orphan fails here, and so does importing one of these without
+    // dropping it from the list. The graph called 57 live files unreachable until bin/, scripts/
+    // and the package.json export map were read as entries.
+    const expected = [
+        'adapter/dsh/types.js',
+        'capabilities/types.js',
+        'components/defaults.js',
+        'components/mode-ops-ptc/index.js',
+        'consumer/types.js',
+        'kernel/outcome.js',
+    ].sort();
+    const actual = [...graph.reachability.unreachable].sort();
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+        throw new Error('unreachable set changed: ' + JSON.stringify(actual) + ' — a new orphan appeared, or one of these is now imported and should leave the list');
+    }
+});
 console.log('=== ' + passed + ' passed, ' + failures.length + ' failed');
 if (failures.length) process.exitCode = 1;
