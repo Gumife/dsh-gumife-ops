@@ -45,9 +45,10 @@ As of: 2026-12-27T20:20
 | 锚点过长或多行 | `mutation-anchor-shape.test.mjs` |
 | 加了 export 没动预算 | `public-surface.test.mjs`（pre-commit 跑） |
 | 把「套件被跳过」当成「套件通过」 | stamp 时间戳；升级/改树后必须 `--force` |
-| 变异体的 `gate` 只是转述、不是断言原文 | 变异器报 `unlabeled`（当前 13/156，属已知） |
+| 变异体的 `gate` 只是转述、不是断言原文 | 变异器报 `unlabeled`；具体条数以 `mutate-gates` 输出的 `unlabeled N of M` 为准，不在这里复写数字 |
 | 改了 `scripts/` 或 `test/` 的文件后忘了重跑 `state-numbers` | `pre-commit` 现在会跑（仅当暂存了 `scripts/`、`test/`、`docs/STATE.md`）；在此之前一个会话里漏跑过三次 |
 | 文件末尾无换行时 `>>` 追加会粘到最后一行（台账、文档都中过） | 写后 `tail -1` 看有没有粘连；必要时先补换行 |
+| 全量变异还在跑的时候去改工作区 | 它跑完发现树脏就 `EXIT=2`，读起来像变异把源码弄坏了；等它退出再改，见到 `EXIT=2` 先用 `git status` 确认脏的是不是自己刚写的文件 |
 
 ## 证据等级（写进文档前先定位自己在这一栏）
 
