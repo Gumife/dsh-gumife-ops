@@ -2126,3 +2126,10 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/download-detect.test.mjs`（37 行，read）
 
+
+## 第 111 轮：provision 的代理取值
+
+`proxyFor` 决定私有 bash 的下载是否走代理。它此前未导出、无测试。现在导出（纯函数，零行为变化）并钉住优先级与「空值不算代理」；配两条变异：折叠优先级、把空值当代理。
+
+- `test/local/proxy-env.test.mjs`（23 行，read）
+
