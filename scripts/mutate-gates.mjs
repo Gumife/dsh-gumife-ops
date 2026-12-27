@@ -1282,6 +1282,15 @@ export const MUTATIONS = [
         gate: 'the private runtime wins over everything the caller already had',
     },
     {
+        id: 'private-path-empty-entry-kept',
+        what: 'an empty PATH entry survives into the child, which POSIX readers treat as the current directory',
+        file: 'lib/bash-ipc.js',
+        find: '.filter(Boolean)].join(path.delimiter)',
+        replace: '].join(path.delimiter)',
+        command: ['--test', 'test/local/private-path-order.test.mjs'],
+        gate: 'an empty entry in the caller PATH does not survive into the child PATH',
+    },
+    {
         id: 'pre-commit-scratch-gate-dropped',
         what: 'the scratch pattern stops matching, so a leftover probe can be committed again',
         file: '.githooks/pre-commit',

@@ -54,3 +54,12 @@ test('PATH_DIRS stays the verified list, and the child is the only reader', () =
     assert.match(source, /return \[\.\.\.PATH_DIRS\.map\(directory => path\.join\(target, \.\.\.directory\.split\('\/'\)\)\),/u);
     assert.equal(source.split('privateRuntimePath(').length - 1, 2, 'one definition and the child env');
 });
+
+// An empty PATH entry is not nothing: POSIX consumers read it as the current directory, so a
+// caller whose PATH ends in a delimiter would hand the child a search path nobody listed.
+test('an empty entry in the caller PATH does not survive into the child PATH', () => {
+    const target = 'C:\\private\\runtime';
+    const entries = privateRuntimePath(target, ';C:\\Windows;').split(path.delimiter);
+    assert.ok(entries.every((entry) => entry !== ''), 'no empty entry reaches the child: ' + JSON.stringify(entries));
+});
+
