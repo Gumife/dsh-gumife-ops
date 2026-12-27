@@ -2006,3 +2006,11 @@ const f = await tools.ops_grep({ path: dir, pattern: 'nextOffset', outputMode: '
 
 上面说「客户端三个关联服务键改为 `remote:<ns>`」是错的，已回退。依据：`cordis@4.3.0/lib/index.js:228` 的 `normalizeServiceName` 把点号全部替换为冒号并在 `get()` 中调用，所以**点号在 4.3 上同样解析**；而本地运行的 `cordis@4.2.1` 完全没有冒号处理（`normalizeServiceName` 命中 0 次）。冒号写法只在新宿主通、在现宿主静默失效——适配不能以弄坏当前可用状态为代价。保留的改动只有：`engines.dsh`/peer 放宽到 `<0.5.0-0`、cordis peer 覆盖 4.1–4.3。
 
+
+## 第 94 轮：0.4 前置检查可执行化
+
+把 `docs/DSH-0.4-LANDING.md` 里能静态判定的部分做成命令：升级当天先跑 `node scripts/dsh-04-preflight.mjs`，7 项全 ok 才进运行时复验。检查项都是本 fork 实测过的期望（范围接受 0.4 拒绝 0.5、服务键点号、无宿主运行时依赖、exports 目标存在、worker 已构建）。
+
+- `scripts/dsh-04-preflight.mjs`（139 行，read）
+- `test/local/dsh-04-preflight.test.mjs`（40 行，read）
+
