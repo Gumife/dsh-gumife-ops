@@ -274,3 +274,8 @@ check("batch partial with a real job audit id is advised to page it", () => {
     assert.match(out.error.nextAction, new RegExp(id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
 });
 
+
+// The summary above exits on a failure it already counted; anything asserted after it needs its
+// own guard, or a later failure leaves the exit code at zero and the gate never sees it.
+if (failed)
+    process.exitCode = 1;
