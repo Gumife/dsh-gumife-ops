@@ -2818,7 +2818,7 @@ export const MUTATIONS = [
         find: "|| value.seq < 0",
         replace: "|| value.seq < -1",
         command: ['--test', "test/local/panel-fold-event-validator.test.mjs"],
-        gate: "a negative seq is refused (the identity case table)",
+        gate: "the identity fields are refused when they cannot identify anything",
     },
     {
         id: "fold-negative-time-accepted",
@@ -2827,7 +2827,7 @@ export const MUTATIONS = [
         find: "|| !finite(value.time) || value.time < 0 || value.time > 8_640_000_000_000_000)",
         replace: "|| !finite(value.time) || value.time > 8_640_000_000_000_000)",
         command: ['--test', "test/local/panel-fold-event-validator.test.mjs"],
-        gate: "a negative time is refused (the identity case table)",
+        gate: "the identity fields are refused when they cannot identify anything",
     },
     {
         id: "fold-string-fields-unchecked",
