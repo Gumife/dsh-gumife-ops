@@ -217,3 +217,12 @@ node ops-coverage/coverage-gaps.mjs       # 覆盖率缺口报告（需先按脚
 ```
 
 两者测的东西不同，不要互相替代：`arch/` 看**谁引用谁**（结构性），`coverage-gaps` 看**测试有没有跑到**（行为性）。可达性为假时删代码，覆盖率低时补测试。
+
+### 7.4 Rust 测试：本地能跑，但必须先让 TEMP 可写
+
+```bat
+set TEMP=E:\\deepseek-workspace\\.scratch\\tmp\\cargo-temp
+set TMP=%TEMP%
+```
+
+不加这两行，`cargo test` 会出现 `Os { code: 5, PermissionDenied }` 的假失败（实测 `ops-results` 5/7 失败，加上就 7/7 通过）。完整配方、两版 SDK 拼接与 `cmd //c` 的坑见 `docs/NATIVE-VERIFICATION.md`；实测 743 个测试本地可跑、约 26 秒。**`verify.ps1` 的 rust 档只做类型检查，绿了不代表测试跑过。**
