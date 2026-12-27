@@ -2105,3 +2105,10 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/canonical-schema.test.mjs`（41 行，read）
 
+
+## 第 107 轮：把两次真实返工变成提交前拦截
+
+此前有两个失败只能事后修：临时探针被 `git add -A` 带进提交，以及台账落后于文件。两者都已真实发生过一次，各需要额外一个提交修复。现在 `.githooks/pre-commit` 在提交发生前拦：暂存出现 `.probe*` / `.scratch*` / `*.log` / `*.tmp` / `*.bak-<date>` 直接拒绝；四道台账门禁在提交前跑一遍。pre-push 仍然重复跑，两个窗口拦的不是同一件事——提交进了日志就不能不重写历史地撤掉。
+
+- `test/local/pre-commit-hook.test.mjs`（72 行，read）
+

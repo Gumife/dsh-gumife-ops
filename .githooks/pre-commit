@@ -1,0 +1,26 @@
+#!/bin/sh
+# Two things are cheap to check before a commit exists and expensive afterwards:
+# a scratch file staged by accident, and a ledger that no longer matches the files.
+# pre-push repeats the gates on purpose -- this window (the commit) and that window
+# (the push) fail for different reasons, and a commit already in the log cannot be
+# un-made without rewriting history.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+staged="$(git diff --cached --name-only --diff-filter=ACMR)"
+scratch="$(printf '%s\n' "$staged" | grep -E '(^|/)(\.probe|\.scratch)|[.](log|tmp)$|[.]bak-[0-9]' || true)"
+if [ -n "$scratch" ]; then
+    echo 'pre-commit: these staged files are scratch, not source:' >&2
+    printf '  %s\n' $scratch >&2
+    echo 'pre-commit: unstage them, or move them to where they belong' >&2
+    exit 1
+fi
+
+gates="$(git rev-parse --show-toplevel)/ops-coverage"
+if [ -f "$gates/check.mjs" ] && command -v node >/dev/null 2>&1; then
+    for gate in check check-js-ranges check-rust check-aux; do
+        node "$gates/$gate.mjs" >/dev/null || { echo "pre-commit: ledger gate failed: $gate" >&2; exit 1; }
+    done
+else
+    echo '  skip  ledger gates -- no ops-coverage in this checkout, or no node'
+fi
