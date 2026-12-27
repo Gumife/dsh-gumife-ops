@@ -96,7 +96,7 @@
 
 | 文件 | 行数 | 加载方式 |
 |---|---|---|
-| `presets/ops-ptc/register.js` | 465 | `lib/index.js:116` 动态 `import()`，仅 ops-ptc 模式 |
+| `lib/presets/ops-ptc/register.js` | 465 | `lib/index.js:116` 动态 `import()`，仅 ops-ptc 模式 |
 | `official-tool-hiding.js` | 311 | 客户端组件 `components/hide-official` 引入 |
 | `review/*`（4 文件） | 226 | `bin/dsh-ops.mjs:149` 的 `review` 子命令动态引入 |
 | `shells/pinned.js` | 38 | `bin/build-bash-ipc.mjs` 构建期 |

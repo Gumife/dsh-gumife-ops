@@ -43,9 +43,10 @@ As of: 2026-12-27T20:20
 | 加了 export 没动预算 | `public-surface.test.mjs`（pre-commit 跑） |
 | 把「套件被跳过」当成「套件通过」 | stamp 时间戳；升级/改树后必须 `--force` |
 | 变异体的 `gate` 只是转述、不是断言原文 | 变异器报 `unlabeled`（当前 13/156，属已知） |
+| 文件末尾无换行时 `>>` 追加会粘到最后一行（台账、文档都中过） | 写后 `tail -1` 看有没有粘连；必要时先补换行 |
 
 ## Next
 
 - 变异覆盖：`lib/` 仍有约 170 个文件零变异；密度最高的是生成物 `client.js` 与已判不可测的两个模块。
 - 已判结构性不可测：`publication/ptc.js`、`discovery/controller.js`（判据在 `docs/VERIFICATION-INVENTORY.md`）。
-- 0.4 运行时：套件已在 `0.4.0-rc.1` 全绿（1402 项）；面板 remote 未验，需人眼看 UI。
+- 0.4 运行时：套件已在 0.4.0-rc.1 全绿（1402 项）；面板 remote 未验，需人眼看 UI。

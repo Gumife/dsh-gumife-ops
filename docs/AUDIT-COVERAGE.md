@@ -2155,3 +2155,10 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/mutation-mutants-parse.test.mjs`（33 行，read）
 
+
+## 第 116 轮：活文档里的路径引用
+
+新会话先读的六份文档（README、STATE、0.4 两篇、清点、维护）里有一处笔误（`presets/ops-ptc/register.js` 缺 `lib/`）。修掉，并加门禁：这六份文档里凡是反引号包裹的仓库内路径都必须存在；写着「拟建/尚未」的行按提案处理，跳过不算断言。反证过：塞一条假路径立刻变红。
+
+- `test/local/living-docs-paths.test.mjs`（NaN 行，read）
+
