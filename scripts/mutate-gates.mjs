@@ -3101,6 +3101,14 @@ function gitClean() {
     return result.stdout.trim() === '';
 }
 
+function failureLines(output) {
+    const lines = output.split('\n').map((row) => row.trim()).filter((row) => row !== '');
+    const hard = lines.filter((row) => /^(✖|not ok)/u.test(row));
+    if (hard.length)
+        return hard;
+    // A gate that prints a sentence instead of a test name: keep the sentence, drop the passes.
+    return lines.filter((row) => /stale|drift|mismatch|error:|cannot |failed/iu.test(row) && !/^✔/u.test(row));
+}
 function firstFailureLine(output) {
     const lines = output.split('\n').map((row) => row.trim()).filter((row) => row !== '');
     // A failure line, never a passing one: the passing lines of the same run say nothing about the mutation.
@@ -3189,7 +3197,10 @@ async function main() {
                 else {
                     outcome = 'caught';
                     detail = firstFailureLine(gate.output) ?? 'exit ' + gate.status;
-                    labeled = typeof item.gate !== 'string' || item.gate.trim() === '' || gate.output.includes(item.gate);
+                    // The label must name the line that failed, not merely text that the run printed:
+                    // `node --test` lists every test name, so a whole-output search also matches passes.
+                    labeled = typeof item.gate !== 'string' || item.gate.trim() === ''
+                        || failureLines(gate.output).some((line) => line.includes(item.gate));
                     if (!labeled)
                         detail = '(unlabeled) ' + detail;
                 }
