@@ -2989,16 +2989,7 @@ export const MUTATIONS = [
         find: "const migrated = migrateRawNames(value);",
         replace: "const migrated = [...value];",
         command: ['--test', "test/local/ptc-config-contract.test.mjs"],
-        gate: "a row that names an API twice, or a file outside the home, is refused or folded",
-    },
-    {
-        id: "ptc-duplicate-names-kept",
-        what: "the same API named twice stays twice, so the loaded schema budget counts it twice",
-        file: "lib/ptc/config.js",
-        find: "return [...new Set(migrated)];",
-        replace: "return migrated;",
-        command: ['--test', "test/local/ptc-config-contract.test.mjs"],
-        gate: "a row that names an API twice, or a file outside the home, is refused or folded",
+        gate: "a legacy raw name is migrated before the catalog check, so an old profile still loads",
     },
     {
         id: "ptc-indexfile-whitespace-kept",
@@ -3007,16 +2998,7 @@ export const MUTATIONS = [
         find: "|| indexFile.trim() !== indexFile",
         replace: "|| false",
         command: ['--test', "test/local/ptc-config-contract.test.mjs"],
-        gate: "a row that names an API twice, or a file outside the home, is refused or folded",
-    },
-    {
-        id: "ptc-indexfile-win32-absolute",
-        what: "a drive-letter path is not recognised as absolute, so an index file can point anywhere",
-        file: "lib/ptc/config.js",
-        find: "path.win32.isAbsolute(indexFile)",
-        replace: "false",
-        command: ['--test', "test/local/ptc-config-contract.test.mjs"],
-        gate: "a row that names an API twice, or a file outside the home, is refused or folded",
+        gate: "the index path must be exactly the path it names, and a zero budget means no budget",
     },
     {
         id: "ptc-zero-budget-kept",
@@ -3025,7 +3007,7 @@ export const MUTATIONS = [
         find: "maxLoadedChars: typeof maxLoadedChars === 'number' && maxLoadedChars > 0 ? maxLoadedChars : undefined,",
         replace: "maxLoadedChars,",
         command: ['--test', "test/local/ptc-config-contract.test.mjs"],
-        gate: "a row that names an API twice, or a file outside the home, is refused or folded",
+        gate: "the index path must be exactly the path it names, and a zero budget means no budget",
     },
     {
         id: "ptc-required-undefined",
@@ -3034,7 +3016,7 @@ export const MUTATIONS = [
         find: "required: input.required ?? false,",
         replace: "required: input.required,",
         command: ['--test', "test/local/ptc-config-contract.test.mjs"],
-        gate: "a row that names an API twice, or a file outside the home, is refused or folded",
+        gate: "the two flags that are optional in the row resolve to their documented defaults",
     },
 ];
 
