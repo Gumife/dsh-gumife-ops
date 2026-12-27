@@ -978,8 +978,8 @@ export const MUTATIONS = [
         file: 'lib/authority-paths.js',
         find: "    const hit = anchorCache.get(key);",
         replace: "    const hit = undefined; // the cache is skipped: every call resolves the anchor again",
-        command: ['test/local/authority-anchor-cache.test.mjs'],
-        gate: 'a repeated anchor must come from the cache',
+        command: ['--test', 'test/local/authority-anchor-cache.test.mjs'],
+        gate: 'a repeated anchor must come from the cache, not the filesystem',
     },
     {
         id: 'usage-dir-retry',
@@ -1087,7 +1087,7 @@ export const MUTATIONS = [
         find: '    if (hit !== undefined && fresh !== undefined && hit.kind === fresh.kind && hit.value === fresh.value)',
         replace: '    if (hit !== undefined)',
         command: ['--test', 'test/local/authority-anchor-cache.test.mjs'],
-        gate: 'authority-anchor-cache.test.mjs',
+        gate: 'an anchor whose path now points elsewhere must be re-resolved',
     },
     // The arch/ rules gate every refactor and had no mutation at all: nothing checked that a
     // rule still fires. A dormant rule reads exactly like a satisfied one.
