@@ -2334,6 +2334,18 @@ read-files 补两处真正会漏的判定：
 
 8 条：跳过 target 的规则取反 / dry run 真删 / aside 名用十进制 / staged 校验被忽略 / previous 校验被忽略 / `bytes` 恒 0 / 非目录兄弟照收 / 父目录不存在改为抛错。
 
+## 第 142 轮：31 个键的归一函数，只有一条选项被测过
+
+`lib/consumer/options.js`（89 行）的 `resolveIntegrationConfig` 把一行预设配置变成要挂载的行为：31 个键、四个 profile 的默认值、外加十来条跨字段规则。此前三个测试只碰到了 `persistentShell` 的透传、disclosure 计划与目录清单——**它自己的校验矩阵基本空白**。
+
+空白的原因不是难测，而是每条失败都长得像成功：`profile` 写错时如果不拒，`profiles[profile]` 是 `undefined`，取 `defaults.files` 才炸；`discovery: false` 时 `allowedTools` 若默认成 `undefined` 而不是 `[]`，Native 那一面会把所有可发现工具都放出去。
+
+新增 `test/local/integration-options.test.mjs`（104 行 / 13 个用例），把每条规则分别钉住：未知键被点名、预设 id 的正则与长度边界（128 收、129 拒）、四个 profile 各自的默认三元组、布尔选项不许被字符串顶替、`hidePwsh` 依赖 `shell`、resident 名单必须存在且去重、PTC 不能保留 Native 专属选项（`residentNames`/`denyCredentialReads`/`extraGuidance`/`files:false`/外部工具）、disclosure 只能给 PTC、PTC 的 `alwaysLoaded ⊆ allowedTools`、外部工具名不许占用 `ops_` 前缀与 `run_code`、`externalAlwaysLoaded` 必须既允许又未禁用、关闭 discovery 时允许列表为 `[]`。
+
+### 变异
+
+9 条：未知键被忽略 / 预设长度放宽一位 / `hidePwsh` 的 `&&` 改 `||` / resident 不去重 / Native 拒绝 residentNames / PTC 允许无 files / `ops_` 前缀放行 / 禁用的外部工具仍 always load / 关闭 discovery 时允许列表回落 `undefined`。
+
 ## 第 139 轮：合并测量与边界规则，两个都没人问过
 
 `lib/disk/measure.js`（290 行）里 `measureTree` / `measureFamily` 的预算与递归已被 `test/local/disk-measure-budget.test.mjs` 覆盖，但另外两件东西一条断言都没有：
