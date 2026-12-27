@@ -36,6 +36,17 @@ if [ -f test/local/public-surface.test.mjs ] && command -v node >/dev/null 2>&1;
     fi
 fi
 
+# An anchor that no longer matches turns a mutation into a silent no-op: the run reports
+# `survived` for a reason nobody looks at, or a harness error ten minutes in. The check is a
+# read of the sources MUTATIONS names, so it runs on every commit rather than on a path guess.
+if [ -f test/local/mutation-anchors.test.mjs ] && command -v node >/dev/null 2>&1; then
+    if ! node --test test/local/mutation-anchors.test.mjs >/dev/null 2>&1; then
+        echo "pre-commit: a mutation anchor moved, so that mutation would prove nothing" >&2
+        echo "pre-commit: run node --test test/local/mutation-anchors.test.mjs to see which id" >&2
+        exit 1
+    fi
+fi
+
 # The numbers block drifts whenever scripts/, test/ or STATE.md move, and remembering to re-run it
 # failed three times in one session. Guarded by path and by the test existing, so an unrelated
 # commit pays nothing and the hook test's temporary repo still works.
