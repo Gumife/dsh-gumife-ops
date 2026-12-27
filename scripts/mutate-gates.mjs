@@ -3279,7 +3279,7 @@ export const MUTATIONS = [
         find: "row.status === 'error' && row.outcome !== 'unknown' ? 'error'",
         replace: "row.status === 'error' ? 'error'",
         command: ["test/local/tui-panel-view.test.mjs"],
-        gate: "a running row says it is running and a failed one keeps its unknown effect"
+        gate: "an error with an unknown effect is not flattened into a plain error"
     },
     {
         id: "panel-capped-alert-without-mark",
