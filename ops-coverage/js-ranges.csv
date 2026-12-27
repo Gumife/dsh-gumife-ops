@@ -193,7 +193,7 @@ lib/projections/ptc/continuation.js,104,read,1-104
 lib/projections/ptc/contract.js,30,read,1-30
 lib/projections/ptc/directory.js,6,read,1-6
 lib/projections/ptc/discovery.js,48,read,1-48
-lib/projections/ptc/loader.js,62,read,1-62
+lib/projections/ptc/loader.js,65,read,1-65
 lib/projections/ptc/next-step.js,55,read,1-55
 lib/projections/ptc/outcome.js,358,read,1-358
 lib/projections/ptc/schema.js,27,read,1-27
