@@ -13,7 +13,6 @@
     "lib/client/detail.js": 81,
     "lib/client/row-form.js": 67,
     "lib/discovery/controller.js": 154,
-    "lib/discovery/providers.js": 54,
     "lib/integration/diagnostics.js": 71,
     "lib/kernel/result-cleanup-registry.js": 81,
     "lib/kernel/result-lifecycle.js": 50,
@@ -33,7 +32,7 @@
     "lib/shells/paths.js": 78,
     "lib/tui/activity.js": 71,
     "lib/tui/panel.js": 54,
-    "scripts/mutate-gates.mjs": 776,
+    "scripts/mutate-gates.mjs": 787,
     "scripts/release.mjs": 56,
     "bin/native-runtime.mjs": 70
   }

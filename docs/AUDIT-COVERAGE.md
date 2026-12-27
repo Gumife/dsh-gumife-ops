@@ -3054,6 +3054,19 @@ read-files 补两处真正会漏的判定：
 
 `caught 322, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行，`EXIT=0`。
 
+## 第 157 轮：能力注册的「失败即拒绝」，以及一份写错层的夹具
+
+`lib/discovery/providers.js`（90 行 / 54 个判定）决定外部注册的能力能不能被看见、能不能注册进来。两条规则都值得钉：
+
+- `providerDiscoverable`：只有字面 `true` 算同意。异步答案不是支持——把 Promise 当凭据，等于替实现者点了头；被拒的答案要就地消费，否则变成未处理的 rejection。
+- `registerNativeCapability`：名称必须是本能力自己的、非保留的；描述 / 参数 / 结果契约 / 搜索 / 执行 / 授权缺一不可；`discoverable` 与 `disclosure` 只在类型正确时才允许出现。这些检查全部在 `await prepareProviders` **之前**，所以不需要活的宿主就能测——这一点决定了这条阶梯是否可被本地验证。
+
+新增 `test/local/discovery-providers-guard.test.mjs`（78 行 / 7 个用例）。拒绝断言都带消息正则：只断言「会拒绝」的话，把校验删掉后注册仍会在下一步因别的原因抛错，用例照样绿。
+
+### 写夹具时被自己的测试纠正：`execute` 在定义里，`authorize` 在能力上
+
+第一版把 `execute` 放在能力对象顶层，六个拒绝用例全过——因为它们本来就期望被拒。真实原因却是这份契约**不对称**：`definition.execute` 与 `capability.authorize`、`capability.search` 分属两层。夹具写错层时，唯一的症状是所有用例都因同一条泛化消息（`requires description, parameters, result contract, search, execute and authorize`）而通过。是探针逐条打印六个条件才把它找出来的。
+
 7 条全部 `caught 1`。其中两条第一次是 `unlabeled`：我把 gate 写成表内标签（`a negative seq is refused (the identity case table)`），而 `node --test` 只打印用例名。**表驱动用例里的逐行标签不会出现在失败输出里**——gate 只能写用例名或断言原文，这条与前面几轮的归因教训是同一条。
 
 ### 全量结果（2026-12-28）
