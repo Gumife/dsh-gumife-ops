@@ -2,7 +2,7 @@
 
 [English](README.en.md) | 中文
 
-把 [`dsh-ops`](https://github.com/T-Auto/dsh-ops) 改成我日常顺手样子的一份自用 fork，用 `link:` 装进本机 DSH profile 直接跑。不发布 npm，改动由 AI 按我的要求完成——不承诺可用性，别用于生产。有问题欢迎开 issue，但我不承诺修，也不接 PR。
+把 [`dsh-ops`](https://github.com/T-Auto/dsh-ops) 改成我日常顺手样子的一份自用 fork，用 `link:` 装进本机 DSH profile 直接跑。不发布 npm，改动由 AI 按我的要求完成——不承诺可用性，别用于生产。有问题欢迎开 issue，大佬们给点意见就行，纯瞎玩的。
 
 ## 基线
 
