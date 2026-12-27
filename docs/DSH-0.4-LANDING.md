@@ -78,3 +78,15 @@ git -C E:/deepseek-workspace/dsh-gumife-ops checkout v0.6.0-local.7 -- .   # 或
 - **`ops_glob` 实调通过**：`path=arch, pattern=[*.mjs]` → `status=completed`，`scanComplete=true`、`pageComplete=true`，返回 5 个文件。
 - **`ops_grep` 实调通过，但 `lib/` 下返回 `RESULT_PARTIAL`**：不是故障。`lib/` 里有 15 个 `icon.png` 不是合法 UTF-8，worker 记为 `skipReasons.invalid-encoding:15`，整次遍历于是算「不完整」。**这条行为在 `docs/AUDIT-REPORT.md:113-124` 早有分析与实测记录**（连 oversized 与 invalid-encoding 的提示文案都专门拆分过），所以本轮不改代码，只在此处记明：在插件自己的 `lib/`，任何全类型 grep 都会返回 partial，命中项仍正常返回。
 
+
+### 补验：2026-12-27 晚，ops_glob / ops_grep 在 0.4 上实调
+
+上一节把这两项列为未验证，现已补上（`ops_load_sdk` 加载后真实调用）：
+
+| 调用 | 结果 |
+|---|---|
+| `ops_glob({path: arch, pattern: ['*.mjs']})` | `completed`，5 命中，`omitted: 0`，`truncatedBy: none` |
+| `ops_grep({path: lib/publication, pattern: 'export function', outputMode: 'count'})` | `completed`，43 命中 / 扫描 30 文件，`truncatedBy: none` |
+
+两者都走 worker + 搜索 crate，所以这一条同时证明：**新版宿主下 worker 的搜索路径可用**，不只是读取路径。设置页 remote 那一项仍需要人眼确认（见上）。
+
