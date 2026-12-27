@@ -2348,6 +2348,10 @@ read-files 补两处真正会漏的判定：
 
 其中「resident 不去重」一条单跑**存活**，并且是等价变异：`migrateRawNames` 本身就返回去重后的名字，遍历 `NATIVE_FILE_TOOLS` 也没有任何别名把两个不同输入映到同一目标，删掉 `new Set` 不改变任何可观察行为。条目已删除（9 → 8），那处 `Set` 作为冗余防御保留——不变量由测试端到端钉住，删掉这一层等于把保证寄托在另一个模块的内部实现上。
 
+### 全量结果（2026-12-28）
+
+`caught 262, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 262`，`EXIT=0`。`unlabeled` 仍是那 13 条历史形状问题（`bin/` 门禁只 `exit 1`、`check()` 只打印 `FAIL`、工具自打印），不随新增变异增长。
+
 ## 第 139 轮：合并测量与边界规则，两个都没人问过
 
 `lib/disk/measure.js`（290 行）里 `measureTree` / `measureFamily` 的预算与递归已被 `test/local/disk-measure-budget.test.mjs` 覆盖，但另外两件东西一条断言都没有：
