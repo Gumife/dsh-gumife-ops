@@ -47,6 +47,9 @@ check('C8 缺执行回执 -> RESULT_UNKNOWN', !!o6.error && o6.error.code === 'R
 check('C9 版本号不符的续传 token 解码为 undefined', decodeContinuation('ops-next-v1:' + JSON.stringify({ version: 2, tool: 'grep', args: {} })) === undefined, null)
 check('C10 非前缀 token 解码为 undefined', decodeContinuation('xx' + tok) === undefined, null)
 check('C11 结果引用消失时 continuationFor 不伪造续传', continuationFor('grep', args, { scanComplete: true, items: [] }) === undefined, null)
+const resultToken = (action) => 'ops-next-v1:' + JSON.stringify({ version: 1, tool: 'result', args: { action, id: 'r1' } })
+check('C11b 结果类续传必须带 page 动作', decodeContinuation(resultToken('write')) === undefined
+    && decodeContinuation(resultToken('page'))?.args.action === 'page', null)
 
 const tableArgs = { path: 'E:/x/table.csv', offset: 3, limit: 5 }
 const settledPage = { status: 'completed', scanComplete: true, pageComplete: true, complete: true, rowsObserved: 4, rowCount: 4, rowTotal: 4, nextOffset: 5, items: [{ row: 3, cells: ['c'], lineStart: 4, lineEnd: 4 }] }

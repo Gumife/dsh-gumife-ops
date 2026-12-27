@@ -1200,6 +1200,15 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/ptc-lazy-publication.test.mjs'],
         gate: 'a request above the ceiling is refused with the bound in the message',
     },
+    {
+        id: 'continuation-result-nonpage-accepted',
+        what: 'a result continuation without the page action decodes, so the agent follows a page that does not exist',
+        file: 'lib/projections/ptc/continuation.js',
+        find: "if (value.tool === 'result' && args.action !== 'page')",
+        replace: 'if (false)',
+        command: ['--test', 'test/local/outcome-contract.test.mjs'],
+        gate: 'C11b 结果类续传必须带 page 动作',
+    },
 ];
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');

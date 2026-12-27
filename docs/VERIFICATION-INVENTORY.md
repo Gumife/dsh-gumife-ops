@@ -90,3 +90,15 @@
 处理方式不是加断言（加了也不可能变红），而是**删掉冗余防线**：`requestedApis` 里那次去重已删除，去重现在只有一个载体（`migrateRawNames`，它也是唯一能把两种拼写折叠成同一个名字的地方）。删除后同一条变异立刻被抓，说明留下的那道防线是真的在被验证的。
 
 判据：拿不准存活原因时，先问「去掉这处改动，行为是否有可观测差异」。没有差异 → 等价变异体，去找冗余；有差异但没人测 → 才是缺测试。
+
+## 结构性不可测：`publication/ptc.js` 的准入逻辑
+
+`publication/ptc.js` 有 100 个判定点（全库最密），决定哪些 API 能被 agent 加载、哪些工具被发布。它此前有五处「测试」，读进去全是 `source.includes('...')` 形状断言——检查代码里写着某句话，不检查那句话产生什么行为；重构改写法会红，行为错了可能仍绿。
+
+**判定：不再尝试为 `mountPtc` 内部判定补行为测试或变异。** 理由是该函数与 `entry`、`exec`、`fibers`、`ptcRuntime`、`subprocess` 和 tools 注册纠缠，搭一套能驱动它的 ctx 约 200 行，而这套假 ctx 自身就是未测代码，比它守护的代码还长；用未测代码验证未测代码，得到的是更贵的错觉。
+
+替代路径（已执行）：把它内部**能独立成纯函数**的部分抽出来测，例如 `requestedApis`、`unloadRequested`、`decodeContinuation`、`ptcVisibility`。这些已各自有断言与变异。剩下的准入判定列入已知缺口，等 `mountPtc` 因别的原因被重构时一并处理。
+
+## 已补的一条真缺口
+
+`decodeContinuation` 里有一条不显眼的守卫：`tool === 'result'` 时必须带 `action: 'page'`，否则返回 undefined。此前**没有任何断言覆盖它**——也就是说，去掉这行不会有测试变红，agent 会跟着一个并不存在的分页走。现已补断言（C11b）与变异（`continuation-result-nonpage-accepted`）。
