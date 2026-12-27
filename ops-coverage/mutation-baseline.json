@@ -16,7 +16,6 @@
     "lib/consumer/options.js": 77,
     "lib/discovery/controller.js": 154,
     "lib/discovery/providers.js": 54,
-    "lib/disk/measure.js": 73,
     "lib/integration/diagnostics.js": 71,
     "lib/kernel/result-cleanup-registry.js": 81,
     "lib/kernel/result-lifecycle.js": 50,
@@ -46,7 +45,7 @@
     "lib/tui/panel.js": 54,
     "lib/tui/result.js": 52,
     "scripts/dsh-04-preflight.mjs": 90,
-    "scripts/mutate-gates.mjs": 555,
+    "scripts/mutate-gates.mjs": 571,
     "scripts/release.mjs": 56,
     "bin/native-runtime.mjs": 70
   }
