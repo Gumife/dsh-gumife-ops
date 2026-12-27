@@ -49,7 +49,7 @@ As of: 2026-12-27T20:20
 
 ## Next
 
-- 变异覆盖：`lib/` 仍有约 170 个文件零变异；密度最高的是生成物 `client.js` 与已判不可测的两个模块。
+- 变异覆盖（2026-12-27 实测，算法＝按 `MUTATIONS` 的 `file` 字段计数）：`lib/` 287 个文件里 **61 个有变异（21%）**、226 个零变异。密度最高：`publication/ptc.js` 100、`client.js` 81（生成物）、`discovery/controller.js` 45、`cli/niubash-payload.js` 44、`disk/measure.js` 36、`panel/collect.js` 36。前两个已判结构性不可测，其余按后果挑。
 - 已判结构性不可测：`publication/ptc.js`、`discovery/controller.js`（判据在 `docs/VERIFICATION-INVENTORY.md`）。
 - 0.4 运行时：套件已在 0.4.0-rc.1 全绿（1402 项）；面板 remote 未验，需人眼看 UI。
 
