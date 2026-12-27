@@ -2449,3 +2449,16 @@ read-files 补两处真正会漏的判定：
 ### 棘轮自己抓到了这一条
 
 加了变异后 `mutation-coverage-ratchet` 立刻红：`lib/client/row-schema.js` 已从「裸文件」变成「已覆盖」，基线里那条必须删。`--write` 重生成后 44 → 43 条，`scripts/mutate-gates.mjs` 的判定点从 489 涨到 511（这轮往变异器里加了 6 条）——账本按设计既拒绝留旧票，也记下自己被撑大了多少。
+
+### 全量第一次是 EXIT=2，原因值得记
+
+第一次全量：`caught 218, survived 0, harness-error 1`，退出 2。那条 harness-error 是 `ratchet-gate-script-forgotten`：它的锚点写死在 `"scripts/mutate-gates.mjs": 489`，而我在同一轮重生成基线后这个数字变成 **511**，锚点命中 0 次。
+
+根因不是这条变异，也不是基线：是**锚点里写了会漂的数字**。10 分钟的全量跑才暴露它，代价太高。两处一起收：
+
+- 锚点改成不含数字的键名 `"scripts/mutate-gates.mjs":`（替换成 `.old` 键）；语义还在——棘轮照样看到「一个密集文件没有变异、且多了一张没人对得上的旧票」，仍会红。
+- `test/local/mutation-anchors.test.mjs` 里本来就有「每个锚点恰好命中一次」的守卫，只是这轮没跑、`pre-commit` 也没带它。现在挂进 `pre-commit`（每次提交都跑，它只读 `MUTATIONS` 点名的源码，约 0.15 s），漂移从「十分钟后失败」变成「提交时就红」。
+
+### 全量结果（2026-12-28，第二次）
+
+`caught 219, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 219`，`EXIT=0`。6 条新变异单跑全部 `caught 1`，锚点修好后 `ratchet-gate-script-forgotten` 也是 `caught 1`。
