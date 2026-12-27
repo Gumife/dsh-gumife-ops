@@ -3103,7 +3103,7 @@ function gitClean() {
 
 function failureLines(output) {
     const lines = output.split('\n').map((row) => row.trim()).filter((row) => row !== '');
-    const hard = lines.filter((row) => /^(✖|not ok)/u.test(row));
+    const hard = lines.filter((row) => /^(✖|not ok|FAIL )/u.test(row));
     if (hard.length)
         return hard;
     // A gate that prints a sentence instead of a test name: keep the sentence, drop the passes.
