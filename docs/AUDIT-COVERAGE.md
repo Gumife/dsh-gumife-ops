@@ -2706,3 +2706,15 @@ read-files 补两处真正会漏的判定：
 ### 变异
 
 5 条：写入调用不再清证据 / 沙箱模式变化不再清 / 内容代数变化仍复用 / 同一 `callId` 允许记录两次 / `callId` 上限收到 0（于是从不记录）。
+
+### 重复 `callId` 那条变异，逼我把同一个用例改对了两次
+
+第一次它 survived：我的用例在“重复”时换了消息 id，于是证据是因为**消息 id 失配**失效的——用例通过，但它证明的是另一件事，重复分支从未被执行。
+
+第二次改成“同一 `callId`、新 token”，仍然 survived：证据命中时 `finalizeContent` 直接返回通知、根本不写 `pending`，`tools/result` 拿不到候选，重复检查压根走不到。
+
+第三次改成“同一 `callId`、不同参数”：key 不命中才会写 `pending`，才落到记录里那条 `callId` 检查——这时变异才变红。**一个判定要被证明，得先证明它可达。**
+
+### 全量结果（2026-12-28）
+
+`caught 275, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 275`，`EXIT=0`。
