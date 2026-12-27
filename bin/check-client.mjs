@@ -219,7 +219,7 @@ export function main() {
     const { known, unknown, stale } = splitByBaseline(problems, baseline)
 
     if (stale.length > 0) {
-        console.error('The client baseline names ' + stale.length + ' difference' + (stale.length === 1 ? '' : 's')
+        console.error('The client baseline is stale: names ' + stale.length + ' difference' + (stale.length === 1 ? '' : 's')
             + ' that no longer occurs (the bundle caught up, or the wording of the problem changed):')
         for (const entry of stale)
             console.error('  - ' + describeEntry(entry))

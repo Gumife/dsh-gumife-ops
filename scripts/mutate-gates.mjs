@@ -772,7 +772,7 @@ export const MUTATIONS = [
         file: 'lib/cli/doctor.js',
         append: 'function __silentProbe() { try { return 1; } catch { } }\n',
         command: ['bin/check-silent-catches.mjs'],
-        gate: 'every silent catch says why',
+        gate: 'silent-catch: allowlist mismatch',
     },
     {
         id: 'client-baseline',
@@ -781,7 +781,7 @@ export const MUTATIONS = [
         find: '"differences": []',
         replace: '"differences": [{ "key": "lib/ghost.js", "kind": "missing-module" }]',
         command: ['bin/check-client.mjs'],
-        gate: 'the bundle baseline still describes the tree',
+        gate: 'The client baseline is stale',
     },
     {
         id: 'export-budget',

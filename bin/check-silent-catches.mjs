@@ -139,7 +139,7 @@ function main(argv) {
         process.stdout.write('new silent catch without a note: ' + hit.file + ':' + hit.line + '  ' + hit.snippet + '\n');
     for (const entry of stale)
         process.stdout.write('pinned silent catch no longer occurs: ' + entry.file + '  ' + entry.snippet + '\n');
-    process.stdout.write('Silent catches: ' + unknown.length + ' new, ' + stale.length + ' stale, ' + known.length + ' pinned\n');
+    process.stdout.write('silent-catch: allowlist mismatch (' + unknown.length + ' new, ' + stale.length + ' stale, ' + known.length + ' pinned)\n');
     return 1;
 }
 
