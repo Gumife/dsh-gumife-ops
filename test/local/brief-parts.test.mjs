@@ -53,3 +53,20 @@ test('a stamp is reported by key and time, and a sibling script by name', () => 
     }
     finally { rmSync(base, { recursive: true, force: true }); }
 });
+
+test('the ledger line reports a failing gate instead of a count', () => {
+    const base = mkdtempSync(join(tmpdir(), 'dsh-ops-brief-gates-'));
+    const root = join(base, 'checkout');
+    const workspace = join(base, 'workspace');
+    const gateDir = join(root, 'ops-coverage');
+    mkdirSync(gateDir, { recursive: true });
+    mkdirSync(workspace, { recursive: true });
+    try {
+        for (const gate of ['check', 'check-js-ranges', 'check-rust', 'check-aux']) writeFileSync(join(gateDir, gate + '.mjs'), 'process.exit(0);');
+        assert.match(run(root, workspace), /ledger gates\s+4 of 4 pass/, 'all four green reads as a count');
+        writeFileSync(join(gateDir, 'check.mjs'), 'process.exit(1);');
+        assert.match(run(root, workspace), /ledger gates\s+FAILED: check/, 'one red names the gate, not just a number');
+    }
+    finally { rmSync(base, { recursive: true, force: true }); }
+});
+
