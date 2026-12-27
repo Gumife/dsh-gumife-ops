@@ -141,3 +141,20 @@ test('the release gate catches the one-try shape it bans', () => {
     assert.notEqual(shared, ptc, 'the two try blocks must exist to be merged');
     assert.ok(releaseIssues(shared).length >= 1, 'a shared try must be caught');
 });
+
+test('a request that names one API twice loads it once', () => {
+    // Deduplication is what keeps the published set sized by the pool instead of by the
+    // request: a model repeating a name would otherwise be charged for it twice and could
+    // push a legitimate 1-5 request past the ceiling on the second pass.
+    const allowed = ['grep', 'glob'];
+    assert.deepEqual(requestedApis({ tools: ['grep', 'grep'] }, allowed), ['grep']);
+    assert.deepEqual(requestedApis({ tools: ['grep', 'glob', 'grep'] }, allowed), ['grep', 'glob']);
+});
+
+test('a request above the ceiling is refused with the bound in the message', () => {
+    const allowed = ['grep', 'glob'];
+    assert.equal(requestedApis({ tools: ['grep', 'glob', 'grep', 'glob', 'grep', 'glob'] }, allowed),
+        'tools must contain 1-5 exact raw API names.');
+    assert.equal(requestedApis({ tools: [] }, allowed), 'tools must contain 1-5 exact raw API names.');
+});
+
