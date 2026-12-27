@@ -3067,7 +3067,11 @@ read-files 补两处真正会漏的判定：
 
 第一版把 `execute` 放在能力对象顶层，六个拒绝用例全过——因为它们本来就期望被拒。真实原因却是这份契约**不对称**：`definition.execute` 与 `capability.authorize`、`capability.search` 分属两层。夹具写错层时，唯一的症状是所有用例都因同一条泛化消息（`requires description, parameters, result contract, search, execute and authorize`）而通过。是探针逐条打印六个条件才把它找出来的。
 
-6 条变异全部 `caught 1` 且归因正确。全量 `caught 328, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`（2026-12-28）。
+6 条变异全部 `caught 1` 且归因正确。
+
+## 第 158 轮：先让变异找出缺口，再写断言
+
+`lib/ptc/config.js`（57 行）已有五份测试引用，所以这一轮反过来做：先加 6 条针对「最可能没人测」的判定的变异，逐条单跑，**留下继续存活的就是缺口清单**，再只给缺口写断言。契约的一半（空行加载整个可加载目录）放在 `test/local/ptc-config-contract.test.mjs`。全量 `caught 328, survived 0, harness-error 0, skipped 0`，输出无 `unlabeled` 行，`EXIT=0`（2026-12-28）。
 
 7 条全部 `caught 1`。其中两条第一次是 `unlabeled`：我把 gate 写成表内标签（`a negative seq is refused (the identity case table)`），而 `node --test` 只打印用例名。**表驱动用例里的逐行标签不会出现在失败输出里**——gate 只能写用例名或断言原文，这条与前面几轮的归因教训是同一条。
 
