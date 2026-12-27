@@ -3155,6 +3155,30 @@ read-files 补两处真正会漏的判定：
 
 `caught 337, survived 0, harness-error 0, skipped 0`，**输出中没有 `unlabeled` 行**。至此 337 条变异每一条的失败行里都能找到它登记的那句话——这是本项目第一次做到。
 
+## 第 162 轮：先加变异再补断言——`publication-ledger` 的写入路径
+
+`lib/publication/publication-ledger.js`（164 行 / 59 判定）有 411 行测试，覆盖面看着不薄，但整条写入路径零变异。做法反过来：先把 7 条变异挂到「可能的缺口」上，gate 先写成文件名（只要求能归因到文件），跑一遍看谁活。
+
+第一轮结果分成三类：
+
+| 类 | 条数 | 说明 |
+|---|---|---|
+| survived | 2 | `DSH_OPS_PUBLICATION_LOG` 带空白未 trim、非字符串 session id 被 `String()` 打印 |
+| caught（文件级） | 5 | 抓住了，但归因只到文件，说不出是哪条断言 |
+| caught + 精确 | 0 | — |
+
+两条 survivor 是真缺口：路径两侧的空白会成为目录名的一部分（日志落在 `"  D:/tmp  "` 里）；`sessionIdOf` 对数字 id 返回字符串，让两条本来可比的记录变成一种新形状。补一条用例（`a padded sink path is trimmed, and a session id that is not a string is not printed`）后两条都变红。
+
+五条文件级归因按日志改成真实用例名（`0 switches the sink off…`、`a slow pass is written with its duration…`、`a clipped note is the only free text…`、`the sink closes only after repeated consecutive failures`、`a success in between resets the count`）。
+
+### 全量结果（2026-12-28）
+
+`caught 344, survived 0, harness-error 0, skipped 0`，输出中没有 `unlabeled` 行。
+
+### 为什么这一轮值得记
+
+同样的三条变异如果先写测试再挂 gate，我会照着刚写的用例去编 gate，缺口永远在用例之外。**先挂 gate、让它指到一个存在的文件，跑一遍，活的那些就是用例没看见的地方**——这比读代码猜哪里没测可靠得多，代价只是一次全量运行。
+
 ### 一条仍然存在的限制
 
 `anchor-cache` 的门禁是**只返回退出码**的脚本（`detail` 一直是 `exit 1`），它没有任何文本可供归因。把 gate 写成 `exit 1` 能让数字变 0，但那是拿报告的措辞当证据——所以留着它并写明：**这条变异能证明「脚本拒绝了」，不能证明「哪条断言拒绝了」**。要它变绿，得先让那个脚本在失败时打印原因。
