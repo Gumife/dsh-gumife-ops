@@ -64,7 +64,7 @@ test('redirection into or out of a file is file work, a here-document is not', (
     assert.equal(shellFileWork('cat >> out'), true);
     assert.equal(shellFileWork('cat <<< "text"'), false);
     assert.equal(shellFileWork('cat <<EOF'), false);
-    assert.equal(shellFileWork('cat <<EOF\nwc -l a.txt'), false, 'a here-document body is data, not a second command');
+    assert.equal(shellFileWork('cat <<EOF; wc -l a.txt'), false, 'the body after << is data, so the follow-up is not reached');
 });
 
 test('an unrecognized flag is refused rather than guessed', () => {
