@@ -2753,3 +2753,28 @@ read-files 补两处真正会漏的判定：
 
 `caught 282, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 282`，`EXIT=0`。
 
+## 第 144 轮：能删文件的那个判定链，一条行为断言都没有
+
+`lib/cli/pending-scratch.js` 的 `planPendingSweep` 决定「哪些暂存目录可以删」。它的输出会被 `sweepPendingScratch` 拿去执行，所以判错的两种方向都很实在：**删掉不属于我们的树**，或者**让一棵树永远留在盘上**。
+
+此前这个模块只有两类测试：一类核对记录文件的摘要命名（源码正则），一类验证枚举时跳过 `.previous-`/`.stage-` 兄弟。**`planPendingSweep` 的判定链一条行为断言都没有。**
+
+### 顺序即语义
+
+| 先问 | 再问 | 为什么顺序不能换 |
+|---|---|---|
+| 目录还在吗（`lstatSync` 失败 → `gone`） | 路径是否规范 | 死记录若被判 `unverified` 会永远留在账本里，每次 sweep 重读一遍 |
+| 路径是否 canonical | 父目录是否就是临时根 | canonical 比较拦住 `..`、短名、大小写变体——否则 sweep 会去重命名一个调用方从未指过的路径 |
+| 是否一段 | 名字是否本模块前缀 | 前缀拦住「同目录下别人的暂存」 |
+| 是否真目录 | 预算 | 普通文件不该被当成树来量、来删 |
+
+`measuredBytes`/`files` 只在归属确认后才计算，这点也被钉住：被拒的路径连一次递归遍历的代价都不该有（`measuredBytes === 0`）。
+
+### 顺带记下一个跨模块的不一致
+
+`pending-scratch.js` 的 `now` 是**函数**（`(options.now ?? Date.now)()`）；`niubash-payload.js` 的回收器 `now` 是**数值**（`now.toString(36)`）。两处都叫 `now`、都在回收路径上，方向相反。写前者测试时我先传了数值，`is not a function` 当场报错；写后者测试时我先传了函数，aside 名字变成 `.reclaim-() => 36`、`rename` 直接 ENOENT。**两次都是运行时错误替我定位的，没有一次是读代码看出来的。**
+
+`test/local/pending-sweep-plan.test.mjs`（189 行 / 10 用例）用真实临时目录 + 手写记录文件覆盖每一环，另加：记录无法解析 / 版本不对 / 路径相对 / 时间戳不可解析 → 进 `invalid` 而不是被解释；条数预算按 `at` 新→旧保留；字节预算按累计值卡；年龄预算用自己的文案。
+
+8 条变异分别打在 `gone` 判定、canonical、父目录、前缀、真目录、`measuredBytes`、`age` 方向、时间戳校验上。
+
