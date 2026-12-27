@@ -2393,3 +2393,9 @@ read-files 补两处真正会漏的判定：
 ### 变异
 
 3 条，都打在基线 JSON 上：删一条记录 / 保留一条已覆盖的陈旧记录 / 把阈值写成 40。
+
+三条单跑全部 `caught 1`（`ratchet-entry-dropped` 与 `ratchet-stale-entry-kept` 都被「密集文件必须有变异或登记」那条判红，`ratchet-threshold-drift` 被阈值记录那条判红）。全量 `caught 211, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 211`，`EXIT=0`（2026-12-28）。
+
+### 一条边界，记在这里
+
+`ops-coverage/` 不在 `check-aux` 的台账范围（它只收 `test/`、`bin/`、`scripts/`、`native/`、`arch/`）。我起初给 `mutation-baseline.mjs` 与 `.json` 也写了 `manifest-aux` 行，门禁立刻报 `stale manifest row`——越界的行不是「多写了」，是**登记了一张不该进这本台账的票**。
