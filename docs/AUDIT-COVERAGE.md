@@ -2790,3 +2790,21 @@ read-files 补两处真正会漏的判定：
 
 那 8 条变异（gone / canonical / 父目录 / 前缀 / 非目录 / bytes / age / 时间戳）与既有的 8 条一一对应，只是 id 与锚点不同，全部指向同一个测试文件。同一个行为两条变异不会让覆盖更强，只会让「今天多少条」这个数字虚高。已全部删除，总数回到 282；恢复后的文件是 `819d9d9b` 的原始 **240 行**，12 个用例全绿。
 
+## 第 145 轮：删除路径上的三条「没有环境可以甩锅」的判定
+
+`lib/shells/manager.js`（226 行 / 93 个判定点）此前零变异，两个测试分别覆盖「谁算自己的副本」（`managed-bash-receipt`）和「清单里的怪条目」（`manager-inventory`）。剩下三条与机器环境无关、却决定要不要删东西的判定没有断言：
+
+| 判定 | 不测的后果 |
+|---|---|
+| 不传 `yes` 也不传 `dryRun` | 默认必须是**预览**；一旦默认变成删除，`dsh-ops bash-runtime` 的任何误调用都会清掉 payload |
+| `yes && !dryRun` 里的 `!dryRun` | 显式 `dryRun` 压过 `yes`；丢了它，一次「先看看」会真的删 |
+| 先校验整份计划、再逐份删除 | 中途遇到链接要整份拒绝；改成边校验边删，前面几份已经被删掉了 |
+
+新增 `test/local/shell-manager-selection.test.mjs`（89 行 / 6 用例），把这六件事钉住，顺带把 `selectBashRuntime` 的三种拒绝理由分开：空白 path 表示「用默认」（不是「相对路径」）、相对 path 是「必须绝对」、绝对但不存在是「不存在」。合并成一条消息会丢掉操作者唯一能用的线索。
+
+`removeManagedBash` 在 store 穿过 junction 时会抛 `must not traverse links`（`assertPhysicalDirectory` 在 `managedBashInventory` 里就先跑了），测试断言链接目标里的副本一个字节没动。
+
+### 变异
+
+5 条：`yes` 忽略 `dryRun` / 预览自称已删除 / 相对路径照收 / 不存在的可执行文件照收 / 没有文件也给出引擎名。
+
