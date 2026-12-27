@@ -37,17 +37,39 @@ export function accepts(range, version) {
     return range.split('||').some((alternative) => {
         let lower = null;
         let upper = null;
+        let lowerStrict = false;
+        let upperStrict = false;
         for (const token of alternative.trim().split(/\s+/u)) {
             const m = /^(>=|<=|>|<|=)?(.+)$/u.exec(token);
             if (m === null) continue;
             const bound = parse(m[2]);
-            if (m[1] === '>=' || m[1] === '>') lower = bound;
-            else if (m[1] === '<=' || m[1] === '<') upper = bound;
-            else if (m[1] === '=' || m[1] === undefined) { lower = bound; upper = bound; }
+            if (m[1] === '>=' || m[1] === '>') {
+                lower = bound;
+                lowerStrict = m[1] === '>';
+            }
+            else if (m[1] === '<=' || m[1] === '<') {
+                upper = bound;
+                upperStrict = m[1] === '<';
+            }
+            else if (m[1] === '=' || m[1] === undefined) {
+                lower = bound;
+                upper = bound;
+                lowerStrict = false;
+                upperStrict = false;
+            }
         }
         const v = parse(version);
-        if (lower !== null && compare(v, lower) < 0) return false;
-        if (upper !== null && compare(v, upper) >= 0) return false;
+        // A bound's strictness is the whole difference between "the version before the release"
+        // and "the release": dropping it admits an excluded boundary (>) or refuses an included
+        // one (<=), and both read as a correct answer to the caller.
+        if (lower !== null) {
+            const order = compare(v, lower);
+            if (order < 0 || (lowerStrict && order === 0)) return false;
+        }
+        if (upper !== null) {
+            const order = compare(v, upper);
+            if (order > 0 || (upperStrict && order === 0)) return false;
+        }
         return true;
     });
 }

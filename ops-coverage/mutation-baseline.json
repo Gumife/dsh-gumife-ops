@@ -36,8 +36,7 @@
     "lib/tui/activity.js": 71,
     "lib/tui/panel.js": 54,
     "lib/tui/result.js": 52,
-    "scripts/dsh-04-preflight.mjs": 90,
-    "scripts/mutate-gates.mjs": 692,
+    "scripts/mutate-gates.mjs": 710,
     "scripts/release.mjs": 56,
     "bin/native-runtime.mjs": 70
   }
