@@ -3043,7 +3043,7 @@ export const MUTATIONS = [
         find: "if (!printable(description, 96))",
         replace: "if (false)",
         command: ['--test', "test/local/tool-index.test.mjs"],
-        gate: "the entry cap is enforced before the map runs",
+        gate: "unprintable or overlong text is refused",
     },
     {
         id: "index-symlink-followed",
@@ -3052,7 +3052,7 @@ export const MUTATIONS = [
         find: "if (link.isSymbolicLink())",
         replace: "if (false)",
         command: ['--test', "test/local/tool-index.test.mjs"],
-        gate: "the bundled catalog validates and names only real executors",
+        gate: "a linked document is refused as a link, not as a bad file",
     },
     {
         id: "index-file-size-unbounded",
@@ -3061,7 +3061,7 @@ export const MUTATIONS = [
         find: "if (!link.isFile() || link.size > MAX_FILE_BYTES)",
         replace: "if (!link.isFile())",
         command: ['--test', "test/local/tool-index.test.mjs"],
-        gate: "the bundled catalog validates and names only real executors",
+        gate: "an oversized or non-file document is refused",
     },
 ];
 
