@@ -1625,7 +1625,7 @@ const f = await tools.ops_grep({ path: dir, pattern: 'nextOffset', outputMode: '
 
 ## 第 12 轮：`lib/` 与 `native/*.rs` 之外的文本文件（306 文件 30,546 行，逐个读完）
 
-覆盖范围：`test/`（264 个 `.mjs` 套件及辅助脚本）、`bin/`（13 个 `.mjs`/`.ps1`）、`scripts/`（9 个 `.mjs`/`.sh`）、`native/bash-ipc/` 的 3 个 C/C++ 文件。逐个文件按行读到末行，逐文件依据（读法、看到的不变量）记在 `ops-coverage/manifest-aux.csv` 的 basis 列，`ops-coverage/check-aux.mjs` 校验行数、状态与点名。
+覆盖范围：`test/`（290 个 `.mjs` 套件及辅助脚本）、`bin/`（16 个 `.mjs`/`.ps1`）、`scripts/`（13 个 `.mjs`/`.sh`）、`native/bash-ipc/` 的 3 个 C/C++ 文件、`arch/` 的 5 个 `.mjs`（2026-12-27 纳入，此前不在 `pick()` 内）。逐个文件按行读到末行，逐文件依据（读法、看到的不变量）记在 `ops-coverage/manifest-aux.csv` 的 basis 列，`ops-coverage/check-aux.mjs` 校验行数、状态与点名。
 
 **观察（均记录未改产品行为）**：`bin/build-client.mjs` 与 `bin/check-client.mjs` 重烘的 bundle 与源模块结构一致；`scripts/mutate-gates.mjs` 的每个变体要求 anchor 恰好命中一次，否则记 harness-error（历史上 `export-budget` 因此漏跑仍 exit 0）；`scripts/verify-suite.mjs` 的树键覆盖 `bin/lib/scripts/test/native` 的路径+大小+mtime，未变即跳过，只有 resident-burst / resident-busy-real 两个加载敏感套件在并行失败时串行重跑一次，`cargo` 不在 PATH 时 rust-tests 门记 SKIP；`bin/check-silent-catches.mjs` 要求空 `catch` 带注释或在 allowlist 内；`bin/check-types.mjs` 只查 value 声明。
 
@@ -1967,5 +1967,20 @@ const f = await tools.ops_grep({ path: dir, pattern: 'nextOffset', outputMode: '
 把「这个插件是什么形状」从口头变成可复算：`arch/scan.mjs` 走 `lib/`（287 文件、822 条 import 边、0 个循环）生成 `graph.json` 与 `LAYERS.md`，二次运行报 nothing changed；层按实测 depth 分配，不按目录——目录之间是双向的，目录是话题不是层。
 
 - `test/local/arch-contract.test.mjs`（145 行，read）
-- 说明：`arch/layers.mjs`、`arch/rust.mjs`、`arch/scan.mjs`、`arch/architecture.mjs`、`arch/contract.mjs` 及两份生成文档目前**不在** `check-aux` 的 `pick()` 范围内（只收 test/bin/scripts/native），属已知缺口，尚未纳入台账。
+- 说明：该缺口已于同日关闭——`check-aux.mjs` 的 `pick()` 增加 `arch/` 的 `.mjs`，五个文件的台账行追加在 `manifest-aux.csv`，见下一节。本行保留为历史记录。
+- **生成文档不进台账**：`arch/graph.json`、`arch/LAYERS.md`、`arch/ARCHITECTURE.md` 由脚本生成，只由契约测试的「committed 产物等于当前生成结果」三条断言守住，不由台账覆盖——台账记的是读完的源码，不是可复算的派生文本。
+
+## 第 92 轮：把 `arch/` 纳入 check-aux（关闭一处覆盖缺口）
+
+起因：`check-aux.mjs` 的 `pick()` 只收 `test/`、`bin/`、`scripts/`、`native/`，于是 `arch/` 的五个 `.mjs`（947 行）既不进 `lib/` 的 JS 门禁、也不进 aux 门禁——四道门禁全绿，但这批代码对门禁隐形。这不是「台账漏登记」，是扫描范围本身没覆盖。
+
+做法与反向验证：直接把 `arch/*.mjs` 写进 CSV 会撞 `stale manifest row`，因为 `pick()` 收不到它们；所以先扩 `pick()`（加一条 `arch/` 的 `.mjs`），再补台账。改动 1 行代码 + 5 条台账 + 本节点名。
+
+为什么值得改：`read share 100%` 这个数字只有在扫描范围等于「全部受门禁的文本文件」时才成立；范围漏了一块而份额仍是 100%，那是百分比口径问题，不是覆盖率。
+
+- `arch/architecture.mjs`（201 行，read）
+- `arch/contract.mjs`（180 行，read）
+- `arch/layers.mjs`（78 行，read）
+- `arch/rust.mjs`（121 行，read）
+- `arch/scan.mjs`（367 行，read）
 

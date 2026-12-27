@@ -41,11 +41,11 @@
 node ops-coverage/check.mjs            # 清单 vs 磁盘，打印 audited share
 node ops-coverage/check-js-ranges.mjs  # read 必须覆盖 1..N（含末尾无换行的最后一行）
 node ops-coverage/check-rust.mjs       # 191 文件 / 52,086 行
-node ops-coverage/check-aux.mjs        # 314 文件，且必须在 AUDIT-COVERAGE.md 被点名
-powershell -File verify.ps1            # 交付门：PASS: 11 checks
+node ops-coverage/check-aux.mjs        # 327 文件，且必须在 AUDIT-COVERAGE.md 被点名
+powershell -File verify.ps1            # 交付门：PASS: 12 checks
 ```
 
-全量测试：`cd dsh-gumife-ops && node scripts/test-local.mjs`（1302 项，约 60 秒）。
+全量测试：`cd dsh-gumife-ops && node scripts/test-local.mjs`（1317 项，约 90 秒）。
 
 ## 4. 台账纪律（三次事故，每次都从数字开始腐烂）
 
