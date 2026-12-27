@@ -18,11 +18,20 @@ test('a stray file beside the version directories is skipped, not fatal', () => 
     assert.deepEqual(inventory.map(entry => entry.version), ['1.5.0']);
     box.done();
 });
-test('a symlinked entry still refuses to be walked', () => {
+test('a symlinked entry still refuses to be walked', (t) => {
     const box = home();
     const target = path.join(box.root, 'elsewhere');
     mkdirSync(target);
-    symlinkSync(target, path.join(box.store, 'linked'), 'junction');
+    // A Windows junction needs a privilege this machine does not always grant; when it cannot be
+    // created, the refusal below is untestable here, and skipping says so instead of going red.
+    try {
+        symlinkSync(target, path.join(box.store, 'linked'), 'junction');
+    }
+    catch {
+        t.skip('this machine cannot create a junction');
+        box.done();
+        return;
+    }
     assert.throws(() => managedBashInventory({ env: box.env }), /must not traverse links/u);
     box.done();
 });

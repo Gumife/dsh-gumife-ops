@@ -1,0 +1,7327 @@
+{
+  "generator": "arch/scan.mjs",
+  "root": "lib",
+  "scanned": {
+    "files": 287,
+    "edges": 822,
+    "excluded": [
+      {
+        "path": "native/target",
+        "reason": "Cargo build output, hundreds of MB, no JS"
+      },
+      {
+        "path": "runtime",
+        "reason": "staged native payloads, binaries only"
+      },
+      {
+        "path": "node_modules",
+        "reason": "dependencies, not this repository's sources"
+      },
+      {
+        "path": ".git",
+        "reason": "object database"
+      },
+      {
+        "path": ".scratch",
+        "reason": "temporary probes, never sources"
+      }
+    ]
+  },
+  "components": {
+    "stronglyConnected": 0,
+    "cyclicFiles": 0,
+    "cyclicGroups": []
+  },
+  "layers": [
+    {
+      "name": "foundation",
+      "title": "Foundation — imports nothing from lib/",
+      "maxDepth": 0,
+      "files": 84
+    },
+    {
+      "name": "primitives",
+      "title": "Primitives — builds only on foundation",
+      "maxDepth": 2,
+      "files": 79
+    },
+    {
+      "name": "domain",
+      "title": "Domain — feature logic over primitives",
+      "maxDepth": 5,
+      "files": 53
+    },
+    {
+      "name": "surface",
+      "title": "Surface — entry points and adapters",
+      "maxDepth": null,
+      "files": 71
+    }
+  ],
+  "nodes": [
+    {
+      "id": "adapter/dsh/browser.js",
+      "dir": "adapter/dsh",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "adapter/dsh/host-capabilities.js",
+      "dir": "adapter/dsh",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 8,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "adapter/dsh/host-floor.js",
+      "dir": "adapter/dsh",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "adapter/dsh/host.js",
+      "dir": "adapter/dsh",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 11,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "adapter/dsh/root.js",
+      "dir": "adapter/dsh",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 14,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "adapter/dsh/runtime-version.js",
+      "dir": "adapter/dsh",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "adapter/dsh/tool-registry.js",
+      "dir": "adapter/dsh",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 6,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "adapter/dsh/types.js",
+      "dir": "adapter/dsh",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 0,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "adapter/dsh/working-directory.js",
+      "dir": "adapter/dsh",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "authority-paths.js",
+      "dir": "(root)",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 7,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "bash-ipc-lifecycle.js",
+      "dir": "(root)",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "bash-ipc.js",
+      "dir": "(root)",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 6,
+      "outdegree": 6,
+      "generated": false
+    },
+    {
+      "id": "bash-pe.js",
+      "dir": "(root)",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "bash-runtime-failure.js",
+      "dir": "(root)",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 3,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "capabilities/arguments.js",
+      "dir": "capabilities",
+      "depth": 4,
+      "layer": "domain",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "capabilities/discovery.js",
+      "dir": "capabilities",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 5,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "capabilities/documents.js",
+      "dir": "capabilities",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 3,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "capabilities/file.js",
+      "dir": "capabilities",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "capabilities/profiles.js",
+      "dir": "capabilities",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 5,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "capabilities/ptc.js",
+      "dir": "capabilities",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 3,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "capabilities/registry.js",
+      "dir": "capabilities",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 22,
+      "outdegree": 6,
+      "generated": false
+    },
+    {
+      "id": "capabilities/replacements.js",
+      "dir": "capabilities",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "capabilities/result.js",
+      "dir": "capabilities",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 5,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "capabilities/sdk.js",
+      "dir": "capabilities",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 2,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "capabilities/types.js",
+      "dir": "capabilities",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 0,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "cli/bash-runtime.js",
+      "dir": "cli",
+      "depth": 12,
+      "layer": "surface",
+      "indegree": 0,
+      "outdegree": 8,
+      "generated": false
+    },
+    {
+      "id": "cli/cache-reclaim.js",
+      "dir": "cli",
+      "depth": 4,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 9,
+      "generated": false
+    },
+    {
+      "id": "cli/disk.js",
+      "dir": "cli",
+      "depth": 10,
+      "layer": "surface",
+      "indegree": 0,
+      "outdegree": 5,
+      "generated": false
+    },
+    {
+      "id": "cli/doctor.js",
+      "dir": "cli",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 0,
+      "outdegree": 10,
+      "generated": false
+    },
+    {
+      "id": "cli/integrity.js",
+      "dir": "cli",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "cli/niubash-payload.js",
+      "dir": "cli",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 5,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "cli/panel.js",
+      "dir": "cli",
+      "depth": 4,
+      "layer": "domain",
+      "indegree": 0,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "cli/pending-scratch.js",
+      "dir": "cli",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "cli/provision-shells.js",
+      "dir": "cli",
+      "depth": 11,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 6,
+      "generated": false
+    },
+    {
+      "id": "cli/pwsh-upgrade.js",
+      "dir": "cli",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 0,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "cli/report.js",
+      "dir": "cli",
+      "depth": 9,
+      "layer": "surface",
+      "indegree": 4,
+      "outdegree": 8,
+      "generated": false
+    },
+    {
+      "id": "cli/resident-watch.js",
+      "dir": "cli",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "cli/resident.js",
+      "dir": "cli",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 0,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "cli/result-cache.js",
+      "dir": "cli",
+      "depth": 11,
+      "layer": "surface",
+      "indegree": 0,
+      "outdegree": 5,
+      "generated": false
+    },
+    {
+      "id": "cli/shape.js",
+      "dir": "cli",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "cli/smoke.js",
+      "dir": "cli",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 0,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "cli/uninstall.js",
+      "dir": "cli",
+      "depth": 10,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "cli/usage.js",
+      "dir": "cli",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 0,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "client.js",
+      "dir": "(root)",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 0,
+      "outdegree": 0,
+      "generated": true
+    },
+    {
+      "id": "client/detail.js",
+      "dir": "client",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "client/forms.js",
+      "dir": "client",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 2,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "client/index.js",
+      "dir": "client",
+      "depth": 4,
+      "layer": "domain",
+      "indegree": 0,
+      "outdegree": 6,
+      "generated": false
+    },
+    {
+      "id": "client/locales.js",
+      "dir": "client",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 2,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "client/row-form.js",
+      "dir": "client",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "client/row-schema.js",
+      "dir": "client",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 3,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "client/row-settings.js",
+      "dir": "client",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "client/runtime.js",
+      "dir": "client",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "client/styles.js",
+      "dir": "client",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "compat/alias.js",
+      "dir": "compat",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 6,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "components/background/index.js",
+      "dir": "components/background",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 0,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "components/defaults.js",
+      "dir": "components",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 0,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "components/delivery-gate/index.js",
+      "dir": "components/delivery-gate",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "components/discovery/index.js",
+      "dir": "components/discovery",
+      "depth": 12,
+      "layer": "surface",
+      "indegree": 0,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "components/download-guard/index.js",
+      "dir": "components/download-guard",
+      "depth": 8,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "components/file/index.js",
+      "dir": "components/file",
+      "depth": 15,
+      "layer": "surface",
+      "indegree": 0,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "components/hide-official/index.js",
+      "dir": "components/hide-official",
+      "depth": 9,
+      "layer": "surface",
+      "indegree": 0,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "components/mode-cordis/index.js",
+      "dir": "components/mode-cordis",
+      "depth": 14,
+      "layer": "surface",
+      "indegree": 0,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "components/mode-minimal/index.js",
+      "dir": "components/mode-minimal",
+      "depth": 14,
+      "layer": "surface",
+      "indegree": 0,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "components/mode-ops-ptc/index.js",
+      "dir": "components/mode-ops-ptc",
+      "depth": 14,
+      "layer": "surface",
+      "indegree": 0,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "components/mode-ptc/index.js",
+      "dir": "components/mode-ptc",
+      "depth": 14,
+      "layer": "surface",
+      "indegree": 0,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "components/mode-standard/index.js",
+      "dir": "components/mode-standard",
+      "depth": 14,
+      "layer": "surface",
+      "indegree": 0,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "components/panel/index.js",
+      "dir": "components/panel",
+      "depth": 4,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 5,
+      "generated": false
+    },
+    {
+      "id": "components/ptc/index.js",
+      "dir": "components/ptc",
+      "depth": 11,
+      "layer": "surface",
+      "indegree": 0,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "components/shell/index.js",
+      "dir": "components/shell",
+      "depth": 15,
+      "layer": "surface",
+      "indegree": 0,
+      "outdegree": 5,
+      "generated": false
+    },
+    {
+      "id": "components/tui/index.js",
+      "dir": "components/tui",
+      "depth": 11,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 7,
+      "generated": false
+    },
+    {
+      "id": "config-error.js",
+      "dir": "(root)",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 9,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "config-updates.js",
+      "dir": "(root)",
+      "depth": 8,
+      "layer": "surface",
+      "indegree": 2,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "config.js",
+      "dir": "(root)",
+      "depth": 7,
+      "layer": "surface",
+      "indegree": 13,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "consumer/gates.js",
+      "dir": "consumer",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "consumer/identity.js",
+      "dir": "consumer",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 3,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "consumer/mount.js",
+      "dir": "consumer",
+      "depth": 12,
+      "layer": "surface",
+      "indegree": 2,
+      "outdegree": 14,
+      "generated": false
+    },
+    {
+      "id": "consumer/options.js",
+      "dir": "consumer",
+      "depth": 8,
+      "layer": "surface",
+      "indegree": 3,
+      "outdegree": 6,
+      "generated": false
+    },
+    {
+      "id": "consumer/registry.js",
+      "dir": "consumer",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 4,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "consumer/replacements.js",
+      "dir": "consumer",
+      "depth": 6,
+      "layer": "surface",
+      "indegree": 2,
+      "outdegree": 5,
+      "generated": false
+    },
+    {
+      "id": "consumer/types.js",
+      "dir": "consumer",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 0,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "credential-policy.js",
+      "dir": "(root)",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 2,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "delivery-gate/child-env.js",
+      "dir": "delivery-gate",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "delivery-gate/config.js",
+      "dir": "delivery-gate",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 3,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "delivery-gate/gate.js",
+      "dir": "delivery-gate",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "delivery-gate/live.js",
+      "dir": "delivery-gate",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "delivery-gate/verdict-log.js",
+      "dir": "delivery-gate",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "discovery/candidates.js",
+      "dir": "discovery",
+      "depth": 6,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "discovery/catalog.js",
+      "dir": "discovery",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 2,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "discovery/config.js",
+      "dir": "discovery",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 5,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "discovery/controller.js",
+      "dir": "discovery",
+      "depth": 10,
+      "layer": "surface",
+      "indegree": 2,
+      "outdegree": 23,
+      "generated": false
+    },
+    {
+      "id": "discovery/index.js",
+      "dir": "discovery",
+      "depth": 11,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 6,
+      "generated": false
+    },
+    {
+      "id": "discovery/observations.js",
+      "dir": "discovery",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "discovery/prompt.js",
+      "dir": "discovery",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "discovery/providers.js",
+      "dir": "discovery",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 3,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "discovery/ranking.js",
+      "dir": "discovery",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "discovery/search.js",
+      "dir": "discovery",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "disk-config.js",
+      "dir": "(root)",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "disk/measure.js",
+      "dir": "disk",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "disk/ownership.js",
+      "dir": "disk",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "disk/status.js",
+      "dir": "disk",
+      "depth": 4,
+      "layer": "domain",
+      "indegree": 2,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "download-guard/detect.js",
+      "dir": "download-guard",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "download-guard/policy.js",
+      "dir": "download-guard",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "execution/batch-advice.js",
+      "dir": "execution",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "execution/boundary.js",
+      "dir": "execution",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 9,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "execution/call-effects.js",
+      "dir": "execution",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "execution/capability-cache.js",
+      "dir": "execution",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "execution/files.js",
+      "dir": "execution",
+      "depth": 7,
+      "layer": "surface",
+      "indegree": 5,
+      "outdegree": 22,
+      "generated": false
+    },
+    {
+      "id": "execution/host-smoke.js",
+      "dir": "execution",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 3,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "execution/jobs.js",
+      "dir": "execution",
+      "depth": 6,
+      "layer": "surface",
+      "indegree": 3,
+      "outdegree": 17,
+      "generated": false
+    },
+    {
+      "id": "execution/monitored.js",
+      "dir": "execution",
+      "depth": 8,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 7,
+      "generated": false
+    },
+    {
+      "id": "execution/next-step.js",
+      "dir": "execution",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 2,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "execution/parent-smoke.js",
+      "dir": "execution",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "execution/protocol.js",
+      "dir": "execution",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 12,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "execution/provenance.js",
+      "dir": "execution",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "execution/read-files.js",
+      "dir": "execution",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "execution/resident-client.js",
+      "dir": "execution",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 4,
+      "outdegree": 6,
+      "generated": false
+    },
+    {
+      "id": "execution/resident-health.js",
+      "dir": "execution",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 7,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "execution/resident.js",
+      "dir": "execution",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "execution/runtime.js",
+      "dir": "execution",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 9,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "execution/service-spawner.js",
+      "dir": "execution",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "execution/settlement.js",
+      "dir": "execution",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "execution/spawn-trace.js",
+      "dir": "execution",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 4,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "execution/spill.js",
+      "dir": "execution",
+      "depth": 6,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "execution/transport.js",
+      "dir": "execution",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "execution/wsl-paths.js",
+      "dir": "execution",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "execution/wsl-worker.js",
+      "dir": "execution",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "index.js",
+      "dir": "(root)",
+      "depth": 14,
+      "layer": "surface",
+      "indegree": 2,
+      "outdegree": 27,
+      "generated": false
+    },
+    {
+      "id": "integration/admission-ledger.js",
+      "dir": "integration",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "integration/diagnostics.js",
+      "dir": "integration",
+      "depth": 9,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 17,
+      "generated": false
+    },
+    {
+      "id": "integration/index.js",
+      "dir": "integration",
+      "depth": 13,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 8,
+      "generated": false
+    },
+    {
+      "id": "integration/receipts.js",
+      "dir": "integration",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "kernel/call-budget.js",
+      "dir": "kernel",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "kernel/errors.js",
+      "dir": "kernel",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 2,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "kernel/outcome.js",
+      "dir": "kernel",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 0,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "kernel/presentation-outcome.js",
+      "dir": "kernel",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "kernel/result-cache-gc.js",
+      "dir": "kernel",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 3,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "kernel/result-cleanup-registry.js",
+      "dir": "kernel",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 4,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "kernel/result-lifecycle.js",
+      "dir": "kernel",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 7,
+      "outdegree": 6,
+      "generated": false
+    },
+    {
+      "id": "kernel/result-storage.js",
+      "dir": "kernel",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 2,
+      "outdegree": 9,
+      "generated": false
+    },
+    {
+      "id": "kernel/tool-usage.js",
+      "dir": "kernel",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 3,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "legacy/host.js",
+      "dir": "legacy",
+      "depth": 12,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 17,
+      "generated": false
+    },
+    {
+      "id": "lifecycle/contain.js",
+      "dir": "lifecycle",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 13,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "lifecycle/invocations.js",
+      "dir": "lifecycle",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 5,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "local/profile.js",
+      "dir": "local",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 14,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "niubash/faces.js",
+      "dir": "niubash",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "niubash/prepared-cache.js",
+      "dir": "niubash",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 2,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "niubash/runtime.js",
+      "dir": "niubash",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 4,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "niubash/seal.js",
+      "dir": "niubash",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "official-tool-catalog.js",
+      "dir": "(root)",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 3,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "official-tool-config.js",
+      "dir": "(root)",
+      "depth": 6,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "official-tool-hiding.js",
+      "dir": "(root)",
+      "depth": 8,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 16,
+      "generated": false
+    },
+    {
+      "id": "panel/activity.js",
+      "dir": "panel",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "panel/collect.js",
+      "dir": "panel",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 3,
+      "outdegree": 6,
+      "generated": false
+    },
+    {
+      "id": "panel/config.js",
+      "dir": "panel",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 3,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "panel/events.js",
+      "dir": "panel",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "panel/fold.js",
+      "dir": "panel",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "panel/render.js",
+      "dir": "panel",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 2,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "panel/types.js",
+      "dir": "panel",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 4,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "paths.js",
+      "dir": "(root)",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 33,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "permissions.js",
+      "dir": "(root)",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 4,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "policy.js",
+      "dir": "(root)",
+      "depth": 4,
+      "layer": "domain",
+      "indegree": 38,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "presets/builtin.js",
+      "dir": "presets",
+      "depth": 13,
+      "layer": "surface",
+      "indegree": 6,
+      "outdegree": 8,
+      "generated": false
+    },
+    {
+      "id": "presets/config.js",
+      "dir": "presets",
+      "depth": 8,
+      "layer": "surface",
+      "indegree": 9,
+      "outdegree": 5,
+      "generated": false
+    },
+    {
+      "id": "presets/defaults.js",
+      "dir": "presets",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 2,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "presets/detect.js",
+      "dir": "presets",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 4,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "presets/ops-ptc/register.js",
+      "dir": "presets/ops-ptc",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "presets/preset-source.js",
+      "dir": "presets",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "presets/preset-sync.js",
+      "dir": "presets",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 0,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "presets/registry.js",
+      "dir": "presets",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 4,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "presets/types.js",
+      "dir": "presets",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 4,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "profile-install.js",
+      "dir": "(root)",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 0,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "projections/canonical-output.js",
+      "dir": "projections",
+      "depth": 7,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "projections/delivery-stats.js",
+      "dir": "projections",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 2,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "projections/native/contract.js",
+      "dir": "projections/native",
+      "depth": 6,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 6,
+      "generated": false
+    },
+    {
+      "id": "projections/native/documents.js",
+      "dir": "projections/native",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "projections/native/line-encoding.js",
+      "dir": "projections/native",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 2,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "projections/native/ranges.js",
+      "dir": "projections/native",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "projections/native/read-dedup.js",
+      "dir": "projections/native",
+      "depth": 7,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 5,
+      "generated": false
+    },
+    {
+      "id": "projections/native/read-evidence.js",
+      "dir": "projections/native",
+      "depth": 6,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "projections/native/read-observation.js",
+      "dir": "projections/native",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "projections/native/render.js",
+      "dir": "projections/native",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 3,
+      "outdegree": 9,
+      "generated": false
+    },
+    {
+      "id": "projections/native/result-render.js",
+      "dir": "projections/native",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "projections/native/result.js",
+      "dir": "projections/native",
+      "depth": 7,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 7,
+      "generated": false
+    },
+    {
+      "id": "projections/native/runtime.js",
+      "dir": "projections/native",
+      "depth": 8,
+      "layer": "surface",
+      "indegree": 4,
+      "outdegree": 16,
+      "generated": false
+    },
+    {
+      "id": "projections/ptc/canonical-schema.js",
+      "dir": "projections/ptc",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "projections/ptc/continuation.js",
+      "dir": "projections/ptc",
+      "depth": 4,
+      "layer": "domain",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "projections/ptc/contract.js",
+      "dir": "projections/ptc",
+      "depth": 7,
+      "layer": "surface",
+      "indegree": 4,
+      "outdegree": 7,
+      "generated": false
+    },
+    {
+      "id": "projections/ptc/directory.js",
+      "dir": "projections/ptc",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "projections/ptc/discovery.js",
+      "dir": "projections/ptc",
+      "depth": 7,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "projections/ptc/loader.js",
+      "dir": "projections/ptc",
+      "depth": 7,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 7,
+      "generated": false
+    },
+    {
+      "id": "projections/ptc/next-step.js",
+      "dir": "projections/ptc",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "projections/ptc/outcome.js",
+      "dir": "projections/ptc",
+      "depth": 6,
+      "layer": "surface",
+      "indegree": 5,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "projections/ptc/schema.js",
+      "dir": "projections/ptc",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "projections/ptc/tool-info.js",
+      "dir": "projections/ptc",
+      "depth": 7,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "prompt-injection/index.js",
+      "dir": "prompt-injection",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 5,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "prompt-injection/types.js",
+      "dir": "prompt-injection",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "ptc/batching-guidance.js",
+      "dir": "ptc",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 3,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "ptc/budget.js",
+      "dir": "ptc",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "ptc/compression-fold.js",
+      "dir": "ptc",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "ptc/config.js",
+      "dir": "ptc",
+      "depth": 4,
+      "layer": "domain",
+      "indegree": 5,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "ptc/disclosure.js",
+      "dir": "ptc",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "ptc/latch-log.js",
+      "dir": "ptc",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "ptc/lesson-latch.js",
+      "dir": "ptc",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "ptc/missing-api.js",
+      "dir": "ptc",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "ptc/ownership.js",
+      "dir": "ptc",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "ptc/quote-check.js",
+      "dir": "ptc",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "ptc/shell-file-work.js",
+      "dir": "ptc",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "ptc/standing-guidance.js",
+      "dir": "ptc",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "ptc/tool-index.js",
+      "dir": "ptc",
+      "depth": 4,
+      "layer": "domain",
+      "indegree": 3,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "publication/admission.js",
+      "dir": "publication",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "publication/change-batch.js",
+      "dir": "publication",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 2,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "publication/changes.js",
+      "dir": "publication",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "publication/deferred.js",
+      "dir": "publication",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "publication/identity.js",
+      "dir": "publication",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "publication/native.js",
+      "dir": "publication",
+      "depth": 10,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 13,
+      "generated": false
+    },
+    {
+      "id": "publication/ownership.js",
+      "dir": "publication",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 4,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "publication/presentation.js",
+      "dir": "publication",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 7,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "publication/providers.js",
+      "dir": "publication",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 4,
+      "outdegree": 5,
+      "generated": false
+    },
+    {
+      "id": "publication/ptc.js",
+      "dir": "publication",
+      "depth": 10,
+      "layer": "surface",
+      "indegree": 2,
+      "outdegree": 36,
+      "generated": false
+    },
+    {
+      "id": "publication/publication-ledger.js",
+      "dir": "publication",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 18,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "publication/reentry.js",
+      "dir": "publication",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 11,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "publication/registrar.js",
+      "dir": "publication",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 3,
+      "outdegree": 9,
+      "generated": false
+    },
+    {
+      "id": "publication/replacements.js",
+      "dir": "publication",
+      "depth": 4,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 11,
+      "generated": false
+    },
+    {
+      "id": "publication/result-admission.js",
+      "dir": "publication",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "publication/scope-owner.js",
+      "dir": "publication",
+      "depth": 9,
+      "layer": "surface",
+      "indegree": 3,
+      "outdegree": 6,
+      "generated": false
+    },
+    {
+      "id": "publication/surface.js",
+      "dir": "publication",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 6,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "result-budget.js",
+      "dir": "(root)",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "review/cli.js",
+      "dir": "review",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 0,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "review/merge.js",
+      "dir": "review",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "review/process.js",
+      "dir": "review",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 2,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "review/snapshot.js",
+      "dir": "review",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "rust.js",
+      "dir": "(root)",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 0,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "session-shells.js",
+      "dir": "(root)",
+      "depth": 11,
+      "layer": "surface",
+      "indegree": 2,
+      "outdegree": 15,
+      "generated": false
+    },
+    {
+      "id": "session-temp.js",
+      "dir": "(root)",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 4,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "settings/companion.js",
+      "dir": "settings",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "settings/config-guard.js",
+      "dir": "settings",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "settings/file-config.js",
+      "dir": "settings",
+      "depth": 8,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "settings/hot-row.js",
+      "dir": "settings",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "settings/legacy.js",
+      "dir": "settings",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 14,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "settings/merged.js",
+      "dir": "settings",
+      "depth": 10,
+      "layer": "surface",
+      "indegree": 3,
+      "outdegree": 14,
+      "generated": false
+    },
+    {
+      "id": "settings/preset-schema.js",
+      "dir": "settings",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "settings/presets.js",
+      "dir": "settings",
+      "depth": 9,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "settings/runtime-actions.js",
+      "dir": "settings",
+      "depth": 11,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 10,
+      "generated": false
+    },
+    {
+      "id": "settings/runtime-contract.js",
+      "dir": "settings",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 3,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "settings/runtime-host.js",
+      "dir": "settings",
+      "depth": 12,
+      "layer": "surface",
+      "indegree": 2,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "settings/schema.js",
+      "dir": "settings",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 10,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "settings/tui-config.js",
+      "dir": "settings",
+      "depth": 10,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "shells.js",
+      "dir": "(root)",
+      "depth": 8,
+      "layer": "surface",
+      "indegree": 9,
+      "outdegree": 5,
+      "generated": false
+    },
+    {
+      "id": "shells/approval.js",
+      "dir": "shells",
+      "depth": 6,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "shells/argument-error.js",
+      "dir": "shells",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 4,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "shells/bash-alias.js",
+      "dir": "shells",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "shells/constants.js",
+      "dir": "shells",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 5,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "shells/execution.js",
+      "dir": "shells",
+      "depth": 6,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 6,
+      "generated": false
+    },
+    {
+      "id": "shells/failure.js",
+      "dir": "shells",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "shells/host-contract.js",
+      "dir": "shells",
+      "depth": 8,
+      "layer": "surface",
+      "indegree": 3,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "shells/host-tool.js",
+      "dir": "shells",
+      "depth": 10,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 10,
+      "generated": false
+    },
+    {
+      "id": "shells/job-wait-guidance.js",
+      "dir": "shells",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 2,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "shells/jobs.js",
+      "dir": "shells",
+      "depth": 9,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "shells/json-digest.js",
+      "dir": "shells",
+      "depth": 9,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "shells/manager.js",
+      "dir": "shells",
+      "depth": 4,
+      "layer": "domain",
+      "indegree": 2,
+      "outdegree": 8,
+      "generated": false
+    },
+    {
+      "id": "shells/output-tail.js",
+      "dir": "shells",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "shells/paths.js",
+      "dir": "shells",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 5,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "shells/persistent-bash.js",
+      "dir": "shells",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "shells/persistent-shell.js",
+      "dir": "shells",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "shells/pinned.js",
+      "dir": "shells",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 0,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "shells/pins.js",
+      "dir": "shells",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 4,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "shells/presentation.js",
+      "dir": "shells",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "shells/program-pause-guard.js",
+      "dir": "shells",
+      "depth": 6,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "shells/prompt.js",
+      "dir": "shells",
+      "depth": 5,
+      "layer": "domain",
+      "indegree": 3,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "shells/pwsh-upgrade.js",
+      "dir": "shells",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 2,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "shells/registration-probe.js",
+      "dir": "shells",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "shells/resident-bash.js",
+      "dir": "shells",
+      "depth": 4,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "shells/resolve.js",
+      "dir": "shells",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 2,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "shells/run-chain.js",
+      "dir": "shells",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "shells/session-execution.js",
+      "dir": "shells",
+      "depth": 8,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 11,
+      "generated": false
+    },
+    {
+      "id": "shells/spawn-error.js",
+      "dir": "shells",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 1,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "shells/spill-ledger.js",
+      "dir": "shells",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 4,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "shells/spill-retention-runtime.js",
+      "dir": "shells",
+      "depth": 3,
+      "layer": "domain",
+      "indegree": 3,
+      "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "shells/spill-retention.js",
+      "dir": "shells",
+      "depth": 2,
+      "layer": "primitives",
+      "indegree": 4,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "shells/tool.js",
+      "dir": "shells",
+      "depth": 7,
+      "layer": "surface",
+      "indegree": 4,
+      "outdegree": 4,
+      "generated": false
+    },
+    {
+      "id": "shells/types.js",
+      "dir": "shells",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 15,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "teardown.js",
+      "dir": "(root)",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 3,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "tui/activity.js",
+      "dir": "tui",
+      "depth": 9,
+      "layer": "surface",
+      "indegree": 3,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "tui/attention.js",
+      "dir": "tui",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 2,
+      "outdegree": 0,
+      "generated": false
+    },
+    {
+      "id": "tui/panel.js",
+      "dir": "tui",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "tui/result.js",
+      "dir": "tui",
+      "depth": 8,
+      "layer": "surface",
+      "indegree": 1,
+      "outdegree": 3,
+      "generated": false
+    },
+    {
+      "id": "workspace-preparation.js",
+      "dir": "(root)",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 6,
+      "outdegree": 2,
+      "generated": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "adapter/dsh/host-floor.js",
+      "to": "adapter/dsh/runtime-version.js",
+      "specifier": "./runtime-version.js"
+    },
+    {
+      "from": "adapter/dsh/host.js",
+      "to": "paths.js",
+      "specifier": "../../paths.js"
+    },
+    {
+      "from": "adapter/dsh/runtime-version.js",
+      "to": "adapter/dsh/host.js",
+      "specifier": "./host.js"
+    },
+    {
+      "from": "bash-ipc-lifecycle.js",
+      "to": "bash-runtime-failure.js",
+      "specifier": "./bash-runtime-failure.js"
+    },
+    {
+      "from": "bash-ipc.js",
+      "to": "bash-ipc-lifecycle.js",
+      "specifier": "./bash-ipc-lifecycle.js"
+    },
+    {
+      "from": "bash-ipc.js",
+      "to": "bash-pe.js",
+      "specifier": "./bash-pe.js"
+    },
+    {
+      "from": "bash-ipc.js",
+      "to": "bash-runtime-failure.js",
+      "specifier": "./bash-runtime-failure.js"
+    },
+    {
+      "from": "bash-ipc.js",
+      "to": "niubash/runtime.js",
+      "specifier": "./niubash/runtime.js"
+    },
+    {
+      "from": "bash-ipc.js",
+      "to": "paths.js",
+      "specifier": "./paths.js"
+    },
+    {
+      "from": "bash-ipc.js",
+      "to": "shells/types.js",
+      "specifier": "./shells/types.js"
+    },
+    {
+      "from": "bash-runtime-failure.js",
+      "to": "shells/types.js",
+      "specifier": "./shells/types.js"
+    },
+    {
+      "from": "capabilities/arguments.js",
+      "to": "capabilities/registry.js",
+      "specifier": "./registry.js"
+    },
+    {
+      "from": "capabilities/documents.js",
+      "to": "capabilities/result.js",
+      "specifier": "./result.js"
+    },
+    {
+      "from": "capabilities/file.js",
+      "to": "capabilities/documents.js",
+      "specifier": "./documents.js"
+    },
+    {
+      "from": "capabilities/file.js",
+      "to": "capabilities/result.js",
+      "specifier": "./result.js"
+    },
+    {
+      "from": "capabilities/ptc.js",
+      "to": "capabilities/result.js",
+      "specifier": "./result.js"
+    },
+    {
+      "from": "capabilities/registry.js",
+      "to": "capabilities/discovery.js",
+      "specifier": "./discovery.js"
+    },
+    {
+      "from": "capabilities/registry.js",
+      "to": "capabilities/file.js",
+      "specifier": "./file.js"
+    },
+    {
+      "from": "capabilities/registry.js",
+      "to": "capabilities/profiles.js",
+      "specifier": "./profiles.js"
+    },
+    {
+      "from": "capabilities/registry.js",
+      "to": "capabilities/ptc.js",
+      "specifier": "./ptc.js"
+    },
+    {
+      "from": "capabilities/registry.js",
+      "to": "capabilities/result.js",
+      "specifier": "./result.js"
+    },
+    {
+      "from": "capabilities/registry.js",
+      "to": "capabilities/sdk.js",
+      "specifier": "./sdk.js"
+    },
+    {
+      "from": "cli/bash-runtime.js",
+      "to": "bash-ipc.js",
+      "specifier": "../bash-ipc.js"
+    },
+    {
+      "from": "cli/bash-runtime.js",
+      "to": "cli/provision-shells.js",
+      "specifier": "./provision-shells.js"
+    },
+    {
+      "from": "cli/bash-runtime.js",
+      "to": "cli/report.js",
+      "specifier": "./report.js"
+    },
+    {
+      "from": "cli/bash-runtime.js",
+      "to": "config.js",
+      "specifier": "../config.js"
+    },
+    {
+      "from": "cli/bash-runtime.js",
+      "to": "shells.js",
+      "specifier": "../shells.js"
+    },
+    {
+      "from": "cli/bash-runtime.js",
+      "to": "shells/manager.js",
+      "specifier": "../shells/manager.js"
+    },
+    {
+      "from": "cli/bash-runtime.js",
+      "to": "shells/spill-ledger.js",
+      "specifier": "../shells/spill-ledger.js"
+    },
+    {
+      "from": "cli/bash-runtime.js",
+      "to": "shells/spill-retention.js",
+      "specifier": "../shells/spill-retention.js"
+    },
+    {
+      "from": "cli/cache-reclaim.js",
+      "to": "bash-ipc-lifecycle.js",
+      "specifier": "../bash-ipc-lifecycle.js"
+    },
+    {
+      "from": "cli/cache-reclaim.js",
+      "to": "bash-ipc.js",
+      "specifier": "../bash-ipc.js"
+    },
+    {
+      "from": "cli/cache-reclaim.js",
+      "to": "cli/niubash-payload.js",
+      "specifier": "./niubash-payload.js"
+    },
+    {
+      "from": "cli/cache-reclaim.js",
+      "to": "cli/pending-scratch.js",
+      "specifier": "./pending-scratch.js"
+    },
+    {
+      "from": "cli/cache-reclaim.js",
+      "to": "niubash/faces.js",
+      "specifier": "../niubash/faces.js"
+    },
+    {
+      "from": "cli/cache-reclaim.js",
+      "to": "niubash/prepared-cache.js",
+      "specifier": "../niubash/prepared-cache.js"
+    },
+    {
+      "from": "cli/cache-reclaim.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "cli/cache-reclaim.js",
+      "to": "session-temp.js",
+      "specifier": "../session-temp.js"
+    },
+    {
+      "from": "cli/cache-reclaim.js",
+      "to": "shells/types.js",
+      "specifier": "../shells/types.js"
+    },
+    {
+      "from": "cli/disk.js",
+      "to": "cli/report.js",
+      "specifier": "./report.js"
+    },
+    {
+      "from": "cli/disk.js",
+      "to": "config.js",
+      "specifier": "../config.js"
+    },
+    {
+      "from": "cli/disk.js",
+      "to": "disk/status.js",
+      "specifier": "../disk/status.js"
+    },
+    {
+      "from": "cli/disk.js",
+      "to": "shells.js",
+      "specifier": "../shells.js"
+    },
+    {
+      "from": "cli/disk.js",
+      "to": "shells/types.js",
+      "specifier": "../shells/types.js"
+    },
+    {
+      "from": "cli/doctor.js",
+      "to": "cli/cache-reclaim.js",
+      "specifier": "./cache-reclaim.js"
+    },
+    {
+      "from": "cli/doctor.js",
+      "to": "cli/shape.js",
+      "specifier": "./shape.js"
+    },
+    {
+      "from": "cli/doctor.js",
+      "to": "delivery-gate/verdict-log.js",
+      "specifier": "../delivery-gate/verdict-log.js"
+    },
+    {
+      "from": "cli/doctor.js",
+      "to": "disk/status.js",
+      "specifier": "../disk/status.js"
+    },
+    {
+      "from": "cli/doctor.js",
+      "to": "execution/capability-cache.js",
+      "specifier": "../execution/capability-cache.js"
+    },
+    {
+      "from": "cli/doctor.js",
+      "to": "execution/host-smoke.js",
+      "specifier": "../execution/host-smoke.js"
+    },
+    {
+      "from": "cli/doctor.js",
+      "to": "execution/resident-health.js",
+      "specifier": "../execution/resident-health.js"
+    },
+    {
+      "from": "cli/doctor.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "cli/doctor.js",
+      "to": "presets/preset-source.js",
+      "specifier": "../presets/preset-source.js"
+    },
+    {
+      "from": "cli/doctor.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "../publication/publication-ledger.js"
+    },
+    {
+      "from": "cli/niubash-payload.js",
+      "to": "niubash/faces.js",
+      "specifier": "../niubash/faces.js"
+    },
+    {
+      "from": "cli/niubash-payload.js",
+      "to": "niubash/seal.js",
+      "specifier": "../niubash/seal.js"
+    },
+    {
+      "from": "cli/panel.js",
+      "to": "panel/collect.js",
+      "specifier": "../panel/collect.js"
+    },
+    {
+      "from": "cli/panel.js",
+      "to": "panel/render.js",
+      "specifier": "../panel/render.js"
+    },
+    {
+      "from": "cli/pending-scratch.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "cli/pending-scratch.js",
+      "to": "shells/types.js",
+      "specifier": "../shells/types.js"
+    },
+    {
+      "from": "cli/provision-shells.js",
+      "to": "cli/niubash-payload.js",
+      "specifier": "./niubash-payload.js"
+    },
+    {
+      "from": "cli/provision-shells.js",
+      "to": "cli/pending-scratch.js",
+      "specifier": "./pending-scratch.js"
+    },
+    {
+      "from": "cli/provision-shells.js",
+      "to": "cli/uninstall.js",
+      "specifier": "./uninstall.js"
+    },
+    {
+      "from": "cli/provision-shells.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "cli/provision-shells.js",
+      "to": "shells.js",
+      "specifier": "../shells.js"
+    },
+    {
+      "from": "cli/provision-shells.js",
+      "to": "shells/types.js",
+      "specifier": "../shells/types.js"
+    },
+    {
+      "from": "cli/pwsh-upgrade.js",
+      "to": "shells/pwsh-upgrade.js",
+      "specifier": "../shells/pwsh-upgrade.js"
+    },
+    {
+      "from": "cli/report.js",
+      "to": "bash-ipc.js",
+      "specifier": "../bash-ipc.js"
+    },
+    {
+      "from": "cli/report.js",
+      "to": "cli/integrity.js",
+      "specifier": "./integrity.js"
+    },
+    {
+      "from": "cli/report.js",
+      "to": "config.js",
+      "specifier": "../config.js"
+    },
+    {
+      "from": "cli/report.js",
+      "to": "execution/runtime.js",
+      "specifier": "../execution/runtime.js"
+    },
+    {
+      "from": "cli/report.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "cli/report.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "cli/report.js",
+      "to": "shells.js",
+      "specifier": "../shells.js"
+    },
+    {
+      "from": "cli/report.js",
+      "to": "shells/types.js",
+      "specifier": "../shells/types.js"
+    },
+    {
+      "from": "cli/resident-watch.js",
+      "to": "cli/shape.js",
+      "specifier": "./shape.js"
+    },
+    {
+      "from": "cli/resident-watch.js",
+      "to": "execution/resident-health.js",
+      "specifier": "../execution/resident-health.js"
+    },
+    {
+      "from": "cli/resident.js",
+      "to": "cli/resident-watch.js",
+      "specifier": "./resident-watch.js"
+    },
+    {
+      "from": "cli/resident.js",
+      "to": "cli/shape.js",
+      "specifier": "./shape.js"
+    },
+    {
+      "from": "cli/resident.js",
+      "to": "execution/resident-health.js",
+      "specifier": "../execution/resident-health.js"
+    },
+    {
+      "from": "cli/resident.js",
+      "to": "shells/types.js",
+      "specifier": "../shells/types.js"
+    },
+    {
+      "from": "cli/result-cache.js",
+      "to": "cli/report.js",
+      "specifier": "./report.js"
+    },
+    {
+      "from": "cli/result-cache.js",
+      "to": "config.js",
+      "specifier": "../config.js"
+    },
+    {
+      "from": "cli/result-cache.js",
+      "to": "kernel/result-cache-gc.js",
+      "specifier": "../kernel/result-cache-gc.js"
+    },
+    {
+      "from": "cli/result-cache.js",
+      "to": "kernel/result-cleanup-registry.js",
+      "specifier": "../kernel/result-cleanup-registry.js"
+    },
+    {
+      "from": "cli/result-cache.js",
+      "to": "settings/merged.js",
+      "specifier": "../settings/merged.js"
+    },
+    {
+      "from": "cli/smoke.js",
+      "to": "execution/host-smoke.js",
+      "specifier": "../execution/host-smoke.js"
+    },
+    {
+      "from": "cli/uninstall.js",
+      "to": "cli/report.js",
+      "specifier": "./report.js"
+    },
+    {
+      "from": "cli/uninstall.js",
+      "to": "niubash/seal.js",
+      "specifier": "../niubash/seal.js"
+    },
+    {
+      "from": "cli/uninstall.js",
+      "to": "shells/types.js",
+      "specifier": "../shells/types.js"
+    },
+    {
+      "from": "cli/usage.js",
+      "to": "kernel/tool-usage.js",
+      "specifier": "../kernel/tool-usage.js"
+    },
+    {
+      "from": "cli/usage.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "client/detail.js",
+      "to": "client/locales.js",
+      "specifier": "./locales.js"
+    },
+    {
+      "from": "client/detail.js",
+      "to": "client/row-schema.js",
+      "specifier": "./row-schema.js"
+    },
+    {
+      "from": "client/detail.js",
+      "to": "client/runtime.js",
+      "specifier": "./runtime.js"
+    },
+    {
+      "from": "client/index.js",
+      "to": "client/detail.js",
+      "specifier": "./detail.js"
+    },
+    {
+      "from": "client/index.js",
+      "to": "client/locales.js",
+      "specifier": "./locales.js"
+    },
+    {
+      "from": "client/index.js",
+      "to": "client/row-schema.js",
+      "specifier": "./row-schema.js"
+    },
+    {
+      "from": "client/index.js",
+      "to": "client/row-settings.js",
+      "specifier": "./row-settings.js"
+    },
+    {
+      "from": "client/index.js",
+      "to": "client/styles.js",
+      "specifier": "./styles.js"
+    },
+    {
+      "from": "client/index.js",
+      "to": "settings/runtime-contract.js",
+      "specifier": "../settings/runtime-contract.js"
+    },
+    {
+      "from": "client/row-form.js",
+      "to": "client/forms.js",
+      "specifier": "./forms.js"
+    },
+    {
+      "from": "client/row-form.js",
+      "to": "client/row-schema.js",
+      "specifier": "./row-schema.js"
+    },
+    {
+      "from": "client/row-form.js",
+      "to": "local/profile.js",
+      "specifier": "../local/profile.js"
+    },
+    {
+      "from": "client/row-schema.js",
+      "to": "local/profile.js",
+      "specifier": "../local/profile.js"
+    },
+    {
+      "from": "client/row-settings.js",
+      "to": "adapter/dsh/browser.js",
+      "specifier": "../adapter/dsh/browser.js"
+    },
+    {
+      "from": "client/row-settings.js",
+      "to": "client/detail.js",
+      "specifier": "./detail.js"
+    },
+    {
+      "from": "client/row-settings.js",
+      "to": "client/row-form.js",
+      "specifier": "./row-form.js"
+    },
+    {
+      "from": "client/row-settings.js",
+      "to": "client/runtime.js",
+      "specifier": "./runtime.js"
+    },
+    {
+      "from": "client/runtime.js",
+      "to": "client/forms.js",
+      "specifier": "./forms.js"
+    },
+    {
+      "from": "components/background/index.js",
+      "to": "settings/legacy.js",
+      "specifier": "../../settings/legacy.js"
+    },
+    {
+      "from": "components/defaults.js",
+      "to": "local/profile.js",
+      "specifier": "../local/profile.js"
+    },
+    {
+      "from": "components/delivery-gate/index.js",
+      "to": "delivery-gate/config.js",
+      "specifier": "../../delivery-gate/config.js"
+    },
+    {
+      "from": "components/delivery-gate/index.js",
+      "to": "delivery-gate/gate.js",
+      "specifier": "../../delivery-gate/gate.js"
+    },
+    {
+      "from": "components/delivery-gate/index.js",
+      "to": "delivery-gate/live.js",
+      "specifier": "../../delivery-gate/live.js"
+    },
+    {
+      "from": "components/delivery-gate/index.js",
+      "to": "delivery-gate/verdict-log.js",
+      "specifier": "../../delivery-gate/verdict-log.js"
+    },
+    {
+      "from": "components/discovery/index.js",
+      "to": "discovery/config.js",
+      "specifier": "../../discovery/config.js"
+    },
+    {
+      "from": "components/discovery/index.js",
+      "to": "discovery/index.js",
+      "specifier": "../../discovery/index.js"
+    },
+    {
+      "from": "components/discovery/index.js",
+      "to": "settings/schema.js",
+      "specifier": "../../settings/schema.js"
+    },
+    {
+      "from": "components/download-guard/index.js",
+      "to": "config.js",
+      "specifier": "../../config.js"
+    },
+    {
+      "from": "components/download-guard/index.js",
+      "to": "download-guard/detect.js",
+      "specifier": "../../download-guard/detect.js"
+    },
+    {
+      "from": "components/download-guard/index.js",
+      "to": "download-guard/policy.js",
+      "specifier": "../../download-guard/policy.js"
+    },
+    {
+      "from": "components/download-guard/index.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "components/file/index.js",
+      "to": "index.js",
+      "specifier": "../../index.js"
+    },
+    {
+      "from": "components/file/index.js",
+      "to": "settings/file-config.js",
+      "specifier": "../../settings/file-config.js"
+    },
+    {
+      "from": "components/file/index.js",
+      "to": "settings/legacy.js",
+      "specifier": "../../settings/legacy.js"
+    },
+    {
+      "from": "components/hide-official/index.js",
+      "to": "official-tool-hiding.js",
+      "specifier": "../../official-tool-hiding.js"
+    },
+    {
+      "from": "components/hide-official/index.js",
+      "to": "settings/schema.js",
+      "specifier": "../../settings/schema.js"
+    },
+    {
+      "from": "components/mode-cordis/index.js",
+      "to": "presets/builtin.js",
+      "specifier": "../../presets/builtin.js"
+    },
+    {
+      "from": "components/mode-cordis/index.js",
+      "to": "presets/config.js",
+      "specifier": "../../presets/config.js"
+    },
+    {
+      "from": "components/mode-cordis/index.js",
+      "to": "settings/legacy.js",
+      "specifier": "../../settings/legacy.js"
+    },
+    {
+      "from": "components/mode-minimal/index.js",
+      "to": "presets/builtin.js",
+      "specifier": "../../presets/builtin.js"
+    },
+    {
+      "from": "components/mode-minimal/index.js",
+      "to": "presets/config.js",
+      "specifier": "../../presets/config.js"
+    },
+    {
+      "from": "components/mode-minimal/index.js",
+      "to": "settings/legacy.js",
+      "specifier": "../../settings/legacy.js"
+    },
+    {
+      "from": "components/mode-ops-ptc/index.js",
+      "to": "presets/builtin.js",
+      "specifier": "../../presets/builtin.js"
+    },
+    {
+      "from": "components/mode-ops-ptc/index.js",
+      "to": "presets/config.js",
+      "specifier": "../../presets/config.js"
+    },
+    {
+      "from": "components/mode-ops-ptc/index.js",
+      "to": "settings/legacy.js",
+      "specifier": "../../settings/legacy.js"
+    },
+    {
+      "from": "components/mode-ptc/index.js",
+      "to": "presets/builtin.js",
+      "specifier": "../../presets/builtin.js"
+    },
+    {
+      "from": "components/mode-ptc/index.js",
+      "to": "presets/config.js",
+      "specifier": "../../presets/config.js"
+    },
+    {
+      "from": "components/mode-ptc/index.js",
+      "to": "settings/legacy.js",
+      "specifier": "../../settings/legacy.js"
+    },
+    {
+      "from": "components/mode-standard/index.js",
+      "to": "presets/builtin.js",
+      "specifier": "../../presets/builtin.js"
+    },
+    {
+      "from": "components/mode-standard/index.js",
+      "to": "presets/config.js",
+      "specifier": "../../presets/config.js"
+    },
+    {
+      "from": "components/mode-standard/index.js",
+      "to": "settings/legacy.js",
+      "specifier": "../../settings/legacy.js"
+    },
+    {
+      "from": "components/panel/index.js",
+      "to": "lifecycle/contain.js",
+      "specifier": "../../lifecycle/contain.js"
+    },
+    {
+      "from": "components/panel/index.js",
+      "to": "panel/collect.js",
+      "specifier": "../../panel/collect.js"
+    },
+    {
+      "from": "components/panel/index.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "../../publication/publication-ledger.js"
+    },
+    {
+      "from": "components/panel/index.js",
+      "to": "settings/legacy.js",
+      "specifier": "../../settings/legacy.js"
+    },
+    {
+      "from": "components/panel/index.js",
+      "to": "settings/schema.js",
+      "specifier": "../../settings/schema.js"
+    },
+    {
+      "from": "components/ptc/index.js",
+      "to": "ptc/config.js",
+      "specifier": "../../ptc/config.js"
+    },
+    {
+      "from": "components/ptc/index.js",
+      "to": "publication/ptc.js",
+      "specifier": "../../publication/ptc.js"
+    },
+    {
+      "from": "components/ptc/index.js",
+      "to": "settings/schema.js",
+      "specifier": "../../settings/schema.js"
+    },
+    {
+      "from": "components/shell/index.js",
+      "to": "config.js",
+      "specifier": "../../config.js"
+    },
+    {
+      "from": "components/shell/index.js",
+      "to": "index.js",
+      "specifier": "../../index.js"
+    },
+    {
+      "from": "components/shell/index.js",
+      "to": "settings/legacy.js",
+      "specifier": "../../settings/legacy.js"
+    },
+    {
+      "from": "components/shell/index.js",
+      "to": "settings/runtime-host.js",
+      "specifier": "../../settings/runtime-host.js"
+    },
+    {
+      "from": "components/shell/index.js",
+      "to": "settings/schema.js",
+      "specifier": "../../settings/schema.js"
+    },
+    {
+      "from": "components/tui/index.js",
+      "to": "lifecycle/contain.js",
+      "specifier": "../../lifecycle/contain.js"
+    },
+    {
+      "from": "components/tui/index.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "../../publication/publication-ledger.js"
+    },
+    {
+      "from": "components/tui/index.js",
+      "to": "settings/legacy.js",
+      "specifier": "../../settings/legacy.js"
+    },
+    {
+      "from": "components/tui/index.js",
+      "to": "settings/tui-config.js",
+      "specifier": "../../settings/tui-config.js"
+    },
+    {
+      "from": "components/tui/index.js",
+      "to": "tui/activity.js",
+      "specifier": "../../tui/activity.js"
+    },
+    {
+      "from": "components/tui/index.js",
+      "to": "tui/attention.js",
+      "specifier": "../../tui/attention.js"
+    },
+    {
+      "from": "components/tui/index.js",
+      "to": "tui/panel.js",
+      "specifier": "../../tui/panel.js"
+    },
+    {
+      "from": "config-updates.js",
+      "to": "config.js",
+      "specifier": "./config.js"
+    },
+    {
+      "from": "config-updates.js",
+      "to": "local/profile.js",
+      "specifier": "./local/profile.js"
+    },
+    {
+      "from": "config-updates.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "./publication/publication-ledger.js"
+    },
+    {
+      "from": "config.js",
+      "to": "config-error.js",
+      "specifier": "./config-error.js"
+    },
+    {
+      "from": "config.js",
+      "to": "disk-config.js",
+      "specifier": "./disk-config.js"
+    },
+    {
+      "from": "config.js",
+      "to": "execution/protocol.js",
+      "specifier": "./execution/protocol.js"
+    },
+    {
+      "from": "config.js",
+      "to": "official-tool-config.js",
+      "specifier": "./official-tool-config.js"
+    },
+    {
+      "from": "consumer/identity.js",
+      "to": "presets/preset-source.js",
+      "specifier": "../presets/preset-source.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "capabilities/profiles.js",
+      "specifier": "../capabilities/profiles.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "discovery/controller.js",
+      "specifier": "../discovery/controller.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "publication/native.js",
+      "specifier": "../publication/native.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "publication/ptc.js",
+      "specifier": "../publication/ptc.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "publication/replacements.js",
+      "specifier": "../publication/replacements.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "session-shells.js",
+      "specifier": "../session-shells.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "shells.js",
+      "specifier": "../shells.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "shells/job-wait-guidance.js",
+      "specifier": "../shells/job-wait-guidance.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "shells/program-pause-guard.js",
+      "specifier": "../shells/program-pause-guard.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "shells/prompt.js",
+      "specifier": "../shells/prompt.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "shells/spill-retention-runtime.js",
+      "specifier": "../shells/spill-retention-runtime.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "shells/spill-retention.js",
+      "specifier": "../shells/spill-retention.js"
+    },
+    {
+      "from": "consumer/mount.js",
+      "to": "workspace-preparation.js",
+      "specifier": "../workspace-preparation.js"
+    },
+    {
+      "from": "consumer/options.js",
+      "to": "capabilities/profiles.js",
+      "specifier": "../capabilities/profiles.js"
+    },
+    {
+      "from": "consumer/options.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../capabilities/registry.js"
+    },
+    {
+      "from": "consumer/options.js",
+      "to": "compat/alias.js",
+      "specifier": "../compat/alias.js"
+    },
+    {
+      "from": "consumer/options.js",
+      "to": "config.js",
+      "specifier": "../config.js"
+    },
+    {
+      "from": "consumer/options.js",
+      "to": "discovery/config.js",
+      "specifier": "../discovery/config.js"
+    },
+    {
+      "from": "consumer/options.js",
+      "to": "ptc/config.js",
+      "specifier": "../ptc/config.js"
+    },
+    {
+      "from": "consumer/registry.js",
+      "to": "adapter/dsh/host.js",
+      "specifier": "../adapter/dsh/host.js"
+    },
+    {
+      "from": "consumer/registry.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../adapter/dsh/root.js"
+    },
+    {
+      "from": "consumer/registry.js",
+      "to": "consumer/identity.js",
+      "specifier": "./identity.js"
+    },
+    {
+      "from": "consumer/replacements.js",
+      "to": "capabilities/profiles.js",
+      "specifier": "../capabilities/profiles.js"
+    },
+    {
+      "from": "consumer/replacements.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../capabilities/registry.js"
+    },
+    {
+      "from": "consumer/replacements.js",
+      "to": "capabilities/replacements.js",
+      "specifier": "../capabilities/replacements.js"
+    },
+    {
+      "from": "consumer/replacements.js",
+      "to": "official-tool-catalog.js",
+      "specifier": "../official-tool-catalog.js"
+    },
+    {
+      "from": "consumer/replacements.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "delivery-gate/config.js",
+      "to": "config-error.js",
+      "specifier": "../config-error.js"
+    },
+    {
+      "from": "delivery-gate/gate.js",
+      "to": "delivery-gate/child-env.js",
+      "specifier": "./child-env.js"
+    },
+    {
+      "from": "delivery-gate/live.js",
+      "to": "delivery-gate/config.js",
+      "specifier": "./config.js"
+    },
+    {
+      "from": "delivery-gate/live.js",
+      "to": "delivery-gate/gate.js",
+      "specifier": "./gate.js"
+    },
+    {
+      "from": "delivery-gate/verdict-log.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "discovery/candidates.js",
+      "to": "compat/alias.js",
+      "specifier": "../compat/alias.js"
+    },
+    {
+      "from": "discovery/candidates.js",
+      "to": "discovery/catalog.js",
+      "specifier": "./catalog.js"
+    },
+    {
+      "from": "discovery/candidates.js",
+      "to": "discovery/ranking.js",
+      "specifier": "./ranking.js"
+    },
+    {
+      "from": "discovery/candidates.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "discovery/catalog.js",
+      "to": "capabilities/discovery.js",
+      "specifier": "../capabilities/discovery.js"
+    },
+    {
+      "from": "discovery/catalog.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../capabilities/registry.js"
+    },
+    {
+      "from": "discovery/catalog.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "discovery/config.js",
+      "to": "capabilities/discovery.js",
+      "specifier": "../capabilities/discovery.js"
+    },
+    {
+      "from": "discovery/config.js",
+      "to": "compat/alias.js",
+      "specifier": "../compat/alias.js"
+    },
+    {
+      "from": "discovery/config.js",
+      "to": "config-error.js",
+      "specifier": "../config-error.js"
+    },
+    {
+      "from": "discovery/config.js",
+      "to": "execution/protocol.js",
+      "specifier": "../execution/protocol.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "adapter/dsh/host-capabilities.js",
+      "specifier": "../adapter/dsh/host-capabilities.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "capabilities/discovery.js",
+      "specifier": "../capabilities/discovery.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../capabilities/registry.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "discovery/candidates.js",
+      "specifier": "./candidates.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "discovery/catalog.js",
+      "specifier": "./catalog.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "discovery/config.js",
+      "specifier": "./config.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "discovery/observations.js",
+      "specifier": "./observations.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "discovery/prompt.js",
+      "specifier": "./prompt.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "discovery/providers.js",
+      "specifier": "./providers.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "discovery/search.js",
+      "specifier": "./search.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "execution/files.js",
+      "specifier": "../execution/files.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "kernel/result-lifecycle.js",
+      "specifier": "../kernel/result-lifecycle.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "lifecycle/contain.js",
+      "specifier": "../lifecycle/contain.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "lifecycle/invocations.js",
+      "specifier": "../lifecycle/invocations.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "projections/native/runtime.js",
+      "specifier": "../projections/native/runtime.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "publication/ownership.js",
+      "specifier": "../publication/ownership.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "publication/presentation.js",
+      "specifier": "../publication/presentation.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "publication/providers.js",
+      "specifier": "../publication/providers.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "../publication/publication-ledger.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "publication/reentry.js",
+      "specifier": "../publication/reentry.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "publication/scope-owner.js",
+      "specifier": "../publication/scope-owner.js"
+    },
+    {
+      "from": "discovery/controller.js",
+      "to": "publication/surface.js",
+      "specifier": "../publication/surface.js"
+    },
+    {
+      "from": "discovery/index.js",
+      "to": "consumer/registry.js",
+      "specifier": "../consumer/registry.js"
+    },
+    {
+      "from": "discovery/index.js",
+      "to": "discovery/controller.js",
+      "specifier": "./controller.js"
+    },
+    {
+      "from": "discovery/index.js",
+      "to": "presets/defaults.js",
+      "specifier": "../presets/defaults.js"
+    },
+    {
+      "from": "discovery/index.js",
+      "to": "presets/detect.js",
+      "specifier": "../presets/detect.js"
+    },
+    {
+      "from": "discovery/index.js",
+      "to": "presets/registry.js",
+      "specifier": "../presets/registry.js"
+    },
+    {
+      "from": "discovery/index.js",
+      "to": "settings/legacy.js",
+      "specifier": "../settings/legacy.js"
+    },
+    {
+      "from": "discovery/observations.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../adapter/dsh/root.js"
+    },
+    {
+      "from": "discovery/prompt.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../capabilities/registry.js"
+    },
+    {
+      "from": "discovery/prompt.js",
+      "to": "discovery/ranking.js",
+      "specifier": "./ranking.js"
+    },
+    {
+      "from": "discovery/prompt.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "discovery/providers.js",
+      "to": "adapter/dsh/host.js",
+      "specifier": "../adapter/dsh/host.js"
+    },
+    {
+      "from": "discovery/providers.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../adapter/dsh/root.js"
+    },
+    {
+      "from": "discovery/search.js",
+      "to": "capabilities/discovery.js",
+      "specifier": "../capabilities/discovery.js"
+    },
+    {
+      "from": "discovery/search.js",
+      "to": "compat/alias.js",
+      "specifier": "../compat/alias.js"
+    },
+    {
+      "from": "discovery/search.js",
+      "to": "discovery/ranking.js",
+      "specifier": "./ranking.js"
+    },
+    {
+      "from": "discovery/search.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "disk-config.js",
+      "to": "config-error.js",
+      "specifier": "./config-error.js"
+    },
+    {
+      "from": "disk/ownership.js",
+      "to": "disk-config.js",
+      "specifier": "../disk-config.js"
+    },
+    {
+      "from": "disk/status.js",
+      "to": "bash-ipc.js",
+      "specifier": "../bash-ipc.js"
+    },
+    {
+      "from": "disk/status.js",
+      "to": "disk/measure.js",
+      "specifier": "./measure.js"
+    },
+    {
+      "from": "disk/status.js",
+      "to": "disk/ownership.js",
+      "specifier": "./ownership.js"
+    },
+    {
+      "from": "disk/status.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "execution/batch-advice.js",
+      "to": "execution/boundary.js",
+      "specifier": "./boundary.js"
+    },
+    {
+      "from": "execution/capability-cache.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../adapter/dsh/root.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "adapter/dsh/working-directory.js",
+      "specifier": "../adapter/dsh/working-directory.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "authority-paths.js",
+      "specifier": "../authority-paths.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "capabilities/arguments.js",
+      "specifier": "../capabilities/arguments.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "credential-policy.js",
+      "specifier": "../credential-policy.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "execution/boundary.js",
+      "specifier": "./boundary.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "execution/next-step.js",
+      "specifier": "./next-step.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "execution/protocol.js",
+      "specifier": "./protocol.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "execution/read-files.js",
+      "specifier": "./read-files.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "execution/resident-client.js",
+      "specifier": "./resident-client.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "execution/runtime.js",
+      "specifier": "./runtime.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "execution/settlement.js",
+      "specifier": "./settlement.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "execution/spill.js",
+      "specifier": "./spill.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "execution/wsl-worker.js",
+      "specifier": "./wsl-worker.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "kernel/call-budget.js",
+      "specifier": "../kernel/call-budget.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "kernel/result-lifecycle.js",
+      "specifier": "../kernel/result-lifecycle.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "kernel/result-storage.js",
+      "specifier": "../kernel/result-storage.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "kernel/tool-usage.js",
+      "specifier": "../kernel/tool-usage.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "lifecycle/invocations.js",
+      "specifier": "../lifecycle/invocations.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "permissions.js",
+      "specifier": "../permissions.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "execution/files.js",
+      "to": "session-temp.js",
+      "specifier": "../session-temp.js"
+    },
+    {
+      "from": "execution/host-smoke.js",
+      "to": "execution/protocol.js",
+      "specifier": "./protocol.js"
+    },
+    {
+      "from": "execution/host-smoke.js",
+      "to": "execution/runtime.js",
+      "specifier": "./runtime.js"
+    },
+    {
+      "from": "execution/host-smoke.js",
+      "to": "execution/service-spawner.js",
+      "specifier": "./service-spawner.js"
+    },
+    {
+      "from": "execution/host-smoke.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../adapter/dsh/root.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "authority-paths.js",
+      "specifier": "../authority-paths.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "credential-policy.js",
+      "specifier": "../credential-policy.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "execution/batch-advice.js",
+      "specifier": "./batch-advice.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "execution/boundary.js",
+      "specifier": "./boundary.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "execution/call-effects.js",
+      "specifier": "./call-effects.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "execution/next-step.js",
+      "specifier": "./next-step.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "execution/protocol.js",
+      "specifier": "./protocol.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "execution/resident-client.js",
+      "specifier": "./resident-client.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "execution/runtime.js",
+      "specifier": "./runtime.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "kernel/call-budget.js",
+      "specifier": "../kernel/call-budget.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "kernel/result-lifecycle.js",
+      "specifier": "../kernel/result-lifecycle.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "kernel/result-storage.js",
+      "specifier": "../kernel/result-storage.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "lifecycle/invocations.js",
+      "specifier": "../lifecycle/invocations.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "permissions.js",
+      "specifier": "../permissions.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "session-temp.js",
+      "specifier": "../session-temp.js"
+    },
+    {
+      "from": "execution/jobs.js",
+      "to": "workspace-preparation.js",
+      "specifier": "../workspace-preparation.js"
+    },
+    {
+      "from": "execution/monitored.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../capabilities/registry.js"
+    },
+    {
+      "from": "execution/monitored.js",
+      "to": "execution/boundary.js",
+      "specifier": "./boundary.js"
+    },
+    {
+      "from": "execution/monitored.js",
+      "to": "execution/files.js",
+      "specifier": "./files.js"
+    },
+    {
+      "from": "execution/monitored.js",
+      "to": "execution/jobs.js",
+      "specifier": "./jobs.js"
+    },
+    {
+      "from": "execution/monitored.js",
+      "to": "kernel/tool-usage.js",
+      "specifier": "../kernel/tool-usage.js"
+    },
+    {
+      "from": "execution/monitored.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "execution/monitored.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "../publication/publication-ledger.js"
+    },
+    {
+      "from": "execution/parent-smoke.js",
+      "to": "execution/runtime.js",
+      "specifier": "./runtime.js"
+    },
+    {
+      "from": "execution/parent-smoke.js",
+      "to": "execution/service-spawner.js",
+      "specifier": "./service-spawner.js"
+    },
+    {
+      "from": "execution/parent-smoke.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "execution/protocol.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "execution/resident-client.js",
+      "to": "execution/capability-cache.js",
+      "specifier": "./capability-cache.js"
+    },
+    {
+      "from": "execution/resident-client.js",
+      "to": "execution/resident-health.js",
+      "specifier": "./resident-health.js"
+    },
+    {
+      "from": "execution/resident-client.js",
+      "to": "execution/resident.js",
+      "specifier": "./resident.js"
+    },
+    {
+      "from": "execution/resident-client.js",
+      "to": "execution/service-spawner.js",
+      "specifier": "./service-spawner.js"
+    },
+    {
+      "from": "execution/resident-client.js",
+      "to": "execution/spawn-trace.js",
+      "specifier": "./spawn-trace.js"
+    },
+    {
+      "from": "execution/resident-client.js",
+      "to": "execution/transport.js",
+      "specifier": "./transport.js"
+    },
+    {
+      "from": "execution/resident-health.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "execution/resident.js",
+      "to": "execution/boundary.js",
+      "specifier": "./boundary.js"
+    },
+    {
+      "from": "execution/runtime.js",
+      "to": "execution/provenance.js",
+      "specifier": "./provenance.js"
+    },
+    {
+      "from": "execution/spawn-trace.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "execution/spill.js",
+      "to": "projections/native/render.js",
+      "specifier": "../projections/native/render.js"
+    },
+    {
+      "from": "execution/spill.js",
+      "to": "session-temp.js",
+      "specifier": "../session-temp.js"
+    },
+    {
+      "from": "execution/transport.js",
+      "to": "execution/boundary.js",
+      "specifier": "./boundary.js"
+    },
+    {
+      "from": "execution/transport.js",
+      "to": "execution/spawn-trace.js",
+      "specifier": "./spawn-trace.js"
+    },
+    {
+      "from": "execution/wsl-paths.js",
+      "to": "execution/boundary.js",
+      "specifier": "./boundary.js"
+    },
+    {
+      "from": "execution/wsl-worker.js",
+      "to": "execution/boundary.js",
+      "specifier": "./boundary.js"
+    },
+    {
+      "from": "execution/wsl-worker.js",
+      "to": "execution/runtime.js",
+      "specifier": "./runtime.js"
+    },
+    {
+      "from": "execution/wsl-worker.js",
+      "to": "execution/transport.js",
+      "specifier": "./transport.js"
+    },
+    {
+      "from": "execution/wsl-worker.js",
+      "to": "execution/wsl-paths.js",
+      "specifier": "./wsl-paths.js"
+    },
+    {
+      "from": "index.js",
+      "to": "adapter/dsh/host-floor.js",
+      "specifier": "./adapter/dsh/host-floor.js"
+    },
+    {
+      "from": "index.js",
+      "to": "components/delivery-gate/index.js",
+      "specifier": "./components/delivery-gate/index.js"
+    },
+    {
+      "from": "index.js",
+      "to": "components/download-guard/index.js",
+      "specifier": "./components/download-guard/index.js"
+    },
+    {
+      "from": "index.js",
+      "to": "components/panel/index.js",
+      "specifier": "./components/panel/index.js"
+    },
+    {
+      "from": "index.js",
+      "to": "components/tui/index.js",
+      "specifier": "./components/tui/index.js"
+    },
+    {
+      "from": "index.js",
+      "to": "config-error.js",
+      "specifier": "./config-error.js"
+    },
+    {
+      "from": "index.js",
+      "to": "config-updates.js",
+      "specifier": "./config-updates.js"
+    },
+    {
+      "from": "index.js",
+      "to": "consumer/gates.js",
+      "specifier": "./consumer/gates.js"
+    },
+    {
+      "from": "index.js",
+      "to": "consumer/options.js",
+      "specifier": "./consumer/options.js"
+    },
+    {
+      "from": "index.js",
+      "to": "delivery-gate/live.js",
+      "specifier": "./delivery-gate/live.js"
+    },
+    {
+      "from": "index.js",
+      "to": "execution/host-smoke.js",
+      "specifier": "./execution/host-smoke.js"
+    },
+    {
+      "from": "index.js",
+      "to": "execution/parent-smoke.js",
+      "specifier": "./execution/parent-smoke.js"
+    },
+    {
+      "from": "index.js",
+      "to": "execution/resident-client.js",
+      "specifier": "./execution/resident-client.js"
+    },
+    {
+      "from": "index.js",
+      "to": "integration/index.js",
+      "specifier": "./integration/index.js"
+    },
+    {
+      "from": "index.js",
+      "to": "kernel/result-cache-gc.js",
+      "specifier": "./kernel/result-cache-gc.js"
+    },
+    {
+      "from": "index.js",
+      "to": "legacy/host.js",
+      "specifier": "./legacy/host.js"
+    },
+    {
+      "from": "index.js",
+      "to": "local/profile.js",
+      "specifier": "./local/profile.js"
+    },
+    {
+      "from": "index.js",
+      "to": "presets/builtin.js",
+      "specifier": "./presets/builtin.js"
+    },
+    {
+      "from": "index.js",
+      "to": "presets/config.js",
+      "specifier": "./presets/config.js"
+    },
+    {
+      "from": "index.js",
+      "to": "presets/ops-ptc/register.js",
+      "specifier": "./presets/ops-ptc/register.js"
+    },
+    {
+      "from": "index.js",
+      "to": "presets/types.js",
+      "specifier": "./presets/types.js"
+    },
+    {
+      "from": "index.js",
+      "to": "settings/config-guard.js",
+      "specifier": "./settings/config-guard.js"
+    },
+    {
+      "from": "index.js",
+      "to": "settings/hot-row.js",
+      "specifier": "./settings/hot-row.js"
+    },
+    {
+      "from": "index.js",
+      "to": "settings/legacy.js",
+      "specifier": "./settings/legacy.js"
+    },
+    {
+      "from": "index.js",
+      "to": "settings/merged.js",
+      "specifier": "./settings/merged.js"
+    },
+    {
+      "from": "index.js",
+      "to": "settings/runtime-host.js",
+      "specifier": "./settings/runtime-host.js"
+    },
+    {
+      "from": "index.js",
+      "to": "shells/resolve.js",
+      "specifier": "./shells/resolve.js"
+    },
+    {
+      "from": "integration/admission-ledger.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "adapter/dsh/runtime-version.js",
+      "specifier": "../adapter/dsh/runtime-version.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "adapter/dsh/tool-registry.js",
+      "specifier": "../adapter/dsh/tool-registry.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "consumer/identity.js",
+      "specifier": "../consumer/identity.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "consumer/registry.js",
+      "specifier": "../consumer/registry.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "discovery/observations.js",
+      "specifier": "../discovery/observations.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "discovery/providers.js",
+      "specifier": "../discovery/providers.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "execution/files.js",
+      "specifier": "../execution/files.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "integration/receipts.js",
+      "specifier": "./receipts.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "lifecycle/contain.js",
+      "specifier": "../lifecycle/contain.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "presets/detect.js",
+      "specifier": "../presets/detect.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "presets/registry.js",
+      "specifier": "../presets/registry.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "ptc/disclosure.js",
+      "specifier": "../ptc/disclosure.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "publication/ownership.js",
+      "specifier": "../publication/ownership.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "publication/presentation.js",
+      "specifier": "../publication/presentation.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "publication/reentry.js",
+      "specifier": "../publication/reentry.js"
+    },
+    {
+      "from": "integration/diagnostics.js",
+      "to": "shells.js",
+      "specifier": "../shells.js"
+    },
+    {
+      "from": "integration/index.js",
+      "to": "consumer/mount.js",
+      "specifier": "../consumer/mount.js"
+    },
+    {
+      "from": "integration/index.js",
+      "to": "consumer/options.js",
+      "specifier": "../consumer/options.js"
+    },
+    {
+      "from": "integration/index.js",
+      "to": "consumer/registry.js",
+      "specifier": "../consumer/registry.js"
+    },
+    {
+      "from": "integration/index.js",
+      "to": "consumer/replacements.js",
+      "specifier": "../consumer/replacements.js"
+    },
+    {
+      "from": "integration/index.js",
+      "to": "discovery/providers.js",
+      "specifier": "../discovery/providers.js"
+    },
+    {
+      "from": "integration/index.js",
+      "to": "integration/diagnostics.js",
+      "specifier": "./diagnostics.js"
+    },
+    {
+      "from": "integration/index.js",
+      "to": "presets/detect.js",
+      "specifier": "../presets/detect.js"
+    },
+    {
+      "from": "integration/index.js",
+      "to": "presets/registry.js",
+      "specifier": "../presets/registry.js"
+    },
+    {
+      "from": "kernel/result-cache-gc.js",
+      "to": "kernel/result-cleanup-registry.js",
+      "specifier": "./result-cleanup-registry.js"
+    },
+    {
+      "from": "kernel/result-lifecycle.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../adapter/dsh/root.js"
+    },
+    {
+      "from": "kernel/result-lifecycle.js",
+      "to": "kernel/call-budget.js",
+      "specifier": "./call-budget.js"
+    },
+    {
+      "from": "kernel/result-lifecycle.js",
+      "to": "kernel/result-cache-gc.js",
+      "specifier": "./result-cache-gc.js"
+    },
+    {
+      "from": "kernel/result-lifecycle.js",
+      "to": "kernel/result-cleanup-registry.js",
+      "specifier": "./result-cleanup-registry.js"
+    },
+    {
+      "from": "kernel/result-lifecycle.js",
+      "to": "lifecycle/contain.js",
+      "specifier": "../lifecycle/contain.js"
+    },
+    {
+      "from": "kernel/result-lifecycle.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "../publication/publication-ledger.js"
+    },
+    {
+      "from": "kernel/result-storage.js",
+      "to": "adapter/dsh/host-capabilities.js",
+      "specifier": "../adapter/dsh/host-capabilities.js"
+    },
+    {
+      "from": "kernel/result-storage.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../adapter/dsh/root.js"
+    },
+    {
+      "from": "kernel/result-storage.js",
+      "to": "authority-paths.js",
+      "specifier": "../authority-paths.js"
+    },
+    {
+      "from": "kernel/result-storage.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../capabilities/registry.js"
+    },
+    {
+      "from": "kernel/result-storage.js",
+      "to": "execution/protocol.js",
+      "specifier": "../execution/protocol.js"
+    },
+    {
+      "from": "kernel/result-storage.js",
+      "to": "kernel/result-cleanup-registry.js",
+      "specifier": "./result-cleanup-registry.js"
+    },
+    {
+      "from": "kernel/result-storage.js",
+      "to": "kernel/result-lifecycle.js",
+      "specifier": "./result-lifecycle.js"
+    },
+    {
+      "from": "kernel/result-storage.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "kernel/result-storage.js",
+      "to": "workspace-preparation.js",
+      "specifier": "../workspace-preparation.js"
+    },
+    {
+      "from": "kernel/tool-usage.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../capabilities/registry.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "config-updates.js",
+      "specifier": "../config-updates.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "config.js",
+      "specifier": "../config.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "execution/runtime.js",
+      "specifier": "../execution/runtime.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "kernel/result-lifecycle.js",
+      "specifier": "../kernel/result-lifecycle.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "lifecycle/contain.js",
+      "specifier": "../lifecycle/contain.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "projections/native/runtime.js",
+      "specifier": "../projections/native/runtime.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "../publication/publication-ledger.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "publication/reentry.js",
+      "specifier": "../publication/reentry.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "publication/surface.js",
+      "specifier": "../publication/surface.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "session-shells.js",
+      "specifier": "../session-shells.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "shells.js",
+      "specifier": "../shells.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "shells/spill-retention-runtime.js",
+      "specifier": "../shells/spill-retention-runtime.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "shells/spill-retention.js",
+      "specifier": "../shells/spill-retention.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "teardown.js",
+      "specifier": "../teardown.js"
+    },
+    {
+      "from": "legacy/host.js",
+      "to": "workspace-preparation.js",
+      "specifier": "../workspace-preparation.js"
+    },
+    {
+      "from": "niubash/runtime.js",
+      "to": "cli/niubash-payload.js",
+      "specifier": "../cli/niubash-payload.js"
+    },
+    {
+      "from": "niubash/runtime.js",
+      "to": "niubash/faces.js",
+      "specifier": "./faces.js"
+    },
+    {
+      "from": "niubash/runtime.js",
+      "to": "niubash/prepared-cache.js",
+      "specifier": "./prepared-cache.js"
+    },
+    {
+      "from": "niubash/runtime.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "official-tool-catalog.js",
+      "to": "capabilities/replacements.js",
+      "specifier": "./capabilities/replacements.js"
+    },
+    {
+      "from": "official-tool-catalog.js",
+      "to": "policy.js",
+      "specifier": "./policy.js"
+    },
+    {
+      "from": "official-tool-config.js",
+      "to": "config-error.js",
+      "specifier": "./config-error.js"
+    },
+    {
+      "from": "official-tool-config.js",
+      "to": "official-tool-catalog.js",
+      "specifier": "./official-tool-catalog.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "adapter/dsh/host-capabilities.js",
+      "specifier": "./adapter/dsh/host-capabilities.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "adapter/dsh/tool-registry.js",
+      "specifier": "./adapter/dsh/tool-registry.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "config.js",
+      "specifier": "./config.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "integration/admission-ledger.js",
+      "specifier": "./integration/admission-ledger.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "lifecycle/contain.js",
+      "specifier": "./lifecycle/contain.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "official-tool-catalog.js",
+      "specifier": "./official-tool-catalog.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "publication/change-batch.js",
+      "specifier": "./publication/change-batch.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "publication/deferred.js",
+      "specifier": "./publication/deferred.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "publication/presentation.js",
+      "specifier": "./publication/presentation.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "publication/providers.js",
+      "specifier": "./publication/providers.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "./publication/publication-ledger.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "publication/reentry.js",
+      "specifier": "./publication/reentry.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "publication/registrar.js",
+      "specifier": "./publication/registrar.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "publication/surface.js",
+      "specifier": "./publication/surface.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "settings/legacy.js",
+      "specifier": "./settings/legacy.js"
+    },
+    {
+      "from": "official-tool-hiding.js",
+      "to": "teardown.js",
+      "specifier": "./teardown.js"
+    },
+    {
+      "from": "panel/collect.js",
+      "to": "panel/activity.js",
+      "specifier": "./activity.js"
+    },
+    {
+      "from": "panel/collect.js",
+      "to": "panel/config.js",
+      "specifier": "./config.js"
+    },
+    {
+      "from": "panel/collect.js",
+      "to": "panel/events.js",
+      "specifier": "./events.js"
+    },
+    {
+      "from": "panel/collect.js",
+      "to": "panel/fold.js",
+      "specifier": "./fold.js"
+    },
+    {
+      "from": "panel/collect.js",
+      "to": "panel/render.js",
+      "specifier": "./render.js"
+    },
+    {
+      "from": "panel/collect.js",
+      "to": "panel/types.js",
+      "specifier": "./types.js"
+    },
+    {
+      "from": "panel/config.js",
+      "to": "panel/types.js",
+      "specifier": "./types.js"
+    },
+    {
+      "from": "panel/config.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "panel/events.js",
+      "to": "panel/config.js",
+      "specifier": "./config.js"
+    },
+    {
+      "from": "panel/events.js",
+      "to": "panel/types.js",
+      "specifier": "./types.js"
+    },
+    {
+      "from": "panel/fold.js",
+      "to": "panel/config.js",
+      "specifier": "./config.js"
+    },
+    {
+      "from": "panel/fold.js",
+      "to": "panel/types.js",
+      "specifier": "./types.js"
+    },
+    {
+      "from": "policy.js",
+      "to": "capabilities/registry.js",
+      "specifier": "./capabilities/registry.js"
+    },
+    {
+      "from": "presets/builtin.js",
+      "to": "consumer/mount.js",
+      "specifier": "../consumer/mount.js"
+    },
+    {
+      "from": "presets/builtin.js",
+      "to": "consumer/registry.js",
+      "specifier": "../consumer/registry.js"
+    },
+    {
+      "from": "presets/builtin.js",
+      "to": "consumer/replacements.js",
+      "specifier": "../consumer/replacements.js"
+    },
+    {
+      "from": "presets/builtin.js",
+      "to": "discovery/config.js",
+      "specifier": "../discovery/config.js"
+    },
+    {
+      "from": "presets/builtin.js",
+      "to": "presets/config.js",
+      "specifier": "./config.js"
+    },
+    {
+      "from": "presets/builtin.js",
+      "to": "presets/defaults.js",
+      "specifier": "./defaults.js"
+    },
+    {
+      "from": "presets/builtin.js",
+      "to": "presets/detect.js",
+      "specifier": "./detect.js"
+    },
+    {
+      "from": "presets/builtin.js",
+      "to": "presets/registry.js",
+      "specifier": "./registry.js"
+    },
+    {
+      "from": "presets/config.js",
+      "to": "config-error.js",
+      "specifier": "../config-error.js"
+    },
+    {
+      "from": "presets/config.js",
+      "to": "config.js",
+      "specifier": "../config.js"
+    },
+    {
+      "from": "presets/config.js",
+      "to": "local/profile.js",
+      "specifier": "../local/profile.js"
+    },
+    {
+      "from": "presets/config.js",
+      "to": "ptc/config.js",
+      "specifier": "../ptc/config.js"
+    },
+    {
+      "from": "presets/config.js",
+      "to": "settings/schema.js",
+      "specifier": "../settings/schema.js"
+    },
+    {
+      "from": "presets/defaults.js",
+      "to": "capabilities/profiles.js",
+      "specifier": "../capabilities/profiles.js"
+    },
+    {
+      "from": "presets/defaults.js",
+      "to": "local/profile.js",
+      "specifier": "../local/profile.js"
+    },
+    {
+      "from": "presets/defaults.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "presets/detect.js",
+      "to": "consumer/identity.js",
+      "specifier": "../consumer/identity.js"
+    },
+    {
+      "from": "presets/detect.js",
+      "to": "presets/types.js",
+      "specifier": "./types.js"
+    },
+    {
+      "from": "presets/ops-ptc/register.js",
+      "to": "adapter/dsh/host.js",
+      "specifier": "../../adapter/dsh/host.js"
+    },
+    {
+      "from": "presets/preset-source.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "presets/registry.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../adapter/dsh/root.js"
+    },
+    {
+      "from": "presets/types.js",
+      "to": "local/profile.js",
+      "specifier": "../local/profile.js"
+    },
+    {
+      "from": "profile-install.js",
+      "to": "execution/runtime.js",
+      "specifier": "./execution/runtime.js"
+    },
+    {
+      "from": "profile-install.js",
+      "to": "local/profile.js",
+      "specifier": "./local/profile.js"
+    },
+    {
+      "from": "profile-install.js",
+      "to": "paths.js",
+      "specifier": "./paths.js"
+    },
+    {
+      "from": "projections/canonical-output.js",
+      "to": "projections/ptc/outcome.js",
+      "specifier": "./ptc/outcome.js"
+    },
+    {
+      "from": "projections/canonical-output.js",
+      "to": "projections/ptc/schema.js",
+      "specifier": "./ptc/schema.js"
+    },
+    {
+      "from": "projections/native/contract.js",
+      "to": "capabilities/arguments.js",
+      "specifier": "../../capabilities/arguments.js"
+    },
+    {
+      "from": "projections/native/contract.js",
+      "to": "capabilities/file.js",
+      "specifier": "../../capabilities/file.js"
+    },
+    {
+      "from": "projections/native/contract.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../../capabilities/registry.js"
+    },
+    {
+      "from": "projections/native/contract.js",
+      "to": "kernel/presentation-outcome.js",
+      "specifier": "../../kernel/presentation-outcome.js"
+    },
+    {
+      "from": "projections/native/contract.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "projections/native/contract.js",
+      "to": "projections/native/render.js",
+      "specifier": "./render.js"
+    },
+    {
+      "from": "projections/native/ranges.js",
+      "to": "projections/native/line-encoding.js",
+      "specifier": "./line-encoding.js"
+    },
+    {
+      "from": "projections/native/read-dedup.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../../capabilities/registry.js"
+    },
+    {
+      "from": "projections/native/read-dedup.js",
+      "to": "lifecycle/contain.js",
+      "specifier": "../../lifecycle/contain.js"
+    },
+    {
+      "from": "projections/native/read-dedup.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "projections/native/read-dedup.js",
+      "to": "projections/native/read-evidence.js",
+      "specifier": "./read-evidence.js"
+    },
+    {
+      "from": "projections/native/read-dedup.js",
+      "to": "projections/native/read-observation.js",
+      "specifier": "./read-observation.js"
+    },
+    {
+      "from": "projections/native/read-evidence.js",
+      "to": "projections/native/read-observation.js",
+      "specifier": "./read-observation.js"
+    },
+    {
+      "from": "projections/native/read-observation.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "projections/native/render.js",
+      "to": "capabilities/documents.js",
+      "specifier": "../../capabilities/documents.js"
+    },
+    {
+      "from": "projections/native/render.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../../capabilities/registry.js"
+    },
+    {
+      "from": "projections/native/render.js",
+      "to": "kernel/errors.js",
+      "specifier": "../../kernel/errors.js"
+    },
+    {
+      "from": "projections/native/render.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "projections/native/render.js",
+      "to": "projections/delivery-stats.js",
+      "specifier": "../delivery-stats.js"
+    },
+    {
+      "from": "projections/native/render.js",
+      "to": "projections/native/documents.js",
+      "specifier": "./documents.js"
+    },
+    {
+      "from": "projections/native/render.js",
+      "to": "projections/native/line-encoding.js",
+      "specifier": "./line-encoding.js"
+    },
+    {
+      "from": "projections/native/render.js",
+      "to": "projections/native/ranges.js",
+      "specifier": "./ranges.js"
+    },
+    {
+      "from": "projections/native/render.js",
+      "to": "projections/native/result-render.js",
+      "specifier": "./result-render.js"
+    },
+    {
+      "from": "projections/native/result.js",
+      "to": "adapter/dsh/working-directory.js",
+      "specifier": "../../adapter/dsh/working-directory.js"
+    },
+    {
+      "from": "projections/native/result.js",
+      "to": "capabilities/ptc.js",
+      "specifier": "../../capabilities/ptc.js"
+    },
+    {
+      "from": "projections/native/result.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../../capabilities/registry.js"
+    },
+    {
+      "from": "projections/native/result.js",
+      "to": "execution/jobs.js",
+      "specifier": "../../execution/jobs.js"
+    },
+    {
+      "from": "projections/native/result.js",
+      "to": "kernel/presentation-outcome.js",
+      "specifier": "../../kernel/presentation-outcome.js"
+    },
+    {
+      "from": "projections/native/result.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "projections/native/result.js",
+      "to": "projections/native/render.js",
+      "specifier": "./render.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../../adapter/dsh/root.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../../capabilities/registry.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "execution/files.js",
+      "specifier": "../../execution/files.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "execution/protocol.js",
+      "specifier": "../../execution/protocol.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "lifecycle/invocations.js",
+      "specifier": "../../lifecycle/invocations.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "projections/canonical-output.js",
+      "specifier": "../canonical-output.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "projections/native/contract.js",
+      "specifier": "./contract.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "projections/native/read-dedup.js",
+      "specifier": "./read-dedup.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "projections/native/result.js",
+      "specifier": "./result.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "publication/providers.js",
+      "specifier": "../../publication/providers.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "../../publication/publication-ledger.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "publication/reentry.js",
+      "specifier": "../../publication/reentry.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "publication/result-admission.js",
+      "specifier": "../../publication/result-admission.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "publication/surface.js",
+      "specifier": "../../publication/surface.js"
+    },
+    {
+      "from": "projections/native/runtime.js",
+      "to": "teardown.js",
+      "specifier": "../../teardown.js"
+    },
+    {
+      "from": "projections/ptc/canonical-schema.js",
+      "to": "capabilities/documents.js",
+      "specifier": "../../capabilities/documents.js"
+    },
+    {
+      "from": "projections/ptc/canonical-schema.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../../capabilities/registry.js"
+    },
+    {
+      "from": "projections/ptc/canonical-schema.js",
+      "to": "capabilities/result.js",
+      "specifier": "../../capabilities/result.js"
+    },
+    {
+      "from": "projections/ptc/canonical-schema.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "projections/ptc/continuation.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../../capabilities/registry.js"
+    },
+    {
+      "from": "projections/ptc/contract.js",
+      "to": "capabilities/ptc.js",
+      "specifier": "../../capabilities/ptc.js"
+    },
+    {
+      "from": "projections/ptc/contract.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../../capabilities/registry.js"
+    },
+    {
+      "from": "projections/ptc/contract.js",
+      "to": "execution/protocol.js",
+      "specifier": "../../execution/protocol.js"
+    },
+    {
+      "from": "projections/ptc/contract.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "projections/ptc/contract.js",
+      "to": "projections/ptc/canonical-schema.js",
+      "specifier": "./canonical-schema.js"
+    },
+    {
+      "from": "projections/ptc/contract.js",
+      "to": "projections/ptc/outcome.js",
+      "specifier": "./outcome.js"
+    },
+    {
+      "from": "projections/ptc/contract.js",
+      "to": "projections/ptc/schema.js",
+      "specifier": "./schema.js"
+    },
+    {
+      "from": "projections/ptc/directory.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "projections/ptc/discovery.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "projections/ptc/discovery.js",
+      "to": "projections/ptc/outcome.js",
+      "specifier": "./outcome.js"
+    },
+    {
+      "from": "projections/ptc/discovery.js",
+      "to": "ptc/tool-index.js",
+      "specifier": "../../ptc/tool-index.js"
+    },
+    {
+      "from": "projections/ptc/loader.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../../capabilities/registry.js"
+    },
+    {
+      "from": "projections/ptc/loader.js",
+      "to": "capabilities/sdk.js",
+      "specifier": "../../capabilities/sdk.js"
+    },
+    {
+      "from": "projections/ptc/loader.js",
+      "to": "compat/alias.js",
+      "specifier": "../../compat/alias.js"
+    },
+    {
+      "from": "projections/ptc/loader.js",
+      "to": "execution/boundary.js",
+      "specifier": "../../execution/boundary.js"
+    },
+    {
+      "from": "projections/ptc/loader.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "projections/ptc/loader.js",
+      "to": "projections/ptc/outcome.js",
+      "specifier": "./outcome.js"
+    },
+    {
+      "from": "projections/ptc/loader.js",
+      "to": "projections/ptc/schema.js",
+      "specifier": "./schema.js"
+    },
+    {
+      "from": "projections/ptc/next-step.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "projections/ptc/next-step.js",
+      "to": "projections/ptc/continuation.js",
+      "specifier": "./continuation.js"
+    },
+    {
+      "from": "projections/ptc/outcome.js",
+      "to": "kernel/errors.js",
+      "specifier": "../../kernel/errors.js"
+    },
+    {
+      "from": "projections/ptc/outcome.js",
+      "to": "projections/delivery-stats.js",
+      "specifier": "../delivery-stats.js"
+    },
+    {
+      "from": "projections/ptc/outcome.js",
+      "to": "projections/ptc/continuation.js",
+      "specifier": "./continuation.js"
+    },
+    {
+      "from": "projections/ptc/outcome.js",
+      "to": "projections/ptc/next-step.js",
+      "specifier": "./next-step.js"
+    },
+    {
+      "from": "projections/ptc/tool-info.js",
+      "to": "policy.js",
+      "specifier": "../../policy.js"
+    },
+    {
+      "from": "projections/ptc/tool-info.js",
+      "to": "projections/ptc/outcome.js",
+      "specifier": "./outcome.js"
+    },
+    {
+      "from": "projections/ptc/tool-info.js",
+      "to": "ptc/tool-index.js",
+      "specifier": "../../ptc/tool-index.js"
+    },
+    {
+      "from": "prompt-injection/index.js",
+      "to": "adapter/dsh/host.js",
+      "specifier": "../adapter/dsh/host.js"
+    },
+    {
+      "from": "prompt-injection/index.js",
+      "to": "prompt-injection/types.js",
+      "specifier": "./types.js"
+    },
+    {
+      "from": "prompt-injection/index.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "../publication/publication-ledger.js"
+    },
+    {
+      "from": "ptc/batching-guidance.js",
+      "to": "ptc/shell-file-work.js",
+      "specifier": "./shell-file-work.js"
+    },
+    {
+      "from": "ptc/config.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../capabilities/registry.js"
+    },
+    {
+      "from": "ptc/config.js",
+      "to": "compat/alias.js",
+      "specifier": "../compat/alias.js"
+    },
+    {
+      "from": "ptc/config.js",
+      "to": "config-error.js",
+      "specifier": "../config-error.js"
+    },
+    {
+      "from": "ptc/config.js",
+      "to": "execution/protocol.js",
+      "specifier": "../execution/protocol.js"
+    },
+    {
+      "from": "ptc/disclosure.js",
+      "to": "ptc/config.js",
+      "specifier": "./config.js"
+    },
+    {
+      "from": "ptc/latch-log.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "ptc/lesson-latch.js",
+      "to": "ptc/batching-guidance.js",
+      "specifier": "./batching-guidance.js"
+    },
+    {
+      "from": "ptc/ownership.js",
+      "to": "publication/ownership.js",
+      "specifier": "../publication/ownership.js"
+    },
+    {
+      "from": "ptc/quote-check.js",
+      "to": "prompt-injection/index.js",
+      "specifier": "../prompt-injection/index.js"
+    },
+    {
+      "from": "ptc/standing-guidance.js",
+      "to": "prompt-injection/index.js",
+      "specifier": "../prompt-injection/index.js"
+    },
+    {
+      "from": "ptc/standing-guidance.js",
+      "to": "ptc/batching-guidance.js",
+      "specifier": "./batching-guidance.js"
+    },
+    {
+      "from": "ptc/tool-index.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../capabilities/registry.js"
+    },
+    {
+      "from": "ptc/tool-index.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "publication/identity.js",
+      "to": "adapter/dsh/host-capabilities.js",
+      "specifier": "../adapter/dsh/host-capabilities.js"
+    },
+    {
+      "from": "publication/native.js",
+      "to": "adapter/dsh/host-capabilities.js",
+      "specifier": "../adapter/dsh/host-capabilities.js"
+    },
+    {
+      "from": "publication/native.js",
+      "to": "execution/files.js",
+      "specifier": "../execution/files.js"
+    },
+    {
+      "from": "publication/native.js",
+      "to": "kernel/result-lifecycle.js",
+      "specifier": "../kernel/result-lifecycle.js"
+    },
+    {
+      "from": "publication/native.js",
+      "to": "lifecycle/contain.js",
+      "specifier": "../lifecycle/contain.js"
+    },
+    {
+      "from": "publication/native.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "publication/native.js",
+      "to": "projections/native/runtime.js",
+      "specifier": "../projections/native/runtime.js"
+    },
+    {
+      "from": "publication/native.js",
+      "to": "publication/ownership.js",
+      "specifier": "./ownership.js"
+    },
+    {
+      "from": "publication/native.js",
+      "to": "publication/presentation.js",
+      "specifier": "./presentation.js"
+    },
+    {
+      "from": "publication/native.js",
+      "to": "publication/providers.js",
+      "specifier": "./providers.js"
+    },
+    {
+      "from": "publication/native.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "./publication-ledger.js"
+    },
+    {
+      "from": "publication/native.js",
+      "to": "publication/reentry.js",
+      "specifier": "./reentry.js"
+    },
+    {
+      "from": "publication/native.js",
+      "to": "publication/scope-owner.js",
+      "specifier": "./scope-owner.js"
+    },
+    {
+      "from": "publication/native.js",
+      "to": "publication/surface.js",
+      "specifier": "./surface.js"
+    },
+    {
+      "from": "publication/ownership.js",
+      "to": "adapter/dsh/host.js",
+      "specifier": "../adapter/dsh/host.js"
+    },
+    {
+      "from": "publication/ownership.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../adapter/dsh/root.js"
+    },
+    {
+      "from": "publication/providers.js",
+      "to": "adapter/dsh/host.js",
+      "specifier": "../adapter/dsh/host.js"
+    },
+    {
+      "from": "publication/providers.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../adapter/dsh/root.js"
+    },
+    {
+      "from": "publication/providers.js",
+      "to": "adapter/dsh/tool-registry.js",
+      "specifier": "../adapter/dsh/tool-registry.js"
+    },
+    {
+      "from": "publication/providers.js",
+      "to": "publication/changes.js",
+      "specifier": "./changes.js"
+    },
+    {
+      "from": "publication/providers.js",
+      "to": "publication/reentry.js",
+      "specifier": "./reentry.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "adapter/dsh/host-capabilities.js",
+      "specifier": "../adapter/dsh/host-capabilities.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "adapter/dsh/host.js",
+      "specifier": "../adapter/dsh/host.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "capabilities/registry.js",
+      "specifier": "../capabilities/registry.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "execution/jobs.js",
+      "specifier": "../execution/jobs.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "execution/monitored.js",
+      "specifier": "../execution/monitored.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "execution/protocol.js",
+      "specifier": "../execution/protocol.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "kernel/result-lifecycle.js",
+      "specifier": "../kernel/result-lifecycle.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "lifecycle/contain.js",
+      "specifier": "../lifecycle/contain.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "lifecycle/invocations.js",
+      "specifier": "../lifecycle/invocations.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "projections/ptc/contract.js",
+      "specifier": "../projections/ptc/contract.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "projections/ptc/directory.js",
+      "specifier": "../projections/ptc/directory.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "projections/ptc/discovery.js",
+      "specifier": "../projections/ptc/discovery.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "projections/ptc/loader.js",
+      "specifier": "../projections/ptc/loader.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "projections/ptc/tool-info.js",
+      "specifier": "../projections/ptc/tool-info.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "prompt-injection/index.js",
+      "specifier": "../prompt-injection/index.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "ptc/batching-guidance.js",
+      "specifier": "../ptc/batching-guidance.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "ptc/budget.js",
+      "specifier": "../ptc/budget.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "ptc/compression-fold.js",
+      "specifier": "../ptc/compression-fold.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "ptc/config.js",
+      "specifier": "../ptc/config.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "ptc/disclosure.js",
+      "specifier": "../ptc/disclosure.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "ptc/latch-log.js",
+      "specifier": "../ptc/latch-log.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "ptc/lesson-latch.js",
+      "specifier": "../ptc/lesson-latch.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "ptc/missing-api.js",
+      "specifier": "../ptc/missing-api.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "ptc/ownership.js",
+      "specifier": "../ptc/ownership.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "ptc/quote-check.js",
+      "specifier": "../ptc/quote-check.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "ptc/standing-guidance.js",
+      "specifier": "../ptc/standing-guidance.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "ptc/tool-index.js",
+      "specifier": "../ptc/tool-index.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "publication/presentation.js",
+      "specifier": "./presentation.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "./publication-ledger.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "publication/reentry.js",
+      "specifier": "./reentry.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "publication/scope-owner.js",
+      "specifier": "./scope-owner.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "publication/surface.js",
+      "specifier": "./surface.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "settings/legacy.js",
+      "specifier": "../settings/legacy.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "shells/bash-alias.js",
+      "specifier": "../shells/bash-alias.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "workspace-preparation.js",
+      "specifier": "../workspace-preparation.js"
+    },
+    {
+      "from": "publication/publication-ledger.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "publication/reentry.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../adapter/dsh/root.js"
+    },
+    {
+      "from": "publication/reentry.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "./publication-ledger.js"
+    },
+    {
+      "from": "publication/registrar.js",
+      "to": "adapter/dsh/host.js",
+      "specifier": "../adapter/dsh/host.js"
+    },
+    {
+      "from": "publication/registrar.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../adapter/dsh/root.js"
+    },
+    {
+      "from": "publication/registrar.js",
+      "to": "adapter/dsh/tool-registry.js",
+      "specifier": "../adapter/dsh/tool-registry.js"
+    },
+    {
+      "from": "publication/registrar.js",
+      "to": "publication/admission.js",
+      "specifier": "./admission.js"
+    },
+    {
+      "from": "publication/registrar.js",
+      "to": "publication/change-batch.js",
+      "specifier": "./change-batch.js"
+    },
+    {
+      "from": "publication/registrar.js",
+      "to": "publication/deferred.js",
+      "specifier": "./deferred.js"
+    },
+    {
+      "from": "publication/registrar.js",
+      "to": "publication/identity.js",
+      "specifier": "./identity.js"
+    },
+    {
+      "from": "publication/registrar.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "./publication-ledger.js"
+    },
+    {
+      "from": "publication/registrar.js",
+      "to": "publication/reentry.js",
+      "specifier": "./reentry.js"
+    },
+    {
+      "from": "publication/replacements.js",
+      "to": "adapter/dsh/host-capabilities.js",
+      "specifier": "../adapter/dsh/host-capabilities.js"
+    },
+    {
+      "from": "publication/replacements.js",
+      "to": "adapter/dsh/host.js",
+      "specifier": "../adapter/dsh/host.js"
+    },
+    {
+      "from": "publication/replacements.js",
+      "to": "adapter/dsh/tool-registry.js",
+      "specifier": "../adapter/dsh/tool-registry.js"
+    },
+    {
+      "from": "publication/replacements.js",
+      "to": "capabilities/replacements.js",
+      "specifier": "../capabilities/replacements.js"
+    },
+    {
+      "from": "publication/replacements.js",
+      "to": "integration/admission-ledger.js",
+      "specifier": "../integration/admission-ledger.js"
+    },
+    {
+      "from": "publication/replacements.js",
+      "to": "lifecycle/contain.js",
+      "specifier": "../lifecycle/contain.js"
+    },
+    {
+      "from": "publication/replacements.js",
+      "to": "publication/changes.js",
+      "specifier": "./changes.js"
+    },
+    {
+      "from": "publication/replacements.js",
+      "to": "publication/presentation.js",
+      "specifier": "./presentation.js"
+    },
+    {
+      "from": "publication/replacements.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "./publication-ledger.js"
+    },
+    {
+      "from": "publication/replacements.js",
+      "to": "publication/reentry.js",
+      "specifier": "./reentry.js"
+    },
+    {
+      "from": "publication/replacements.js",
+      "to": "publication/registrar.js",
+      "specifier": "./registrar.js"
+    },
+    {
+      "from": "publication/result-admission.js",
+      "to": "adapter/dsh/root.js",
+      "specifier": "../adapter/dsh/root.js"
+    },
+    {
+      "from": "publication/result-admission.js",
+      "to": "publication/presentation.js",
+      "specifier": "./presentation.js"
+    },
+    {
+      "from": "publication/scope-owner.js",
+      "to": "adapter/dsh/host.js",
+      "specifier": "../adapter/dsh/host.js"
+    },
+    {
+      "from": "publication/scope-owner.js",
+      "to": "execution/protocol.js",
+      "specifier": "../execution/protocol.js"
+    },
+    {
+      "from": "publication/scope-owner.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "publication/scope-owner.js",
+      "to": "projections/native/runtime.js",
+      "specifier": "../projections/native/runtime.js"
+    },
+    {
+      "from": "publication/scope-owner.js",
+      "to": "projections/ptc/contract.js",
+      "specifier": "../projections/ptc/contract.js"
+    },
+    {
+      "from": "publication/scope-owner.js",
+      "to": "publication/registrar.js",
+      "specifier": "./registrar.js"
+    },
+    {
+      "from": "publication/surface.js",
+      "to": "adapter/dsh/tool-registry.js",
+      "specifier": "../adapter/dsh/tool-registry.js"
+    },
+    {
+      "from": "review/cli.js",
+      "to": "review/snapshot.js",
+      "specifier": "./snapshot.js"
+    },
+    {
+      "from": "review/merge.js",
+      "to": "review/process.js",
+      "specifier": "./process.js"
+    },
+    {
+      "from": "review/snapshot.js",
+      "to": "review/merge.js",
+      "specifier": "./merge.js"
+    },
+    {
+      "from": "review/snapshot.js",
+      "to": "review/process.js",
+      "specifier": "./process.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "adapter/dsh/working-directory.js",
+      "specifier": "./adapter/dsh/working-directory.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "execution/runtime.js",
+      "specifier": "./execution/runtime.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "lifecycle/contain.js",
+      "specifier": "./lifecycle/contain.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "permissions.js",
+      "specifier": "./permissions.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "policy.js",
+      "specifier": "./policy.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "publication/changes.js",
+      "specifier": "./publication/changes.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "publication/deferred.js",
+      "specifier": "./publication/deferred.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "./publication/publication-ledger.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "publication/reentry.js",
+      "specifier": "./publication/reentry.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "shells.js",
+      "specifier": "./shells.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "shells/argument-error.js",
+      "specifier": "./shells/argument-error.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "shells/host-tool.js",
+      "specifier": "./shells/host-tool.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "shells/registration-probe.js",
+      "specifier": "./shells/registration-probe.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "shells/session-execution.js",
+      "specifier": "./shells/session-execution.js"
+    },
+    {
+      "from": "session-shells.js",
+      "to": "shells/types.js",
+      "specifier": "./shells/types.js"
+    },
+    {
+      "from": "settings/companion.js",
+      "to": "local/profile.js",
+      "specifier": "../local/profile.js"
+    },
+    {
+      "from": "settings/config-guard.js",
+      "to": "lifecycle/contain.js",
+      "specifier": "../lifecycle/contain.js"
+    },
+    {
+      "from": "settings/config-guard.js",
+      "to": "prompt-injection/index.js",
+      "specifier": "../prompt-injection/index.js"
+    },
+    {
+      "from": "settings/config-guard.js",
+      "to": "publication/publication-ledger.js",
+      "specifier": "../publication/publication-ledger.js"
+    },
+    {
+      "from": "settings/file-config.js",
+      "to": "config.js",
+      "specifier": "../config.js"
+    },
+    {
+      "from": "settings/file-config.js",
+      "to": "settings/schema.js",
+      "specifier": "./schema.js"
+    },
+    {
+      "from": "settings/legacy.js",
+      "to": "local/profile.js",
+      "specifier": "../local/profile.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "config.js",
+      "specifier": "../config.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "delivery-gate/config.js",
+      "specifier": "../delivery-gate/config.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "discovery/config.js",
+      "specifier": "../discovery/config.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "disk/ownership.js",
+      "specifier": "../disk/ownership.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "execution/protocol.js",
+      "specifier": "../execution/protocol.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "local/profile.js",
+      "specifier": "../local/profile.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "panel/collect.js",
+      "specifier": "../panel/collect.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "presets/config.js",
+      "specifier": "../presets/config.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "presets/types.js",
+      "specifier": "../presets/types.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "settings/companion.js",
+      "specifier": "./companion.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "settings/preset-schema.js",
+      "specifier": "./preset-schema.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "settings/presets.js",
+      "specifier": "./presets.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "settings/schema.js",
+      "specifier": "./schema.js"
+    },
+    {
+      "from": "settings/merged.js",
+      "to": "tui/activity.js",
+      "specifier": "../tui/activity.js"
+    },
+    {
+      "from": "settings/preset-schema.js",
+      "to": "settings/schema.js",
+      "specifier": "./schema.js"
+    },
+    {
+      "from": "settings/presets.js",
+      "to": "config-error.js",
+      "specifier": "../config-error.js"
+    },
+    {
+      "from": "settings/presets.js",
+      "to": "consumer/options.js",
+      "specifier": "../consumer/options.js"
+    },
+    {
+      "from": "settings/runtime-actions.js",
+      "to": "cli/niubash-payload.js",
+      "specifier": "../cli/niubash-payload.js"
+    },
+    {
+      "from": "settings/runtime-actions.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "settings/runtime-actions.js",
+      "to": "presets/config.js",
+      "specifier": "../presets/config.js"
+    },
+    {
+      "from": "settings/runtime-actions.js",
+      "to": "presets/types.js",
+      "specifier": "../presets/types.js"
+    },
+    {
+      "from": "settings/runtime-actions.js",
+      "to": "settings/companion.js",
+      "specifier": "./companion.js"
+    },
+    {
+      "from": "settings/runtime-actions.js",
+      "to": "settings/merged.js",
+      "specifier": "./merged.js"
+    },
+    {
+      "from": "settings/runtime-actions.js",
+      "to": "settings/runtime-contract.js",
+      "specifier": "./runtime-contract.js"
+    },
+    {
+      "from": "settings/runtime-actions.js",
+      "to": "shells.js",
+      "specifier": "../shells.js"
+    },
+    {
+      "from": "settings/runtime-actions.js",
+      "to": "shells/manager.js",
+      "specifier": "../shells/manager.js"
+    },
+    {
+      "from": "settings/runtime-actions.js",
+      "to": "shells/pwsh-upgrade.js",
+      "specifier": "../shells/pwsh-upgrade.js"
+    },
+    {
+      "from": "settings/runtime-contract.js",
+      "to": "local/profile.js",
+      "specifier": "../local/profile.js"
+    },
+    {
+      "from": "settings/runtime-host.js",
+      "to": "local/profile.js",
+      "specifier": "../local/profile.js"
+    },
+    {
+      "from": "settings/runtime-host.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "settings/runtime-host.js",
+      "to": "settings/runtime-actions.js",
+      "specifier": "./runtime-actions.js"
+    },
+    {
+      "from": "settings/runtime-host.js",
+      "to": "settings/runtime-contract.js",
+      "specifier": "./runtime-contract.js"
+    },
+    {
+      "from": "settings/tui-config.js",
+      "to": "settings/schema.js",
+      "specifier": "./schema.js"
+    },
+    {
+      "from": "settings/tui-config.js",
+      "to": "tui/activity.js",
+      "specifier": "../tui/activity.js"
+    },
+    {
+      "from": "shells.js",
+      "to": "shells/constants.js",
+      "specifier": "./shells/constants.js"
+    },
+    {
+      "from": "shells.js",
+      "to": "shells/paths.js",
+      "specifier": "./shells/paths.js"
+    },
+    {
+      "from": "shells.js",
+      "to": "shells/pins.js",
+      "specifier": "./shells/pins.js"
+    },
+    {
+      "from": "shells.js",
+      "to": "shells/resolve.js",
+      "specifier": "./shells/resolve.js"
+    },
+    {
+      "from": "shells.js",
+      "to": "shells/tool.js",
+      "specifier": "./shells/tool.js"
+    },
+    {
+      "from": "shells/approval.js",
+      "to": "authority-paths.js",
+      "specifier": "../authority-paths.js"
+    },
+    {
+      "from": "shells/approval.js",
+      "to": "shells/argument-error.js",
+      "specifier": "./argument-error.js"
+    },
+    {
+      "from": "shells/approval.js",
+      "to": "shells/constants.js",
+      "specifier": "./constants.js"
+    },
+    {
+      "from": "shells/constants.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "shells/constants.js",
+      "to": "result-budget.js",
+      "specifier": "../result-budget.js"
+    },
+    {
+      "from": "shells/execution.js",
+      "to": "shells/constants.js",
+      "specifier": "./constants.js"
+    },
+    {
+      "from": "shells/execution.js",
+      "to": "shells/output-tail.js",
+      "specifier": "./output-tail.js"
+    },
+    {
+      "from": "shells/execution.js",
+      "to": "shells/spawn-error.js",
+      "specifier": "./spawn-error.js"
+    },
+    {
+      "from": "shells/execution.js",
+      "to": "shells/spill-ledger.js",
+      "specifier": "./spill-ledger.js"
+    },
+    {
+      "from": "shells/execution.js",
+      "to": "shells/spill-retention-runtime.js",
+      "specifier": "./spill-retention-runtime.js"
+    },
+    {
+      "from": "shells/execution.js",
+      "to": "shells/types.js",
+      "specifier": "./types.js"
+    },
+    {
+      "from": "shells/host-contract.js",
+      "to": "shells/failure.js",
+      "specifier": "./failure.js"
+    },
+    {
+      "from": "shells/host-contract.js",
+      "to": "shells/tool.js",
+      "specifier": "./tool.js"
+    },
+    {
+      "from": "shells/host-tool.js",
+      "to": "shells/approval.js",
+      "specifier": "./approval.js"
+    },
+    {
+      "from": "shells/host-tool.js",
+      "to": "shells/argument-error.js",
+      "specifier": "./argument-error.js"
+    },
+    {
+      "from": "shells/host-tool.js",
+      "to": "shells/constants.js",
+      "specifier": "./constants.js"
+    },
+    {
+      "from": "shells/host-tool.js",
+      "to": "shells/host-contract.js",
+      "specifier": "./host-contract.js"
+    },
+    {
+      "from": "shells/host-tool.js",
+      "to": "shells/jobs.js",
+      "specifier": "./jobs.js"
+    },
+    {
+      "from": "shells/host-tool.js",
+      "to": "shells/json-digest.js",
+      "specifier": "./json-digest.js"
+    },
+    {
+      "from": "shells/host-tool.js",
+      "to": "shells/presentation.js",
+      "specifier": "./presentation.js"
+    },
+    {
+      "from": "shells/host-tool.js",
+      "to": "shells/prompt.js",
+      "specifier": "./prompt.js"
+    },
+    {
+      "from": "shells/host-tool.js",
+      "to": "shells/tool.js",
+      "specifier": "./tool.js"
+    },
+    {
+      "from": "shells/host-tool.js",
+      "to": "shells/types.js",
+      "specifier": "./types.js"
+    },
+    {
+      "from": "shells/job-wait-guidance.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "shells/job-wait-guidance.js",
+      "to": "prompt-injection/index.js",
+      "specifier": "../prompt-injection/index.js"
+    },
+    {
+      "from": "shells/jobs.js",
+      "to": "shells/host-contract.js",
+      "specifier": "./host-contract.js"
+    },
+    {
+      "from": "shells/jobs.js",
+      "to": "shells/types.js",
+      "specifier": "./types.js"
+    },
+    {
+      "from": "shells/json-digest.js",
+      "to": "shells/host-contract.js",
+      "specifier": "./host-contract.js"
+    },
+    {
+      "from": "shells/manager.js",
+      "to": "authority-paths.js",
+      "specifier": "../authority-paths.js"
+    },
+    {
+      "from": "shells/manager.js",
+      "to": "bash-ipc.js",
+      "specifier": "../bash-ipc.js"
+    },
+    {
+      "from": "shells/manager.js",
+      "to": "cli/niubash-payload.js",
+      "specifier": "../cli/niubash-payload.js"
+    },
+    {
+      "from": "shells/manager.js",
+      "to": "niubash/runtime.js",
+      "specifier": "../niubash/runtime.js"
+    },
+    {
+      "from": "shells/manager.js",
+      "to": "niubash/seal.js",
+      "specifier": "../niubash/seal.js"
+    },
+    {
+      "from": "shells/manager.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "shells/manager.js",
+      "to": "shells/paths.js",
+      "specifier": "./paths.js"
+    },
+    {
+      "from": "shells/manager.js",
+      "to": "shells/pins.js",
+      "specifier": "./pins.js"
+    },
+    {
+      "from": "shells/output-tail.js",
+      "to": "result-budget.js",
+      "specifier": "../result-budget.js"
+    },
+    {
+      "from": "shells/paths.js",
+      "to": "shells/pins.js",
+      "specifier": "./pins.js"
+    },
+    {
+      "from": "shells/persistent-bash.js",
+      "to": "execution/resident-health.js",
+      "specifier": "../execution/resident-health.js"
+    },
+    {
+      "from": "shells/persistent-bash.js",
+      "to": "execution/spawn-trace.js",
+      "specifier": "../execution/spawn-trace.js"
+    },
+    {
+      "from": "shells/persistent-bash.js",
+      "to": "shells/persistent-shell.js",
+      "specifier": "./persistent-shell.js"
+    },
+    {
+      "from": "shells/persistent-shell.js",
+      "to": "shells/output-tail.js",
+      "specifier": "./output-tail.js"
+    },
+    {
+      "from": "shells/pinned.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "shells/pinned.js",
+      "to": "shells/paths.js",
+      "specifier": "./paths.js"
+    },
+    {
+      "from": "shells/pinned.js",
+      "to": "shells/pins.js",
+      "specifier": "./pins.js"
+    },
+    {
+      "from": "shells/pins.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "shells/program-pause-guard.js",
+      "to": "shells/job-wait-guidance.js",
+      "specifier": "./job-wait-guidance.js"
+    },
+    {
+      "from": "shells/prompt.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "shells/pwsh-upgrade.js",
+      "to": "shells/types.js",
+      "specifier": "./types.js"
+    },
+    {
+      "from": "shells/registration-probe.js",
+      "to": "adapter/dsh/host-capabilities.js",
+      "specifier": "../adapter/dsh/host-capabilities.js"
+    },
+    {
+      "from": "shells/resident-bash.js",
+      "to": "execution/resident-client.js",
+      "specifier": "../execution/resident-client.js"
+    },
+    {
+      "from": "shells/resident-bash.js",
+      "to": "execution/resident-health.js",
+      "specifier": "../execution/resident-health.js"
+    },
+    {
+      "from": "shells/resident-bash.js",
+      "to": "execution/spawn-trace.js",
+      "specifier": "../execution/spawn-trace.js"
+    },
+    {
+      "from": "shells/resident-bash.js",
+      "to": "result-budget.js",
+      "specifier": "../result-budget.js"
+    },
+    {
+      "from": "shells/resolve.js",
+      "to": "niubash/runtime.js",
+      "specifier": "../niubash/runtime.js"
+    },
+    {
+      "from": "shells/resolve.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "shells/resolve.js",
+      "to": "shells/paths.js",
+      "specifier": "./paths.js"
+    },
+    {
+      "from": "shells/session-execution.js",
+      "to": "authority-paths.js",
+      "specifier": "../authority-paths.js"
+    },
+    {
+      "from": "shells/session-execution.js",
+      "to": "bash-ipc.js",
+      "specifier": "../bash-ipc.js"
+    },
+    {
+      "from": "shells/session-execution.js",
+      "to": "bash-runtime-failure.js",
+      "specifier": "../bash-runtime-failure.js"
+    },
+    {
+      "from": "shells/session-execution.js",
+      "to": "execution/resident-health.js",
+      "specifier": "../execution/resident-health.js"
+    },
+    {
+      "from": "shells/session-execution.js",
+      "to": "niubash/runtime.js",
+      "specifier": "../niubash/runtime.js"
+    },
+    {
+      "from": "shells/session-execution.js",
+      "to": "permissions.js",
+      "specifier": "../permissions.js"
+    },
+    {
+      "from": "shells/session-execution.js",
+      "to": "shells/persistent-bash.js",
+      "specifier": "./persistent-bash.js"
+    },
+    {
+      "from": "shells/session-execution.js",
+      "to": "shells/resident-bash.js",
+      "specifier": "./resident-bash.js"
+    },
+    {
+      "from": "shells/session-execution.js",
+      "to": "shells/run-chain.js",
+      "specifier": "./run-chain.js"
+    },
+    {
+      "from": "shells/session-execution.js",
+      "to": "shells/tool.js",
+      "specifier": "./tool.js"
+    },
+    {
+      "from": "shells/session-execution.js",
+      "to": "workspace-preparation.js",
+      "specifier": "../workspace-preparation.js"
+    },
+    {
+      "from": "shells/spawn-error.js",
+      "to": "shells/paths.js",
+      "specifier": "./paths.js"
+    },
+    {
+      "from": "shells/spawn-error.js",
+      "to": "shells/types.js",
+      "specifier": "./types.js"
+    },
+    {
+      "from": "shells/spill-ledger.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
+      "from": "shells/spill-retention-runtime.js",
+      "to": "shells/spill-ledger.js",
+      "specifier": "./spill-ledger.js"
+    },
+    {
+      "from": "shells/spill-retention-runtime.js",
+      "to": "shells/spill-retention.js",
+      "specifier": "./spill-retention.js"
+    },
+    {
+      "from": "shells/spill-retention.js",
+      "to": "shells/spill-ledger.js",
+      "specifier": "./spill-ledger.js"
+    },
+    {
+      "from": "shells/tool.js",
+      "to": "shells/argument-error.js",
+      "specifier": "./argument-error.js"
+    },
+    {
+      "from": "shells/tool.js",
+      "to": "shells/constants.js",
+      "specifier": "./constants.js"
+    },
+    {
+      "from": "shells/tool.js",
+      "to": "shells/execution.js",
+      "specifier": "./execution.js"
+    },
+    {
+      "from": "shells/tool.js",
+      "to": "shells/prompt.js",
+      "specifier": "./prompt.js"
+    },
+    {
+      "from": "tui/activity.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "tui/activity.js",
+      "to": "projections/ptc/contract.js",
+      "specifier": "../projections/ptc/contract.js"
+    },
+    {
+      "from": "tui/activity.js",
+      "to": "tui/result.js",
+      "specifier": "./result.js"
+    },
+    {
+      "from": "tui/panel.js",
+      "to": "tui/attention.js",
+      "specifier": "./attention.js"
+    },
+    {
+      "from": "tui/result.js",
+      "to": "kernel/presentation-outcome.js",
+      "specifier": "../kernel/presentation-outcome.js"
+    },
+    {
+      "from": "tui/result.js",
+      "to": "policy.js",
+      "specifier": "../policy.js"
+    },
+    {
+      "from": "tui/result.js",
+      "to": "projections/ptc/contract.js",
+      "specifier": "../projections/ptc/contract.js"
+    },
+    {
+      "from": "workspace-preparation.js",
+      "to": "authority-paths.js",
+      "specifier": "./authority-paths.js"
+    },
+    {
+      "from": "workspace-preparation.js",
+      "to": "paths.js",
+      "specifier": "./paths.js"
+    }
+  ],
+  "hubs": {
+    "byIndegree": [
+      {
+        "id": "policy.js",
+        "dir": "(root)",
+        "depth": 4,
+        "layer": "domain",
+        "indegree": 38,
+        "outdegree": 1,
+        "generated": false
+      },
+      {
+        "id": "paths.js",
+        "dir": "(root)",
+        "depth": 0,
+        "layer": "foundation",
+        "indegree": 33,
+        "outdegree": 0,
+        "generated": false
+      },
+      {
+        "id": "capabilities/registry.js",
+        "dir": "capabilities",
+        "depth": 3,
+        "layer": "domain",
+        "indegree": 22,
+        "outdegree": 6,
+        "generated": false
+      },
+      {
+        "id": "publication/publication-ledger.js",
+        "dir": "publication",
+        "depth": 1,
+        "layer": "primitives",
+        "indegree": 18,
+        "outdegree": 1,
+        "generated": false
+      },
+      {
+        "id": "shells/types.js",
+        "dir": "shells",
+        "depth": 0,
+        "layer": "foundation",
+        "indegree": 15,
+        "outdegree": 0,
+        "generated": false
+      },
+      {
+        "id": "adapter/dsh/root.js",
+        "dir": "adapter/dsh",
+        "depth": 0,
+        "layer": "foundation",
+        "indegree": 14,
+        "outdegree": 0,
+        "generated": false
+      },
+      {
+        "id": "local/profile.js",
+        "dir": "local",
+        "depth": 0,
+        "layer": "foundation",
+        "indegree": 14,
+        "outdegree": 0,
+        "generated": false
+      },
+      {
+        "id": "settings/legacy.js",
+        "dir": "settings",
+        "depth": 1,
+        "layer": "primitives",
+        "indegree": 14,
+        "outdegree": 1,
+        "generated": false
+      },
+      {
+        "id": "config.js",
+        "dir": "(root)",
+        "depth": 7,
+        "layer": "surface",
+        "indegree": 13,
+        "outdegree": 4,
+        "generated": false
+      },
+      {
+        "id": "lifecycle/contain.js",
+        "dir": "lifecycle",
+        "depth": 0,
+        "layer": "foundation",
+        "indegree": 13,
+        "outdegree": 0,
+        "generated": false
+      },
+      {
+        "id": "execution/protocol.js",
+        "dir": "execution",
+        "depth": 1,
+        "layer": "primitives",
+        "indegree": 12,
+        "outdegree": 1,
+        "generated": false
+      },
+      {
+        "id": "adapter/dsh/host.js",
+        "dir": "adapter/dsh",
+        "depth": 1,
+        "layer": "primitives",
+        "indegree": 11,
+        "outdegree": 1,
+        "generated": false
+      },
+      {
+        "id": "publication/reentry.js",
+        "dir": "publication",
+        "depth": 2,
+        "layer": "primitives",
+        "indegree": 11,
+        "outdegree": 2,
+        "generated": false
+      },
+      {
+        "id": "settings/schema.js",
+        "dir": "settings",
+        "depth": 0,
+        "layer": "foundation",
+        "indegree": 10,
+        "outdegree": 0,
+        "generated": false
+      },
+      {
+        "id": "config-error.js",
+        "dir": "(root)",
+        "depth": 0,
+        "layer": "foundation",
+        "indegree": 9,
+        "outdegree": 0,
+        "generated": false
+      }
+    ],
+    "byOutdegree": [
+      {
+        "id": "publication/ptc.js",
+        "dir": "publication",
+        "depth": 10,
+        "layer": "surface",
+        "indegree": 2,
+        "outdegree": 36,
+        "generated": false
+      },
+      {
+        "id": "index.js",
+        "dir": "(root)",
+        "depth": 14,
+        "layer": "surface",
+        "indegree": 2,
+        "outdegree": 27,
+        "generated": false
+      },
+      {
+        "id": "discovery/controller.js",
+        "dir": "discovery",
+        "depth": 10,
+        "layer": "surface",
+        "indegree": 2,
+        "outdegree": 23,
+        "generated": false
+      },
+      {
+        "id": "execution/files.js",
+        "dir": "execution",
+        "depth": 7,
+        "layer": "surface",
+        "indegree": 5,
+        "outdegree": 22,
+        "generated": false
+      },
+      {
+        "id": "execution/jobs.js",
+        "dir": "execution",
+        "depth": 6,
+        "layer": "surface",
+        "indegree": 3,
+        "outdegree": 17,
+        "generated": false
+      },
+      {
+        "id": "integration/diagnostics.js",
+        "dir": "integration",
+        "depth": 9,
+        "layer": "surface",
+        "indegree": 1,
+        "outdegree": 17,
+        "generated": false
+      },
+      {
+        "id": "legacy/host.js",
+        "dir": "legacy",
+        "depth": 12,
+        "layer": "surface",
+        "indegree": 1,
+        "outdegree": 17,
+        "generated": false
+      },
+      {
+        "id": "official-tool-hiding.js",
+        "dir": "(root)",
+        "depth": 8,
+        "layer": "surface",
+        "indegree": 1,
+        "outdegree": 16,
+        "generated": false
+      },
+      {
+        "id": "projections/native/runtime.js",
+        "dir": "projections/native",
+        "depth": 8,
+        "layer": "surface",
+        "indegree": 4,
+        "outdegree": 16,
+        "generated": false
+      },
+      {
+        "id": "session-shells.js",
+        "dir": "(root)",
+        "depth": 11,
+        "layer": "surface",
+        "indegree": 2,
+        "outdegree": 15,
+        "generated": false
+      },
+      {
+        "id": "consumer/mount.js",
+        "dir": "consumer",
+        "depth": 12,
+        "layer": "surface",
+        "indegree": 2,
+        "outdegree": 14,
+        "generated": false
+      },
+      {
+        "id": "settings/merged.js",
+        "dir": "settings",
+        "depth": 10,
+        "layer": "surface",
+        "indegree": 3,
+        "outdegree": 14,
+        "generated": false
+      },
+      {
+        "id": "publication/native.js",
+        "dir": "publication",
+        "depth": 10,
+        "layer": "surface",
+        "indegree": 1,
+        "outdegree": 13,
+        "generated": false
+      },
+      {
+        "id": "publication/replacements.js",
+        "dir": "publication",
+        "depth": 4,
+        "layer": "domain",
+        "indegree": 1,
+        "outdegree": 11,
+        "generated": false
+      },
+      {
+        "id": "shells/session-execution.js",
+        "dir": "shells",
+        "depth": 8,
+        "layer": "surface",
+        "indegree": 1,
+        "outdegree": 11,
+        "generated": false
+      }
+    ]
+  },
+  "mutualDirectories": [
+    {
+      "a": "(root)",
+      "b": "shells",
+      "ab": 13,
+      "ba": 19
+    },
+    {
+      "a": "(root)",
+      "b": "execution",
+      "ab": 6,
+      "ba": 18
+    },
+    {
+      "a": "(root)",
+      "b": "publication",
+      "ab": 13,
+      "ba": 5
+    },
+    {
+      "a": "ptc",
+      "b": "publication",
+      "ab": 1,
+      "ba": 12
+    },
+    {
+      "a": "cli",
+      "b": "shells",
+      "ab": 11,
+      "ba": 1
+    },
+    {
+      "a": "(root)",
+      "b": "settings",
+      "ab": 6,
+      "ba": 6
+    },
+    {
+      "a": "consumer",
+      "b": "(root)",
+      "ab": 7,
+      "ba": 2
+    },
+    {
+      "a": "execution",
+      "b": "kernel",
+      "ab": 8,
+      "ba": 1
+    },
+    {
+      "a": "(root)",
+      "b": "legacy",
+      "ab": 1,
+      "ba": 7
+    },
+    {
+      "a": "(root)",
+      "b": "presets",
+      "ab": 3,
+      "ba": 4
+    },
+    {
+      "a": "projections/native",
+      "b": "publication",
+      "ab": 5,
+      "ba": 2
+    },
+    {
+      "a": "cli",
+      "b": "niubash",
+      "ab": 5,
+      "ba": 1
+    }
+  ],
+  "generated": [
+    {
+      "path": "client.js",
+      "generator": "bin/build-client.mjs",
+      "check": "bin/check-client.mjs"
+    }
+  ],
+  "rust": {
+    "nativeRoot": "native",
+    "crates": [
+      {
+        "id": "dsh-ops-core",
+        "version": "0.5.4",
+        "dir": "native",
+        "bins": []
+      },
+      {
+        "id": "dsh-ops-darwin-metadata",
+        "version": "0.5.0",
+        "dir": "native/darwin-metadata",
+        "bins": []
+      },
+      {
+        "id": "dsh-ops-windows-metadata",
+        "version": "0.5.0",
+        "dir": "native/windows-metadata",
+        "bins": []
+      },
+      {
+        "id": "ops-batch",
+        "version": "0.5.0",
+        "dir": "native/crates/ops-batch",
+        "bins": []
+      },
+      {
+        "id": "ops-documents",
+        "version": "0.5.0",
+        "dir": "native/crates/ops-documents",
+        "bins": []
+      },
+      {
+        "id": "ops-files",
+        "version": "0.5.0",
+        "dir": "native/crates/ops-files",
+        "bins": []
+      },
+      {
+        "id": "ops-index",
+        "version": "0.5.0",
+        "dir": "native/crates/ops-index",
+        "bins": []
+      },
+      {
+        "id": "ops-linux-index",
+        "version": "0.5.0-alpha3",
+        "dir": "native/crates/ops-linux-index",
+        "bins": []
+      },
+      {
+        "id": "ops-mac-index",
+        "version": "0.5.0-alpha3",
+        "dir": "native/crates/ops-mac-index",
+        "bins": []
+      },
+      {
+        "id": "ops-protocol",
+        "version": "0.5.0",
+        "dir": "native/crates/ops-protocol",
+        "bins": []
+      },
+      {
+        "id": "ops-results",
+        "version": "0.5.0",
+        "dir": "native/crates/ops-results",
+        "bins": []
+      },
+      {
+        "id": "ops-search",
+        "version": "0.5.0",
+        "dir": "native/crates/ops-search",
+        "bins": []
+      },
+      {
+        "id": "ops-win-index",
+        "version": "0.5.0-alpha3",
+        "dir": "native/crates/ops-win-index",
+        "bins": []
+      }
+    ],
+    "edges": [
+      {
+        "from": "dsh-ops-core",
+        "to": "ops-batch",
+        "table": "dependencies"
+      },
+      {
+        "from": "dsh-ops-core",
+        "to": "ops-documents",
+        "table": "dependencies"
+      },
+      {
+        "from": "dsh-ops-core",
+        "to": "ops-files",
+        "table": "dependencies"
+      },
+      {
+        "from": "dsh-ops-core",
+        "to": "ops-protocol",
+        "table": "dependencies"
+      },
+      {
+        "from": "dsh-ops-core",
+        "to": "ops-results",
+        "table": "dependencies"
+      },
+      {
+        "from": "dsh-ops-core",
+        "to": "ops-search",
+        "table": "dependencies"
+      },
+      {
+        "from": "ops-batch",
+        "to": "ops-files",
+        "table": "dependencies"
+      },
+      {
+        "from": "ops-batch",
+        "to": "ops-protocol",
+        "table": "dependencies"
+      },
+      {
+        "from": "ops-batch",
+        "to": "ops-results",
+        "table": "dependencies"
+      },
+      {
+        "from": "ops-documents",
+        "to": "ops-files",
+        "table": "dependencies"
+      },
+      {
+        "from": "ops-documents",
+        "to": "ops-protocol",
+        "table": "dependencies"
+      },
+      {
+        "from": "ops-files",
+        "to": "ops-protocol",
+        "table": "dependencies"
+      },
+      {
+        "from": "ops-linux-index",
+        "to": "ops-index",
+        "table": "target.'cfg(target_os = \"linux\")'.dependencies"
+      },
+      {
+        "from": "ops-mac-index",
+        "to": "ops-index",
+        "table": "dependencies"
+      },
+      {
+        "from": "ops-results",
+        "to": "ops-files",
+        "table": "dependencies"
+      },
+      {
+        "from": "ops-results",
+        "to": "ops-protocol",
+        "table": "dependencies"
+      },
+      {
+        "from": "ops-search",
+        "to": "dsh-ops-windows-metadata",
+        "table": "target.'cfg(windows)'.dependencies"
+      },
+      {
+        "from": "ops-search",
+        "to": "ops-files",
+        "table": "dependencies"
+      },
+      {
+        "from": "ops-search",
+        "to": "ops-index",
+        "table": "dependencies"
+      },
+      {
+        "from": "ops-search",
+        "to": "ops-linux-index",
+        "table": "target.'cfg(target_os = \"linux\")'.dependencies"
+      },
+      {
+        "from": "ops-search",
+        "to": "ops-mac-index",
+        "table": "target.'cfg(target_os = \"macos\")'.dependencies"
+      },
+      {
+        "from": "ops-search",
+        "to": "ops-protocol",
+        "table": "dependencies"
+      },
+      {
+        "from": "ops-search",
+        "to": "ops-win-index",
+        "table": "target.'cfg(windows)'.dependencies"
+      },
+      {
+        "from": "ops-win-index",
+        "to": "ops-index",
+        "table": "target.'cfg(windows)'.dependencies"
+      }
+    ],
+    "problems": [],
+    "excluded": [
+      {
+        "path": "native/target",
+        "reason": "Cargo build output"
+      }
+    ]
+  }
+}

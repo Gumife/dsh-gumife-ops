@@ -1962,3 +1962,10 @@ const f = await tools.ops_grep({ path: dir, pattern: 'nextOffset', outputMode: '
 - `test/local/snapshot-flag-parity.test.mjs`（41 行，read）
 - `bin/zip.mjs`（148 行，read）
 - `test/local/archive-roundtrip.test.mjs`（49 行，read）
+## 第 91 轮：架构契约（`arch/` 六文件）
+
+把「这个插件是什么形状」从口头变成可复算：`arch/scan.mjs` 走 `lib/`（287 文件、822 条 import 边、0 个循环）生成 `graph.json` 与 `LAYERS.md`，二次运行报 nothing changed；层按实测 depth 分配，不按目录——目录之间是双向的，目录是话题不是层。
+
+- `test/local/arch-contract.test.mjs`（145 行，read）
+- 说明：`arch/layers.mjs`、`arch/rust.mjs`、`arch/scan.mjs`、`arch/architecture.mjs`、`arch/contract.mjs` 及两份生成文档目前**不在** `check-aux` 的 `pick()` 范围内（只收 test/bin/scripts/native），属已知缺口，尚未纳入台账。
+
