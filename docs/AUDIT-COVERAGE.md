@@ -2266,3 +2266,44 @@ read-files 补两处真正会漏的判定：
 ### 全量结果（2026-12-27）
 
 `caught 179, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 179`，`EXIT=0`。`unlabeled` 仍是那 13 条历史形状问题，没有随 7 条新变异增长。
+
+## 第 131 轮：下载守卫的两个半场，一半没人测
+
+`lib/download-guard/` 被切成两半：`detect.js` 只回答「这条命令像不像往盘上写文件」，`policy.js` 回答「拒还是放，拒的话给什么替代命令」。前者有 `test/local/download-detect.test.mjs` 和变异体；后者（88 行，`decideDownload` / `refusalReason` / `renderForwarder` / `shellQuote`）**零测试、零变异**，唯一消费者 `lib/components/download-guard/index.js` 也没有测试。
+
+这块的后果不对称：误判一次就是「守卫还在、但已经不守了」。三条 `allow` 出口里任何一条写松（没探测到、没配置、模板标不出 URL、模板要 `{file}` 但探测没给 target），下载就直接放行，而界面上什么都不会变。
+
+`lib/config.js` 的 `resolveDownloadGuard`（约 45 行）是同一个洞的上游：模板里的引号决定这条替代命令是否可执行，而它此前只被 `docs-config-examples.test.mjs` 当作「文档示例的键名」检查过一遍。
+
+### 两条长得像、却不同的拒绝
+
+模板扫描器有两道关卡，实测（探针跑的是真实 `resolveConfig`）确认两者都可达、且消息不同：
+
+| 输入 | 结果 |
+|---|---|
+| `myget "{url}"` / `myget '{url}'` / `myget {url}x` / `myget --url={url}` | token 规则：`placeholders must be standalone unquoted arguments` |
+| `myget "abc {url} def`（引号没闭合，占位符独立落在引号内） | 字符规则：`placeholders must be unquoted` |
+| `myget {url} "abc` | 字符规则：`must use balanced quotes` |
+
+第二条只有「引号未闭合」时才会赢：引号闭合时 token 正则会把整段引号一起吞成一个 token，先被第一条拒掉。把两条合并成一条消息，会丢掉操作者要的那句话。
+
+### 引号是按 shell 的读法生成的
+
+`shellQuote` 对含空格或引号的值走 `'…'`：POSIX 用关引号-转义-重开（`'a b'\''c'`），PowerShell 用双写（`'a''b'`）。`[A-Za-z0-9_\-./:=@%+,]` 之外一律加引号，所以 `?` `&` 也会被引——写测试时踩过：我先把 `https://example.com/a?x=1&y=2` 当成「不会被 shell 切开」的对照，实际它被加引号；真正裸用的对照组是 `https://example.com:8080/a.bin`。
+
+### 补了什么
+
+| 文件 | 行 | 用例 |
+|---|---|---|
+| `test/local/download-guard-template.test.mjs` | 100 | 11 |
+| `test/local/download-guard-policy.test.mjs` | 96 | 11 |
+
+断言钉的是判定，不是措辞的边角：拒绝时 `kind` / `info` 的形状、「Requested output」与「原命令自己选文件名」两句互斥、替代命令整行原文、`''` 空值不消失、240 字符截断（断言长度等于前缀加 243，而不是「看起来被截了」）、以及「未尝试执行」那句原文（`has not been executed or benchmarked`，防止它将来被改成「已验证」）。
+
+### 变异
+
+14 条：8 条打在 `policy.js`（探测缺失时不再出声 / 模板无需命名 URL / `{file}` 占位被忽略 / url 与 file 对调 / 空格算作可裸用 / PowerShell 引号不双写 / POSIX 转义丢失 / 截断阈值下调），6 条打在 `config.js` 的扫描器（空白模板不再归入惰性态 / 反斜杠到处都转义 / `{file}` 被 token 规则拒 / 引号不配对仍接受 / shell 白名单放宽 / shell 未配置也回传）。
+
+### 顺带记一笔：`fix-ledgers` 会把「读过多少行」一起改
+
+改了 `scripts/mutate-gates.mjs`（1812 → 1938 行）之后，`fix-ledgers --apply` 把那一行从 `read all 1812 lines` 改成 `read all 1938 lines`。行数是对的，但「读全文」这个声明是机器跟着数字改的，不是人重新读过的证据。台账的意义在这里会打折，读的人得知道：**行数由工具维护，全文声明由人负责**。
