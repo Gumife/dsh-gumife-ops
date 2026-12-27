@@ -2337,3 +2337,28 @@ read-files 补两处真正会漏的判定：
 八条单跑全部 `caught 1`，全量 `caught 201, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 201`，`EXIT=0`（2026-12-28）。
 
 一处值得记的归因：`reclaim-target-counted-as-sibling` 被判红的是 dry-run 那条用例，不是专门写 target 的那条——跳过规则取反后 target 自己也进了候选，dry-run 用例期望 1 条决定，看到 2 条。同一个断言同时看住了两个入口，这不是巧合：它断言的是「这条决定不存在」，而不是「这条决定排第几」。
+
+## 第 133 轮：面板文档的两个纯函数，一次都没被测过
+
+`lib/panel/fold.js`（371 行）有三个导出。`foldRecords` 有测试（直方图、事件种类）；另外两个——`parseAppendLog` 与 `fitDocument`——**在 `test/local/` 里一次都没被引用**，也没有任何变异盯它们。
+
+两个都静默出错：
+
+| 函数 | 漏测时的表现 |
+|---|---|
+| `parseAppendLog` | 坏行被丢掉却不计数，损坏的会话看起来干净（`degraded` 不亮） |
+| `fitDocument` | 裁了行却不说、或者按字符而不是字节算上限，面板会显示比盘上更短的历史而毫无提示 |
+
+新增 `test/local/panel-fold-fit.test.mjs`（113 行 / 9 个用例）。其中三条是这轮写测试时才想清楚的：
+
+- **平局规则**：`trace.length >= conversation.length` 时裁 trace。等长时两边都会掉行，所以不能断言「conversation 不动」；正确构造是把上限设成「只欠一个字节」，一次批量只裁一行，于是 trace 9 / conversation 10 就把 `>=` 这条钉住了。
+- **字节而不是字符**：用中文字符构造上限落在「字符数」与「字节数」之间的文档——按字符算的实现会把整份留下，按字节算的必须裁。
+- **裁剪标记要写回文本**：`fitDocument` 先序列化、再设 `limits.trimmed`、再重新序列化；断言的是「返回的文本里 `limits.trimmed` 为 true」，而不是「函数改过对象」。
+
+### 变异
+
+7 条：空行当成损坏 / JSON 数组当成一条记录 / 平局改成裁 conversation / 上限按字符算 / 裁剪标记不回写 / 未裁也自称裁过 / 循环要求两侧都非空才继续。
+
+### 一次自己造成的破坏，记在这里
+
+改这两条用例时，我用 `ops_inspect_local_file` 读回文件、按 `indexOf` 找锚点做整体替换——但那个接口回的是**带行号的视图**，锚点没命中，`slice(0, -1)` 把文件写坏了。教训不是「别用工具」，而是：**做整文件重写时不要在视图文本上找锚点**，要么用 `edit` 的精确匹配，要么按原样整份重写。
