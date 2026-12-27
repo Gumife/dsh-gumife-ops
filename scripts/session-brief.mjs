@@ -36,6 +36,14 @@ const mutations = (read('scripts/mutate-gates.mjs').match(/^\s{8}id: '/gm) || []
 const suites = existsSync(join(ROOT, 'test', 'local')) ? readdirSync(join(ROOT, 'test', 'local')).filter((n) => n.endsWith('.test.mjs')).length : 0;
 say('mutations / suites', mutations + ' mutations, ' + suites + ' test files');
 
+// verify.ps1 lives beside the checkout, not inside it, so a fresh clone has the ledger gates and
+// nothing else. Saying which of the two gates exist stops "4 of 4 pass" from reading as the
+// whole acceptance story.
+const workspaceGate = ['verify.ps1', 'verify.sh'].find((name) => existsSync(join(ROOT, '..', name)));
+say('workspace gate', workspaceGate === undefined
+    ? 'absent -- this clone has the repository gates only'
+    : workspaceGate + ' beside the checkout (live acceptance runnable)');
+
 // The suite reuses a stamp when the tree is unchanged, so "the gate passed" can mean "nothing
 // ran". On 2026-12-27 that read as a verified 0.4 run and was not one, so the age is printed.
 const stamp = read('native/target/verify-suite.stamp.json');
