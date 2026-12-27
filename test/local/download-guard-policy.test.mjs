@@ -60,6 +60,9 @@ test('a call that named no output says so instead of inventing one', () => {
 test('a URL that would split is quoted for a POSIX shell', () => {
     const decision = decideDownload({ rule: 'wget', url: "https://example.com/a b'c" }, { template: 'myget {url}' }, 'c');
     assert.equal(decision.reason.split('\n')[4], "  myget 'https://example.com/a b'\\''c'");
+    const spaced = decideDownload({ rule: 'wget', url: 'https://example.com/a b.bin' }, { template: 'myget {url}' }, 'c');
+    assert.equal(spaced.reason.split('\n')[4], "  myget 'https://example.com/a b.bin'",
+        'a space alone splits the argument, so it is quoted even with no other punctuation');
     control: {
         const bare = decideDownload({ rule: 'wget', url: 'https://example.com:8080/a.bin' }, { template: 'myget {url}' }, 'c');
         assert.equal(bare.reason.split('\n')[4], '  myget https://example.com:8080/a.bin',

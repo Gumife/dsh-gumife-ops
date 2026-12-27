@@ -2296,7 +2296,7 @@ read-files 补两处真正会漏的判定：
 | 文件 | 行 | 用例 |
 |---|---|---|
 | `test/local/download-guard-template.test.mjs` | 100 | 11 |
-| `test/local/download-guard-policy.test.mjs` | 96 | 11 |
+| `test/local/download-guard-policy.test.mjs` | 99 | 11 |
 
 断言钉的是判定，不是措辞的边角：拒绝时 `kind` / `info` 的形状、「Requested output」与「原命令自己选文件名」两句互斥、替代命令整行原文、`''` 空值不消失、240 字符截断（断言长度等于前缀加 243，而不是「看起来被截了」）、以及「未尝试执行」那句原文（`has not been executed or benchmarked`，防止它将来被改成「已验证」）。
 
