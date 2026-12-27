@@ -814,7 +814,7 @@
 无缺陷。fail-open 贯穿全文件：探测失败保留官方工具（宿主上一个被拒的 `when` 会使整个 step resolve 失败）；latch 有释放点（agent/disposed 与 turn/start），注释承认环境长期损坏时每轮付一次失败调用，但「与 shell 层同等的代价」；宿主没接纳的租约（cancelled/failed）绝不缓存，下次重新注册；`pending` 租约不得重复注册，否则同层出现两个同名（#1044）；隐藏与引导文本取自同一事实，`shadow` 或 `restricted` 任一成立才算隐藏，避免提示介绍一个调不到的工具（#1102/#1101/#1085）。
 
 
-**覆盖率的权威口径在工作区 `E:/deepseek-workspace/ops-coverage/`**：`manifest.csv` 是 `lib/` 287 个 `.js` 文件的完整映射，`check.mjs` 强制「文件集一致 + 状态值闭集 + partial 带区间」并打印统计。实测读数：read 197 文件 24 547 行、partial 3 文件 1 192 行、unread 87 文件 12 998 行，审计覆盖 **66.4%**。
+**覆盖率的权威口径在仓库内 `ops-coverage/`**：`manifest.csv` 是 `lib/` 287 个 `.js` 文件的完整映射，`check.mjs` 强制「文件集一致 + 状态值闭集 + partial 带区间」并打印统计。实测读数：read 197 文件 24 547 行、partial 3 文件 1 192 行、unread 87 文件 12 998 行，审计覆盖 **66.4%**。
 
 下表的目录级数字保留作历史记录，但不再作为覆盖率依据——它按顶层 `ls` 统计过，且与文件集对不上：脚本比对发现 40 个文件名从未出现在本台账中，其中一部分实际读过。无法区分「读过没记」与「没读」的声明不能当验收依据，因此改为清单制。
 
@@ -1983,4 +1983,14 @@ const f = await tools.ops_grep({ path: dir, pattern: 'nextOffset', outputMode: '
 - `arch/layers.mjs`（78 行，read）
 - `arch/rust.mjs`（121 行，read）
 - `arch/scan.mjs`（367 行，read）
+
+## 第 93 轮：`ops-coverage/` 随仓库纳入版本控制
+
+门禁脚本与三本台账原本住在工作区根、不在库内，于是审计历史被劈成两半：`docs/AUDIT-COVERAGE.md` 在库里，`manifest*.csv` 在库外。别人克隆只拿到名单、拿不到账本，门禁跑起来直接报缺失；`pre-push` 因为找不到目录，会打印 `skip ledger gates` 然后照常放行——「没跑」和「跑过了」长得一样。
+
+本轮把整个目录搬进 `ops-coverage/`：13 个脚本的路径前导从「上一级工作区 + `dsh-gumife-ops`」改为「上一级仓库根」，`.githooks/pre-push` 改用 `git rev-parse --show-toplevel` 定位。台账内容一字未动，因此行数与份额不变。
+
+搬迁后实测：`check` 287 文件 / 38,971 行、`check-js-ranges` 287 行、`check-rust` 191 文件 / 52,086 行、`check-aux` 327 文件 / 33,025 行，四道全 PASS；`fix-ledgers` 干跑 805 行 0 漂移；`ops-coverage/test/check-js-ranges.test.mjs` 4/4 通过。
+
+仍留在工作区根、仍无版本历史的只有 `verify.ps1`：它是常驻交付门，按工作区约定不移动。
 

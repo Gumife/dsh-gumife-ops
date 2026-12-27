@@ -43,7 +43,7 @@
 ## 复现
 
 ```
-pwsh -NoProfile -File ./verify.ps1        # PASS: 11 checks
+pwsh -NoProfile -File ./verify.ps1        # PASS: 12 checks
 node ops-coverage/check.mjs               # 会同时打印 range record 的数字
 node ops-coverage/check-rust.mjs          # Rust 侧 45 条记录，29.8% 行覆盖
 ```
@@ -255,7 +255,7 @@ B 的设计取向待用户决定（默认保持现状）。其余无已知未定
 
 ```
 cd /e/deepseek-workspace
-pwsh -NoProfile -File ./verify.ps1        # PASS: 11 checks
+pwsh -NoProfile -File ./verify.ps1        # PASS: 12 checks
 node ops-coverage/check.mjs              # PASS + range record: 274 read / 275 listed（12 个文件未读）
 node ops-coverage/check-rust.mjs         # PASS
 node ops-coverage/check-js-ranges.mjs    # rows 275 + PASS（只校已有行，不证明完整性）

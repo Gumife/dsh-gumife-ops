@@ -1,0 +1,20 @@
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const WS_OPS = import.meta.dirname;
+const WS_REPO = path.resolve(WS_OPS, '..');
+
+import { readFileSync } from 'node:fs';
+const base = `${pathToFileURL(WS_REPO).href}/lib/`;
+const errs = await import(base + 'kernel/errors.js');
+const S = new Set(errs.ERROR_CODES);
+const src = readFileSync(`${WS_REPO}/lib/projections/ptc/outcome.js`, 'utf8');
+const m = /const FALLBACK_GUIDANCE = \{([\s\S]*?)\n\};/.exec(src);
+const G = new Set(m ? [...m[1].matchAll(/^\s+([A-Z][A-Z_0-9]+):/gm)].map(x => x[1]) : []);
+console.log('JS codes', S.size, '| guidance entries', G.size);
+console.log('codes with no dedicated guidance:', [...S].filter(c => !G.has(c)).join(', ') || '(none)');
+console.log('guidance keys that are not codes:', [...G].filter(c => !S.has(c)).join(', ') || '(none)');
+const rs = readFileSync(`${WS_REPO}/native/crates/ops-protocol/src/lib.rs`, 'utf8');
+const R = new Set([...rs.matchAll(/\b([A-Z][A-Z_0-9]{3,})\b/g)].map(x => x[1]));
+const known = [...S].filter(c => R.has(c));
+console.log('JS codes also present in ops-protocol:', known.length, 'of', S.size);
+console.log('JS codes absent from ops-protocol:', [...S].filter(c => !R.has(c)).join(', ') || '(none)');

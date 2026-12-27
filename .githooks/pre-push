@@ -17,15 +17,15 @@ cd "$(git rev-parse --show-toplevel)"
 # matters -- when release.mjs runs for real, without this flag.
 node scripts/release.mjs --dry-run --allow-existing-tag
 
-# ops-coverage lives beside the checkout in this workspace and is not part of the
-# repository, so a fresh clone legitimately has none. Say so instead of passing
-# quietly, because "no gates ran" and "gates passed" must not look the same.
-gates="$(dirname "$(pwd)")/ops-coverage"
+# ops-coverage is part of the repository, so a clone has the gates too. The check
+# below stays anyway: a checkout without the directory must say so instead of
+# passing quietly, because "no gates ran" and "gates passed" must not look the same.
+gates="$(git rev-parse --show-toplevel)/ops-coverage"
 if [ -f "$gates/check.mjs" ]; then
     for gate in check check-js-ranges check-rust check-aux; do
         node "$gates/$gate.mjs" >/dev/null || { echo "ledger gate failed: $gate" >&2; exit 1; }
     done
     echo "  ok    ledger gates -- 4 of 4"
 else
-    echo "  skip  ledger gates -- no ops-coverage beside this checkout"
+    echo "  skip  ledger gates -- no ops-coverage in this checkout"
 fi

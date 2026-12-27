@@ -11,7 +11,7 @@
 | Rust 源码 | `bash scripts/build-native-worker.sh install`（先停 worker，见 7.3） | 源码与二进制不一致，安装器回执校验失败 |
 | 版本号或要发布 | 两处版本 + CHANGELOG 章节 + 打包 + 验包 + 核对 digest（第 7 节） | 资产看起来正常，装到别人机器上才炸 |
 | 文件行数变了 | 同步 `ops-coverage/` 的 csv，只追加或整行替换 | `check` / `check-js-ranges` / `check-aux` 直接红 |
-| 任何改动 | `powershell -File verify.ps1` 必须是 `PASS: 11 checks` | 交付门没关，不能声称完成 |
+| 任何改动 | `powershell -File verify.ps1` 必须是 `PASS: 12 checks` | 交付门没关，不能声称完成 |
 
 ## 1. 东西都在哪
 
@@ -37,6 +37,8 @@
 
 ## 3. 五个门禁，缺一不可
 
+`ops-coverage/` 随仓库一起走（2026-12-27 起纳入版本控制），以下命令都在仓库根执行；`verify.ps1` 仍在工作区根。
+
 ```
 node ops-coverage/check.mjs            # 清单 vs 磁盘，打印 audited share
 node ops-coverage/check-js-ranges.mjs  # read 必须覆盖 1..N（含末尾无换行的最后一行）
@@ -51,7 +53,7 @@ powershell -File verify.ps1            # 交付门：PASS: 12 checks
 
 - **只追加，或按 path 整行替换。绝不读回整个 CSV 再写回**：字节预算会截断读取，写回就少行，而 `check-js-ranges` 当时仍报 PASS（它只校已存在的行）。两次分别丢了 18 和 20 条。
 - **行数只有一个口径**：`countLines()` —— 末尾有换行就减一，没有就不减。`wc -l` 和 `split('\n').length - 1` 都会把「末尾无换行」的文件少算一行。2026-12-26 之前 `check-aux` 用的正是后者，于是 74 行的台账与校验**一起错了同一个数**，双方一致、文件不同意。同期 `check-rust` 更严重：它的 count 列从不与磁盘比对，只在 basis 与 count 之间自洽，等于 191 个行数从未被验证过。现在三本台账都由脚本对照磁盘校验。
-- 改完文件行数不要手改台账，跑工作区根的 `node ops-coverage/fix-ledgers.mjs`（先干跑看要改什么），再加 `--apply`。它**只改数字**——`lines` 列与 basis 里的 `read all N lines`、`of N`；增删行、裁区间仍要人做，因为那是「读过什么」的主张，不是算术。
+- 改完文件行数不要手改台账，跑仓库根的 `node ops-coverage/fix-ledgers.mjs`（先干跑看要改什么），再加 `--apply`。它**只改数字**——`lines` 列与 basis 里的 `read all N lines`、`of N`；增删行、裁区间仍要人做，因为那是「读过什么」的主张，不是算术。
 - `lib/` 文件行数一变，必须同步 `ops-coverage/js-ranges.csv`，否则 `check-js-ranges` 直接 FAIL。
 - `manifest.csv` 的 `lines` 列现在是**会被对磁盘校验**的。历史上它有 20 行腐烂过（`consumer/registry.js` 记 44、实际 71），而那一列正是合计与份额的分子分母。
 - Rust 台账的 source of truth 是 `ops-coverage/build-rust.mjs` 里的 MAP，改它之后按序重建：`node --check ops-coverage/build-rust.mjs` → `node ops-coverage/build-rust.mjs` → `node ops-coverage/gen-rust-ledger.mjs` → `node ops-coverage/check-rust.mjs`。
@@ -66,7 +68,7 @@ powershell -File verify.ps1            # 交付门：PASS: 12 checks
 
 ## 6. 提交
 
-这个仓库只覆盖 `dsh-gumife-ops/`。`ops-coverage/` 的四个门禁脚本和 `verify.ps1` 在工作区根，工作区没有 git，**没有版本历史**——改坏了无法回退，改之前先想清楚。
+`ops-coverage/` 的门禁脚本与三本台账已随仓库纳入版本控制（2026-12-27），改坏了可以回退。仍留在工作区根、仍**没有版本历史**的只有 `verify.ps1`——它是常驻交付门，按工作区约定不移动，改之前先想清楚。
 
 ## 6.5 许可义务（唯一会违法的改动面）
 
