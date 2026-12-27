@@ -2020,3 +2020,9 @@ const f = await tools.ops_grep({ path: dir, pattern: 'nextOffset', outputMode: '
 lib/review/ 四个文件此前从未被测试执行过（coverage-gaps 实测 144+50+18+14 行）。这一轮先钉住 merge 探针的全部分支：runner 是注入的，所以不需要真实 git 就能判定 clean / conflicts / 越界 / 缺失提交 / 抛错。
 
 - `test/local/review-probe.test.mjs`（98 行，read）
+
+## 第 96 轮：review 快照的分级（snapshot.js 144 行）
+
+GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是注入的，所以九组分支全部可以在无网络、无 git 的前提下判定：输入契约、去重、base 无法验证时 unknown、事件/head 不精确时不当作通过、任务列表截断、风险分类、GraphQL 错误与缺失 head SHA 都降级为 unknown、认领证据分级。
+
+- `test/local/review-snapshot.test.mjs`（151 行，read）
