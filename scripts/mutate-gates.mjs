@@ -457,7 +457,7 @@ export const MUTATIONS = [
         find: "String(data.detailsRef ?? '').startsWith('ref://')",
         replace: 'true',
         command: ['--test', 'test/local/outcome-guidance.test.mjs'],
-        gate: 'test\local\outcome-guidance.test.mjs',
+        gate: 'batch partial with an id this call cannot page says so',
     },
     {
         id: 'hoist-rewrites-envelope-path',
@@ -1087,7 +1087,7 @@ export const MUTATIONS = [
         find: '    if (hit !== undefined && fresh !== undefined && hit.kind === fresh.kind && hit.value === fresh.value)',
         replace: '    if (hit !== undefined)',
         command: ['--test', 'test/local/authority-anchor-cache.test.mjs'],
-        gate: 'test\local\authority-anchor-cache.test.mjs',
+        gate: 'an anchor whose path now points elsewhere must be re-resolved',
     },
     // The arch/ rules gate every refactor and had no mutation at all: nothing checked that a
     // rule still fires. A dormant rule reads exactly like a satisfied one.
@@ -1098,7 +1098,7 @@ export const MUTATIONS = [
         find: 'if (node.outdegree > ceiling) {',
         replace: 'if (node.outdegree > ceiling + 100) {',
         command: ['--test', 'test/local/arch-contract.test.mjs'],
-        gate: 'test\local\arch-contract.test.mjs',
+        gate: 'hub-ceiling did not fire',
     },
     {
         id: 'arch-apply-name-skipped',
@@ -1107,7 +1107,7 @@ export const MUTATIONS = [
         find: 'if (NAME_PATTERN.test(source)) continue;',
         replace: 'if (true) continue;',
         command: ['--test', 'test/local/arch-contract.test.mjs'],
-        gate: 'test\local\arch-contract.test.mjs',
+        gate: 'apply-needs-name did not fire',
     },
     {
         id: 'arch-export-seeds-dropped',
@@ -1116,7 +1116,7 @@ export const MUTATIONS = [
         find: 'collect(manifest.exports);',
         replace: 'void 0;',
         command: ['--test', 'test/local/arch-contract.test.mjs'],
-        gate: 'test\local\arch-contract.test.mjs',
+        gate: 'arch/graph.json is stale',
     },
     {
         id: 'preflight-ranges-disagree',
@@ -1369,7 +1369,7 @@ export const MUTATIONS = [
         find: 'sites.every(match => TERMINAL_TOOL.test',
         replace: 'sites.some(match => TERMINAL_TOOL.test',
         command: ['--test', 'test/local/batching-guidance.test.mjs'],
-        gate: 'test\local\batching-guidance.test.mjs',
+        gate: 'pairing the loader with a resident call still counts as batching',
     },
     {
         id: 'ptc-shell-file-work-not-a-bypass',
