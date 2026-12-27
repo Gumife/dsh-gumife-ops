@@ -3070,7 +3070,7 @@ export const MUTATIONS = [
         find: '        const raw = typeof env[name] === \'string\' ? env[name].trim() : undefined;',
         replace: '        const raw = typeof env[name] === \'string\' ? env[name] : undefined;',
         command: ["--test", "test/local/publication-ledger.test.mjs"],
-        gate: "publication-ledger.test.mjs",
+        gate: "a padded sink path is trimmed, and a session id that is not a string is not printed"
     },
     {
         id: "ledger-false-spelling-ignored",
@@ -3079,7 +3079,7 @@ export const MUTATIONS = [
         find: '    if (raw === \'0\' || raw === \'false\')',
         replace: '    if (raw === \'0\')',
         command: ["--test", "test/local/publication-ledger.test.mjs"],
-        gate: "publication-ledger.test.mjs",
+        gate: "0 switches the sink off and a path redirects it, under either switch name"
     },
     {
         id: "ledger-session-id-printed",
@@ -3088,7 +3088,7 @@ export const MUTATIONS = [
         find: '        return typeof id === \'string\' ? id : undefined;',
         replace: '        return id === undefined ? undefined : String(id);',
         command: ["--test", "test/local/publication-ledger.test.mjs"],
-        gate: "publication-ledger.test.mjs",
+        gate: "a padded sink path is trimmed, and a session id that is not a string is not printed"
     },
     {
         id: "ledger-negative-duration-kept",
@@ -3097,7 +3097,7 @@ export const MUTATIONS = [
         find: '    if (fields.durationMs !== undefined && !(Number.isFinite(fields.durationMs) && fields.durationMs >= 0))',
         replace: '    if (fields.durationMs !== undefined && !Number.isFinite(fields.durationMs))',
         command: ["--test", "test/local/publication-ledger.test.mjs"],
-        gate: "publication-ledger.test.mjs",
+        gate: "a slow pass is written with its duration, and a duration must be a number"
     },
     {
         id: "ledger-note-type-unchecked",
@@ -3106,7 +3106,7 @@ export const MUTATIONS = [
         find: '    if (fields.note !== undefined && typeof fields.note !== \'string\')',
         replace: '    if (false)',
         command: ["--test", "test/local/publication-ledger.test.mjs"],
-        gate: "publication-ledger.test.mjs",
+        gate: "a clipped note is the only free text a record may carry"
     },
     {
         id: "ledger-failure-threshold-off-by-one",
@@ -3115,7 +3115,7 @@ export const MUTATIONS = [
         find: '                if (state.failures >= limitFailures)',
         replace: '                if (state.failures > limitFailures)',
         command: ["--test", "test/local/publication-ledger.test.mjs"],
-        gate: "publication-ledger.test.mjs",
+        gate: "the sink closes only after repeated consecutive failures"
     },
     {
         id: "ledger-failures-never-reset",
@@ -3124,7 +3124,7 @@ export const MUTATIONS = [
         find: '                state.failures = 0;',
         replace: '                state.failures += 0;',
         command: ["--test", "test/local/publication-ledger.test.mjs"],
-        gate: "publication-ledger.test.mjs",
+        gate: "a success in between resets the count"
     },
 ];
 

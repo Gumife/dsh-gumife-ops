@@ -409,3 +409,11 @@ test('the teaching examples never return an undefined value', () => {
         assert.ok(!risky, 'an optional chain reaching a return value needs a default: ' + line.trim());
     }
 });
+test('a padded sink path is trimmed, and a session id that is not a string is not printed', () => {
+    const padded = `  ${path.join('D:', 'tmp', 'pub.jsonl')}  `;
+    assert.equal(publicationTarget({ [PUBLICATION_LOG_ENV]: padded }), path.resolve(path.join('D:', 'tmp', 'pub.jsonl')),
+        'whitespace around a configured path is not part of the path');
+    assert.equal(sessionIdOf({ session: { id: 's-1' } }), 's-1');
+    assert.equal(sessionIdOf({ session: { id: 7 } }), undefined, 'a numeric id is not a session id');
+    assert.equal(sessionIdOf({ session: { get id() { throw new Error('gone'); } } }), undefined);
+});
