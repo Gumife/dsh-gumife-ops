@@ -2098,3 +2098,10 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/discovery-query.test.mjs`（38 行，read）
 
+
+## 第 106 轮：发布出去的输出 schema
+
+`canonicalOutput` 决定每个工具对 agent 公布的输出形状。此前无人断言两件事：未知工具应当抛错（否则会发布一个空形状），以及每个分支要补上该分支真正返回的行（schema 没有 items，等于调用方读不到结果）。现在五条断言正反两面都钉住，并配两条变异：丢守卫、丢 glob 分支。
+
+- `test/local/canonical-schema.test.mjs`（41 行，read）
+

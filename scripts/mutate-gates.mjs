@@ -1227,6 +1227,24 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/discovery-query.test.mjs'],
         gate: 'the limit is an integer inside the range the caller may ask for',
     },
+    {
+        id: 'canonical-guard-dropped',
+        what: 'an unknown tool stops throwing and publishes an empty schema instead',
+        file: 'lib/projections/ptc/canonical-schema.js',
+        find: "if (!entry || !('output' in entry))",
+        replace: 'if (false)',
+        command: ['--test', 'test/local/canonical-schema.test.mjs'],
+        gate: 'an unknown tool has no schema, and asking for one says which tool',
+    },
+    {
+        id: 'canonical-glob-branch-dropped',
+        what: 'glob stops publishing its items schema, so a caller cannot read the rows it returns',
+        file: 'lib/projections/ptc/canonical-schema.js',
+        find: "else if (tool === 'glob')",
+        replace: "else if (tool === 'glob-disabled')",
+        command: ['--test', 'test/local/canonical-schema.test.mjs'],
+        gate: 'glob publishes the two shapes it can return',
+    },
 ];
 
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
