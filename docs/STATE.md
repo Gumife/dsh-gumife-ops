@@ -68,6 +68,7 @@ As of: 2026-12-27T20:20
 每条一句：做了什么 / 何时 / 谁在守。判断「这事是不是已经做过」先看这里。
 
 - 四条 flaky CI 断言（treeKey 亚毫秒、resident-binary 预算、verify-suite 时钟、manager-inventory junction）— 2026-12-27 — 各自测试 + CI 门禁
+- 下载守卫的决定路径零测试（`download-guard/policy.js` 零测试零变异、`resolveDownloadGuard` 只被文档键名检查碰到）— 2026-12-27 — `test/local/download-guard-policy.test.mjs`、`test/local/download-guard-template.test.mjs` 与 14 条变异
 - 四道台账门禁下沉进仓库并接进 CI，且证明它真能拦住坏台账（探针 run 52040674793 红）— 2026-12-27 — pre-push 钩子 + CI 的 Ledger gates
 - 变异器加固：变异体必须可解析、一个变异只跑一个测试文件、unlabeled 归因、锚点形状限制 — 2026-12-27 — 五个专项测试
 - DSH 0.4 适配：engines 区间、服务键保持点号、preflight 七项、0.4.0-rc.1 上套件 1402 项全绿 — 2026-12-27 — preflight + CI
