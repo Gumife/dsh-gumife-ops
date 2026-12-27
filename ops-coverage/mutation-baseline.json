@@ -38,7 +38,6 @@
     "lib/publication/publication-ledger.js": 59,
     "lib/publication/reentry.js": 86,
     "lib/review/snapshot.js": 87,
-    "lib/settings/merged.js": 103,
     "lib/settings/runtime-actions.js": 52,
     "lib/shells/job-wait-guidance.js": 53,
     "lib/shells/manager.js": 93,
@@ -47,7 +46,7 @@
     "lib/tui/panel.js": 54,
     "lib/tui/result.js": 52,
     "scripts/dsh-04-preflight.mjs": 90,
-    "scripts/mutate-gates.mjs": 511,
+    "scripts/mutate-gates.mjs": 538,
     "scripts/release.mjs": 56,
     "bin/native-runtime.mjs": 70
   }
