@@ -124,6 +124,16 @@ test('a symlinked file is never evidence, even when everything else matches', ()
     assert.equal(observeRead(tool, execFor(), resultFor(value)), undefined);
 });
 
+test('output the host cut for budget is refused even when the renderer produced it', () => {
+    // The renderer is what appends this marker, so a marker in the body proves the renderer ran --
+    // not that the file was read whole. This fixture makes render and content agree, leaving the
+    // budget check as the only thing that can refuse.
+    const cut = { name: 'ops_read_file', output: { render: (_args, value) => [{ type: 'text', text: exactJson(value.items) + '\nTruncatedBy: output-budget' }] } };
+    const value = container('alpha');
+    const result = { isError: false, value, content: cut.output.render({}, value) };
+    assert.equal(observeRead(cut, execFor(), result), undefined, 'a budget cut is not the file content');
+});
+
 test('a file that vanished between the read and the stat is not evidence, and does not throw', () => {
     // The caller wraps observeRead in a catch that forgets every read this agent recorded, so a
     // throw here would turn one deleted file into "deduplicate nothing for the rest of the session".
@@ -174,4 +184,7 @@ test('a batch read is evidence only when every sibling is, and the counters agre
     const fewerArguments = batchExec({ arguments: { files: [file] } });
     assert.equal(observeRead(batchTool, fewerArguments, batchResult(batch())), undefined,
         'the call must name as many files as the result answered with');
+    const moreArguments = batchExec({ arguments: { files: [file, second, second] } });
+    assert.equal(observeRead(batchTool, moreArguments, batchResult(batch())), undefined,
+        'and it must not name more: a file the answer skipped is not a file that did not change');
 });
