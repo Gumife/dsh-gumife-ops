@@ -121,3 +121,18 @@
 
 替代做法：把其中能独立成纯函数的部分抽出来测（已做：`requestedIndexQuery`、`ptcVisibility`、`requiredModeFor`、`proxyFor`）。
 
+
+## 变异体的 `gate` 字段是什么
+
+`gate` 声明「这条变异应当由哪条断言抓住」。变异器现在会**验证这句声明**：跑完后在失败输出里找 `gate` 文本，找不到就记 `caught (unlabeled)`，并在汇总里单列 `unlabeled N of M caught`。
+
+实测（2026-12-27）：一度 **67/156（43%）** 无法归因——标签是转述而非断言原文。按日志里真实触发的断言批量改写 60 条后降到 **13/156（8%）**。
+
+剩余 13 条按构造不可归因，不是缺测试：
+
+- 5 条是 `bin/` 门禁，输出只有 `exit 1`，没有断言行（`tool-contracts`、`silent-catch`、`client-baseline` 等）；
+- 4 条指向 `check()` 风格测试文件，失败行以 `FAIL <文本>` 打印而非 node 的 `✖`，标签只能描述行为；
+- 4 条是工具自己打印的消息（`release-provenance`、`preflight-ranges-disagree` 等）。
+
+对这 13 条，`unlabeled` 是**已知且可接受**的状态；它仍然证明「套件确实红了」，只是不能证明「是这条断言红的」。
+

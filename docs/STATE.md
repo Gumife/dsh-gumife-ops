@@ -42,6 +42,7 @@ As of: 2026-12-27T20:20
 | 锚点过长或多行 | `mutation-anchor-shape.test.mjs` |
 | 加了 export 没动预算 | `public-surface.test.mjs`（pre-commit 跑） |
 | 把「套件被跳过」当成「套件通过」 | stamp 时间戳；升级/改树后必须 `--force` |
+| 变异体的 `gate` 只是转述、不是断言原文 | 变异器报 `unlabeled`（当前 13/156，属已知） |
 
 ## Next
 
