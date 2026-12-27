@@ -18,7 +18,17 @@
 
 这与本会话其他现象同源：默认临时目录 `C:\Users\17152\AppData\Local\Temp` 上 `mkdtemp` 直接 EPERM、MSYS 的 `sort` 报 `cannot create temporary file`。**一个环境问题伪装成了权限需求**，于是项目长期认为「Rust 测试要管理员」，实际只是临时目录不可写。
 
-## 2. 可复现的配方
+## 2. 一条命令
+
+```bat
+node scripts/test-native-local.mjs              # 全量，743 项
+node scripts/test-native-local.mjs -p ops-results   # 只跑一个 crate
+```
+
+脚本自己做完四件事：找 `vcvars64.bat`（可用 `DSH_VCVARS64` 覆盖）、探测两版 SDK 各自提供哪半边并用 `DSH_WINDOWS_SDK` 可覆盖、挑一个**可写**的 TEMP（先试 `<repo>/.scratch/cargo-temp`，再试系统临时目录）、把 cargo 的退出码原样传出。任何一环找不到都会**点名报错**而不是让链接器报「找不到 link.exe」。非 Windows 或无 cargo 时打印 SKIP 并退出 0。
+
+### 2.1 手工配方（脚本失效时的退路）
+
 
 ```bat
 call E:\VS\BuildTools\VC\Auxiliary\Build\vcvars64.bat

@@ -2050,3 +2050,10 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/review-merge-real.test.mjs`（89 行，read）
 
+
+## 第 100 轮：native 本地测试脚本
+
+把「Rust 测试只能靠 CI」这条长期误解固化成一条命令：`node scripts/test-native-local.mjs` 实测 **743 通过 / 0 失败 / EXIT 0 / 27 个测试二进制**，与手工配方独立吻合。脚本负责 vcvars 查找、两版 SDK 拼接（不硬编码哪版有 ucrt 哪版有 um）、可写 TEMP 探测与失败点名；非 Windows 或无 cargo 时 SKIP 退出 0，不制造假红。`-p <crate>` 收窄范围时会自动去掉 `--workspace`（两者互斥）。
+
+- `scripts/test-native-local.mjs`（114 行，read）
+
