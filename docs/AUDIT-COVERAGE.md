@@ -2743,4 +2743,13 @@ read-files 补两处真正会漏的判定：
 `test/local/review-snapshot.test.mjs` 9 → 13 个用例，新增：`partial` 判定表（含「红的工作流仍是完整答案」「仍在跑的 run 也是完整答案」两条反向对照）、`mergeable` 三态、未核实 base 不得匹配、编号/头 SHA 不符即 unknown、64 KiB 上限、最新 run 胜出。
 
 配 7 条变异：截断标记被忽略 / merge 未知仍算完整 / 冲突被抹成未知 / 未核实 base 也匹配 / 别的 PR 的答案被接受 / 上限放宽十倍 / 最早 run 胜出。
+### 两条变异先红后修
+
+一、`snapshot-merge-unknown-accepted` 第一次被抓住但归因缺失：gate 写的是断言文案，而失败的断言是同一用例里更早的完整性基线，文案没有打印。改成用例名后正常。
+
+二、`snapshot-base-match-without-verified-base` 第一次存活：我的用例里两侧 SHA 不等，`baseSha &&` 加不加结果都是 false，属于等价场景。补「两侧都为空」（未核实的 base 加 GitHub 没给 base SHA）后才变红——那才是这条判断真正防的事：两个空串不算匹配。
+
+### 全量结果（2026-12-28）
+
+`caught 282, survived 0, harness-error 0, skipped 0`，`unlabeled 13 of 282`，`EXIT=0`。
 
