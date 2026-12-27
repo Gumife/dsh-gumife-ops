@@ -13,7 +13,6 @@
     "lib/client/row-form.js": 67,
     "lib/discovery/controller.js": 154,
     "lib/integration/diagnostics.js": 71,
-    "lib/kernel/result-cleanup-registry.js": 81,
     "lib/kernel/result-lifecycle.js": 50,
     "lib/niubash/runtime.js": 70,
     "lib/official-tool-hiding.js": 66,
@@ -25,7 +24,7 @@
     "lib/settings/runtime-actions.js": 52,
     "lib/shells/paths.js": 78,
     "lib/tui/activity.js": 71,
-    "scripts/mutate-gates.mjs": 920,
+    "scripts/mutate-gates.mjs": 949,
     "scripts/release.mjs": 56,
     "bin/native-runtime.mjs": 70
   }
