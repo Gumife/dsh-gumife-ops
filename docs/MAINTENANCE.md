@@ -207,3 +207,13 @@ GitHub 的 Windows runner 与这台机器有三处不同，每一处都让「本
 另：`die()` 只打印最后四行会把错误的**首行**吃掉，而首行才是原因；已改成保留首行、折叠调用栈。没有这一条，上面三个坑一个都看不到。
 
 **不要**为了绕开临时目录问题去改 `TEMP`：runner 的 `%TEMP%` 含 8.3 短名（`RUNNER~1`），把 TEMP 指到别处只会换来另一批失败（备份扫描、latch 定位）。
+
+## 架构与覆盖仪器（每轮收尾可选跑，重构前必跑）
+
+```
+node arch/scan.mjs                        # 重算依赖图、层分布、可达性与孤儿清单
+node arch/scan.mjs && node --test test/local/arch-contract.test.mjs   # 契约：循环=0、hub 上限、孤儿清单双向一致
+node ops-coverage/coverage-gaps.mjs       # 覆盖率缺口报告（需先按脚本头部注释采集 NODE_V8_COVERAGE）
+```
+
+两者测的东西不同，不要互相替代：`arch/` 看**谁引用谁**（结构性），`coverage-gaps` 看**测试有没有跑到**（行为性）。可达性为假时删代码，覆盖率低时补测试。
