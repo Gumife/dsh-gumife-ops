@@ -4001,6 +4001,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/js-range-ledger-rules.test.mjs","--test-name-pattern","a read row that admits it recorded no range"],
         gate: "a read row that admits it recorded no range is refused",
     },
+    {
+        id: "rust-basename-ambiguous-accepted",
+        what: "a basename shared by several crates counts as naming all of them, so one ledger sentence covers files nobody read",
+        file: "ops-coverage/check-rust.mjs",
+        find: "        return baseCount.get(base) === 1 && ledgerText.includes(base);",
+        replace: "        return ledgerText.includes(base);",
+        command: ["--test","test/local/rust-ledger-rules.test.mjs","--test-name-pattern","a basename that several files share"],
+        gate: "a basename that several files share does not name any of them",
+    },
+    {
+        id: "rust-basis-total-unchecked",
+        what: "the line total written inside a read's basis stops being compared with the count, so a read can describe a shorter file",
+        file: "ops-coverage/check-rust.mjs",
+        find: "        else if (claimed !== row.count)",
+        replace: "        else if (false)",
+        command: ["--test","test/local/rust-ledger-rules.test.mjs","--test-name-pattern","the total in the basis is compared"],
+        gate: "the total in the basis is compared with the manifest count, both ways",
+    },
+    {
+        id: "rust-count-vs-disk-skipped",
+        what: "the count column stops being checked against the file, so basis and count can agree while both describe a file that changed",
+        file: "ops-coverage/check-rust.mjs",
+        find: "        if (disk !== row.count)",
+        replace: "        if (false)",
+        command: ["--test","test/local/rust-ledger-rules.test.mjs","--test-name-pattern","the count column is checked against the file"],
+        gate: "the count column is checked against the file, not only against the basis",
+    },
 ];
 
 /**

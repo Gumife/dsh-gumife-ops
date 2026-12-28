@@ -4320,3 +4320,19 @@ if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly(readFai
 所以这轮只做前者：`test/local/js-range-ledger-rules.test.mjs`，12 条用例 + 3 条变异（441 条）。
 
 **这条门禁里有一个值得单独说的概念**：`unrecorded`——「声称整份读过，却没记录读了哪几行」。它被当成必须拒绝的形态，因为真实的缺口曾经就长这样：状态写着 read，范围一栏什么都没写。用例里给它单开一条，变异也针对它。
+
+## 第 218 轮：`check-rust` 的三条 Rust 特有规则
+
+**为什么做**：上一轮的缺口——`check-rust.mjs`（89 行）没有任何导出，规则全在顶层，`import` 就对着 `native/` 跑。抽成 `rustManifestFailures({ actual, manifestText, ledgerText, linesOf })` 与 `totalsOf`，`main` 只喂真实输入。
+
+改完对 `native/` 的输出与改前逐字一致：`files 191 lines 52086`、`audited share 100.0%`、`PASS`。
+
+三条规则是 Rust 特有的，值得单独记：
+
+| 规则 | 为什么不能用 JS 那套 |
+|---|---|
+| 命名三步：整条路径 / `src/` 之后 / **唯一** basename | `mod.rs`、`lib.rs`、`main.rs` 在多个 crate 里重名，裸文件名证明不了任何事——除非它唯一 |
+| basis 里的 `of N` / `read all N` 要与 count 比 | 注释里记着：33 / 35 条读记录曾这样漂掉 |
+| count 要与磁盘行数比 | 否则 basis 与 count 可以互相一致，却一起描述一个已经变短的文件 |
+
+新增 `test/local/rust-ledger-rules.test.mjs`（11 条用例）+ 3 条变异（444 条）。其中「重名 basename 不算点名」同时用两个文件与一个文件对照——只测前者的话，把整条规则删掉也能通过。
