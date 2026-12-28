@@ -3731,6 +3731,24 @@ export const MUTATIONS = [
         command: ["--test", "test/local/native-runtime-args.test.mjs"],
         gate: "a scope flag on the wrong verb is refused instead of ignored",
     },
+    {
+        id: "providers-empty-no-disposer",
+        what: "an empty definition list returns nothing to dispose, so a caller that always disposes crashes on the empty case",
+        file: "lib/publication/providers.js",
+        find: "        return () => { };",
+        replace: "        return undefined;",
+        command: ["--test", "test/local/publication-providers.test.mjs"],
+        gate: "an empty definition list still hands back a disposer",
+    },
+    {
+        id: "providers-ignores-tools-service",
+        what: "the provider list stops consulting the host tools service, so a definition that is no longer published still reads as live",
+        file: "lib/publication/providers.js",
+        find: "    const owner = state(ctx), visible = visibleOf(ctx.get('tools'), scope);",
+        replace: "    const owner = state(ctx), visible = visibleOf(undefined, scope);",
+        command: ["--test", "test/local/publication-providers.test.mjs"],
+        gate: "nothing published yet reads as an empty list, not a crash",
+    },
 ];
 
 /**

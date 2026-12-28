@@ -3546,3 +3546,11 @@ read-files 补两处真正会漏的判定：
 反证：把 `reentry.js` 那条理由缩成 `retry` 后 `every debt entry says why it is still debt` 立刻变红。
 
 顺带记一个操作事故：反证后用 `git show HEAD:<path> > <path>` 还原，但该文件的 HEAD 版本还是三用例旧版，于是把刚写好的四用例版本覆盖掉了，只能重写。**「用 HEAD 还原」只在 HEAD 就是想要的那版时成立**；改动尚未提交时，反证前应先 `git stash` 或先提交。
+
+## 第 187 轮：providers 的三条契约
+
+`lib/publication/providers.js`（51 判定 / 160 行）决定同名能力由哪个 provider 胜出。它的核心判定需要真实宿主，但三条契约不需要：没有发布状态时列表为空而不是抛错、空定义列表仍返回一个可调用的 disposer、未知句柄的就绪查询立刻 resolve 而不是挂住。
+
+新增 `test/local/publication-providers.test.mjs`（3 用例）钉住这三条；挂 2 条变异（空定义不给 disposer、列表不再询问宿主 tools 服务），并说明为什么清单里的其余判定（胜出比较、选择过滤、shadow 过滤）需要 `state(ctx)` 里真实的 providers/shadows 才可达。
+
+加变异后基线把该文件标 covered，`DEBT` 4 → 3（剩 `niubash/runtime.js`、`presets/ops-ptc/register.js`、`publication/reentry.js`），naked 13 → 12。

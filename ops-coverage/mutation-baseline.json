@@ -15,7 +15,6 @@
     "lib/niubash/runtime.js": 70,
     "lib/presets/ops-ptc/register.js": 106,
     "lib/publication/native.js": 86,
-    "lib/publication/providers.js": 51,
     "lib/publication/ptc.js": 312,
     "lib/publication/reentry.js": 86,
     "scripts/mutate-gates.mjs": 1034,
