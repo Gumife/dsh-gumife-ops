@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LOAD_SENSITIVE, bashCandidateDir, loadSensitiveOnly, main, stampRecord, treeKey } from "../../scripts/verify-suite.mjs";
+import { spawnSync } from "node:child_process";
+import { LOAD_SENSITIVE, bashCandidateDir, failingSuites, loadSensitiveOnly, main, stampRecord, treeKey } from "../../scripts/verify-suite.mjs";
 
 function fixture() {
     const root = mkdtempSync(join(tmpdir(), "ops-verify-suite-"));
@@ -203,6 +204,28 @@ test('every suite named for the serial retry still exists', () => {
     const missing = [...LOAD_SENSITIVE].filter((name) => existsSync(join(root, 'test', 'local', name)) === false);
     assert.deepEqual(missing, [], 'a renamed suite must be renamed here too');
     assert.ok(LOAD_SENSITIVE.size > 0, 'an empty retry set means the retry never runs');
+});
+
+// The retry reads suite names out of a log node writes. A hand-written sample keeps passing after
+// node changes the shape, and the retry then stops working without a single red; this asks node.
+test('the retry reads the suite names node actually prints', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ops-failing-log-'));
+    const file = join(dir, 'zz-probe-fail.test.mjs');
+    writeFileSync(file, "import test from 'node:test';\nimport assert from 'node:assert/strict';\ntest('fails on purpose', () => { assert.equal(1, 2, 'probe'); });\n");
+    try {
+        // A nested `node --test` inherits the runner's own context, and then behaves like a child
+        // executor instead of a run (measured 2026-12-28: exit 0 with no failure line at all).
+        const env = { ...process.env };
+        delete env.NODE_TEST_CONTEXT;
+        delete env.NODE_OPTIONS;
+        const run = spawnSync(process.execPath, ['--test', file], { encoding: 'utf8', env });
+        const text = String(run.stdout ?? '') + String(run.stderr ?? '');
+        assert.equal(run.status, 1, 'the probe has to fail, or there is no log to read: status=' + String(run.status) + ' error=' + String(run.error?.code ?? 'none'));
+        const names = [...failingSuites(text)];
+        assert.ok(names.includes('zz-probe-fail.test.mjs'), 'a log the retry cannot read means the retry never runs: saw ' + JSON.stringify(names));
+        assert.equal(loadSensitiveOnly(text), false, 'an unlisted suite is not load, so the retry is refused');
+    }
+    finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('a bash candidate may name the bin directory or bash.exe itself', () => {

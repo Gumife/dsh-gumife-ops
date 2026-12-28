@@ -3902,6 +3902,15 @@ export const MUTATIONS = [
         command: ["--test","test/local/verify-suite.test.mjs","--test-name-pattern","every suite named for the serial retry still exists"],
         gate: "every suite named for the serial retry still exists",
     },
+    {
+        id: "retry-log-shape-unreadable",
+        what: "the log reader stops recognising what node prints, so the serial retry never triggers and a load-sensitive flake becomes a red gate",
+        file: "scripts/verify-suite.mjs",
+        find: "    for (const match of String(text).matchAll(/test at \\S*?([A-Za-z0-9._-]+\\.test\\.mjs)/g))",
+        replace: "    for (const match of String(text).matchAll(/test in \\S*?([A-Za-z0-9._-]+\\.test\\.mjs)/g))",
+        command: ["--test","test/local/verify-suite.test.mjs","--test-name-pattern","the retry reads the suite names node actually prints"],
+        gate: "the retry reads the suite names node actually prints",
+    },
 ];
 
 /**

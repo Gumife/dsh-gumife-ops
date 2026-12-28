@@ -4152,3 +4152,13 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 于是导出 `LOAD_SENSITIVE`、把判据写进注释、加用例（每个名字都还存在，且集合非空）与变异 `retry-set-name-drifts`（把一个名字改成不存在的）。
 
 **这一轮的收获不在名单本身**：两次「怀疑」只有一次成立，而成立的那次与最初的猜测不是同一件事——猜测是「漏加」，实际是「加了的名字会失效」。同类风险还有一处没查：`loadSensitiveOnly` 靠正则从失败日志里认 `test at <file>`，若 node 改变日志格式，它会静默返回 false（永不重试）。
+
+## 第 211 轮：日志形状的正则，用手写样本钉不住
+
+**为什么做**：上一轮记下的剩余风险——`loadSensitiveOnly` 靠正则从失败日志里认 `test at <file>`；若 node 改格式，它会静默返回 `false`，串行重试从此永不触发，而表现只是「偶发红」。
+
+实测（node v26.15.1）：真实失败日志里是 `test at .scratch\probe-fail.test.mjs:3:1`，正则能解析出文件名。**格式漂移的假设不成立**，但现有测试用的是手写样本——这正是会骗过自己的地方：样本不会随 node 变。
+
+于是把解析抽成导出的 `failingSuites(text)`，加一条**问 node 本人**的用例：临时写一个故意失败的测试文件、跑 `node --test`、把真实输出喂给解析器，断言它能认出文件名，并断言 `loadSensitiveOnly` 对未列名文件返回 `false`。加变异 `retry-log-shape-unreadable`（`test at` → `test in`）。
+
+**过程中撞到一个环境陷阱**：在 `node:test` 的子进程里再 spawn `node --test`，内层会继承 `NODE_TEST_CONTEXT`，退化成「子执行器」——退出码 0、一行失败输出都没有。第一次跑就撞上（`status=0 error=none`），清掉 `NODE_TEST_CONTEXT` 与 `NODE_OPTIONS` 后才恢复为真实的 `1`。这条写进了用例注释：任何嵌套跑 node 测试的地方都会遇到。

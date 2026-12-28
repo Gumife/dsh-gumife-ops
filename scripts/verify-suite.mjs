@@ -324,12 +324,22 @@ function readFailureLog() {
  * Did only the load-sensitive suites fail? A missing log means "cannot tell", which is a no.
  * Takes the text rather than the path so the test can ask the question without a real run.
  */
+/**
+ * The suites a failing run's log names. Exported so a test can feed it what node actually prints:
+ * a hand-written sample would keep passing after a node release changed the shape, and the retry
+ * would then stop working without a single red.
+ */
+export function failingSuites(text) {
+    const files = new Set();
+    for (const match of String(text).matchAll(/test at \S*?([A-Za-z0-9._-]+\.test\.mjs)/g))
+        files.add(match[1]);
+    return files;
+}
+
 export function loadSensitiveOnly(text) {
     if (text === undefined)
         return false;
-    const files = new Set();
-    for (const match of text.matchAll(/test at \S*?([A-Za-z0-9._-]+\.test\.mjs)/g))
-        files.add(match[1]);
+    const files = failingSuites(text);
     if (files.size === 0)
         return false;
     for (const name of files)
