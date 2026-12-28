@@ -3438,8 +3438,8 @@ export const MUTATIONS = [
         id: "paths-release-below-prerelease",
         what: "a release sorts below its own pre-release, so an rc tree wins over the final it shadows",
         file: "lib/shells/paths.js",
-        find: "    if (a.pre === '')\n        return 1;",
-        replace: "    if (a.pre === '')\n        return -1;",
+        find: "if (a.pre === '')",
+        replace: "if (a.pre === '' && false)",
         command: ["--test", "test/local/shells-version-order.test.mjs"],
         gate: "a release outranks its pre-release"
     },
@@ -3447,8 +3447,8 @@ export const MUTATIONS = [
         id: "paths-shorter-prerelease-later",
         what: "a shorter pre-release sorts after a longer one, so rc.1 outranks rc",
         file: "lib/shells/paths.js",
-        find: "        if (leftPiece === undefined)\n            return -1;",
-        replace: "        if (leftPiece === undefined)\n            return 1;",
+        find: "if (leftPiece === undefined)",
+        replace: "if (leftPiece === undefined && false)",
         command: ["--test", "test/local/shells-version-order.test.mjs"],
         gate: "a shorter pre-release sorts first from the other side"
     },
