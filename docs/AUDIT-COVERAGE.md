@@ -4110,3 +4110,15 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 于是加第 3、4 个用例（真实目录 + 规则自身对合成文本）与变异 `test-file-early-exit-unnoticed`（把 `find(n => n < lastAssertion)` 换成恒 `null`），单跑 `caught`。
 
 **这一轮的教训**：静态判据第一次写成「出现即算」，被字符串里的代码骗了两回。收紧到「整行」之后误报归零——**宁可判据窄一点**，也不要在门禁里制造每天都出现的假警报，那会训练人忽略它。
+
+## 第 208 轮：stamp 的两个假设都被已有用例覆盖，第三条没有
+
+**为什么做**：上一轮怀疑「失败也写 stamp，于是下次复用失败结论」。
+
+读代码即证伪：`if (failed !== undefined) return 1;` 出现在 `writeFileSync(stampFile, ...)` **之前**，失败不写。而且两半都早有用例——`a failing gate exits 1 and leaves the stamp alone` 与 `an unchanged tree skips both gates`。假设全部落空。
+
+`main` 里还剩一处没被测过：**stamp 写不进去时返回 0**。这是刻意的——门确实全绿，坏的只是缓存，把它报成红门是谎报；但代价落在**此后每一轮**（全量重跑）。它只打一行 stderr，属于「性能静默退化」，也最容易被后来者顺手改成 `return 1`。
+
+于是三件事：把兜底分支抽成命名函数 `stampUnwritable(error)`、在消息里写清代价、补用例断言「返回 0 且说明后果」，并加变异 `stamp-write-failure-is-a-red-gate`（`return stampUnwritable(error)` → `return 1`）。
+
+**一条写变异时的经验**：想锚住「返回码语义」，就得先让那个返回码有一行可锚定的代码。原写法把 `console.error(...)` 与 `return 0` 埋在跨行 `catch` 块里，唯一可用的单行锚点落在提示文案上——而文档明确要求变异落在判定分支、不落在文案。抽成函数后锚点变成 `return stampUnwritable(error);`，既是判定，也只剩一处。

@@ -3875,6 +3875,15 @@ export const MUTATIONS = [
         command: ["--test","test/local/test-files-can-fail.test.mjs","--test-name-pattern","the rule still names a file that exits zero before its assertions"],
         gate: "the rule still names a file that exits zero before its assertions",
     },
+    {
+        id: "stamp-write-failure-is-a-red-gate",
+        what: "a stamp that cannot be written reports the gate as failed, so a machine with a full disk goes red although every gate passed",
+        file: "scripts/verify-suite.mjs",
+        find: "        return stampUnwritable(error);",
+        replace: "        return 1;",
+        command: ["--test","test/local/verify-suite.test.mjs","--test-name-pattern","a stamp that cannot be written still reports the green gates"],
+        gate: "a stamp that cannot be written still reports the green gates",
+    },
 ];
 
 /**

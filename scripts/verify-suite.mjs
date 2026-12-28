@@ -215,6 +215,16 @@ function runGatesWith(extraEnv, quiet, root = ROOT, gates = DEFAULT_GATES) {
     return undefined;
 }
 
+/**
+ * The gates passed, so the answer is 0; what broke is the caching, and the cost lands on every
+ * later run. Two ways to get this wrong: report a red gate that did not happen, or fail silently.
+ * The message is therefore part of the contract, and a test asserts it.
+ */
+function stampUnwritable(error) {
+    console.error("verify-suite: the stamp could not be written (" + String(error?.message ?? error) + "); every later run will repeat the suite at full cost");
+    return 0;
+}
+
 export function main(argv = process.argv.slice(2), options = {}) {
     const force = argv.includes("--force");
     const quiet = argv.includes("--quiet");
@@ -254,8 +264,7 @@ export function main(argv = process.argv.slice(2), options = {}) {
         writeFileSync(stampFile, JSON.stringify({ key: computed.key, files: computed.files, at: new Date().toISOString() }, null, 2) + "\n");
     }
     catch (error) {
-        console.error("verify-suite: the stamp could not be written: " + String(error?.message ?? error));
-        return 0;
+        return stampUnwritable(error);
     }
     console.log("suite: all " + String(gates.length) + " gates passed; the stamp records " + computed.key.slice(0, 8));
     return 0;

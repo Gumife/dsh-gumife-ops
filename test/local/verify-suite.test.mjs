@@ -167,6 +167,24 @@ test('a failing gate under --quiet reports instead of throwing', () => {
 // verified bin/bash.exe, the persistent-shell tests spawn it), but the suite needs a directory on
 // PATH. A value shaped like an executable used to fail the directory test and skip the prepend in
 // silence; accepting both shapes is what keeps one variable from meaning two things.
+// The gates passed, so the gate answer is 0; what broke is the caching, and the cost lands on every
+// later run. Two ways to get this wrong: report a red gate that did not happen, or fail silently.
+test('a stamp that cannot be written still reports the green gates, and says what it costs', () => {
+    const { root } = fixture();
+    const stampFile = join(root, 'not-a-file');
+    mkdirSync(stampFile, { recursive: true });
+    const lines = [];
+    const original = console.error;
+    console.error = (line) => { lines.push(String(line)); };
+    let status;
+    try {
+        status = quietly(() => main([], { root, stampFile, gates: [passing([], 'suite')] }));
+    }
+    finally { console.error = original; }
+    assert.equal(status, 0, 'the gates passed, so a caching problem must not read as a red gate');
+    assert.equal(lines.some((line) => line.includes('every later run will repeat the suite at full cost')), true, lines.join(' | '));
+});
+
 test('a bash candidate may name the bin directory or bash.exe itself', () => {
     const dir = mkdtempSync(join(tmpdir(), 'ops-bash-candidate-'));
     writeFileSync(join(dir, 'bash.exe'), '');
