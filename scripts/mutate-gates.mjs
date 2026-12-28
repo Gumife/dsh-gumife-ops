@@ -3648,7 +3648,7 @@ export const MUTATIONS = [
         find: "const supported = this.options.platform === 'win32' && this.options.arch === 'x64';",
         replace: "const supported = this.options.platform !== 'win32';",
         command: ["--test", "test/local/runtime-actions-plan.test.mjs"],
-        gate: "GATE_PLACEHOLDER_1",
+        gate: "an action this host cannot perform is previewed without an id",
     },
     {
         id: "rt-cache-bound-lifted",
@@ -3657,7 +3657,7 @@ export const MUTATIONS = [
         find: "        if (this.plans.size >= 16)",
         replace: "        if (false)",
         command: ["--test", "test/local/runtime-actions-plan.test.mjs"],
-        gate: "GATE_PLACEHOLDER_2",
+        gate: "the preview cache stays bounded, so previews cannot pile up",
     },
     {
         id: "rt-sha-detail-dropped",
@@ -3666,7 +3666,7 @@ export const MUTATIONS = [
         find: "`Version: ${pin.version}; bytes: ${pin.bytes}; SHA-256: ${pin.sha256}`",
         replace: "`Version: ${pin.version}; bytes: ${pin.bytes}`",
         command: ["--test", "test/local/runtime-actions-plan.test.mjs"],
-        gate: "GATE_PLACEHOLDER_3",
+        gate: "an available action gets an id and a preview the operator can read",
     },
 ];
 
