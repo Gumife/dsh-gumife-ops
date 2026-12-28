@@ -3603,7 +3603,7 @@ export const MUTATIONS = [
         find: "    const capacity = Math.max(0, size - header.length - 3);",
         replace: "    const capacity = Math.max(0, size - header.length);",
         command: ["--test", "test/local/tui-panel-view.test.mjs"],
-        gate: "the lines never exceed the box height, even when the content would",
+        gate: "a box with no room for a row still reports one page, not zero"
     },
     {
         id: "panel-no-room-has-no-page",
@@ -3630,7 +3630,7 @@ export const MUTATIONS = [
         find: "    const outcome = row.status === 'error' && row.outcome !== 'unknown' ? 'error' : row.outcome ?? row.status;",
         replace: "    const outcome = row.outcome ?? row.status;",
         command: ['--test', 'test/local/tui-panel-render.test.mjs'],
-        gate: "an unknown effect keeps its inspection hint instead of reading as a plain error"
+        gate: "a row reports the status word the host actually produced"
     },
     {
         id: "panel-unknown-summary-dropped",
