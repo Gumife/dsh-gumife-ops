@@ -3854,7 +3854,16 @@ function gitClean() {
 }
 
 export function failureLines(output) {
-    const lines = output.split('\n').map((row) => row.trim()).filter((row) => row !== '');
+    // node echoes the offending source line above a `^` marker. That line is code, not a message:
+    // quoting it as the failure tells a reader nothing about what broke (2026-12-28, release-
+    // provenance reported `if (!verdict.ok) throw Error(...)` as its detail). The caret is the
+    // only structural signal that a line is an echo, so the line above it is dropped.
+    const rows = output.split('\n').map((row) => row.trim());
+    const echoed = new Set();
+    for (let index = 1; index < rows.length; index += 1) {
+        if (/^\^+$/u.test(rows[index])) echoed.add(index - 1);
+    }
+    const lines = rows.filter((row, index) => row !== '' && !echoed.has(index) && !/^\^+$/u.test(row));
     // `✖ failing tests:` is node's summary of the names it already printed above, not a check:
     // counting it as a failure line let the summary stand in for the first failure.
     const hard = lines.filter((row) => /^(✖(?! failing tests:)|not ok|FAIL )/u.test(row));

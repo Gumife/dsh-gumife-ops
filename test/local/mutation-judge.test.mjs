@@ -62,6 +62,18 @@ test('a gate that prints prose instead of a test name still has a failure line',
     assert.equal(verdict.first, 'the cache is stale', 'and that sentence is the first failure line');
 });
 
+
+test('the source line node echoes under a caret is not the failure', () => {
+    const output = [
+        'file:///repo/bin/native-runtime.mjs:96',
+        "if (!verdict.ok) throw Error(`Runtime provenance mismatch: ${target}`)",
+        '               ^',
+        'Error: Runtime provenance mismatch: desktop',
+    ].join('\n');
+    assert.deepEqual(failureLines(output), ['Error: Runtime provenance mismatch: desktop'],
+        'the reader needs the message, not the code that threw it');
+});
+
 test('a red run with no failure line still reports the exit it saw', () => {
     const verdict = judgeRun({ gate: 'alpha', status: 4, output: 'nothing useful', wanted: undefined });
     assert.equal(verdict.outcome, 'caught');
