@@ -3558,3 +3558,16 @@ read-files 补两处真正会漏的判定：
 ### 一条被删掉的变异：空列表掩盖了“有没有问宿主”
 
 `providers-ignores-tools-service`（把 `visibleOf(ctx.get('tools'), scope)` 换成 `visibleOf(undefined, scope)`）存活。原因不是它没用，而是我的断言只在“没有 provider”时成立：列表本来就空，问不问宿主都得 `[]`。要区分它，得先往 `state(ctx)` 里塞进真实 provider 与 shadows——那是这一轮刻意没做的成本。删掉，并把这个区分条件写在这里：将来若有测试能构造 provider 列表，这条变异值得恢复。
+
+## 第 188 轮：重试层里四条不需要宿主的查询
+
+`lib/publication/reentry.js`（86 判定 / 299 行）负责把“session 拒绝重入”的发布按退避重试。重试循环要真实宿主，但它导出的四条查询不要：
+
+| 查询 | 契约 |
+|---|---|
+| `publicationError` | 有 `message` 的对象读 message（不是 `[object Object]`）；不可打印时给一句话而不是崩 |
+| `publicationLeaseState` | 未跟踪的句柄是 `failed`，不能推断成 `pending` |
+| `publicationPending` | 因此未跟踪是 `false`——调用方不能把它读成“已落盘” |
+| `publicationReady` | 未跟踪立刻 resolve，不留 pending promise |
+
+新增 `test/local/publication-reentry.test.mjs`（4 用例）+ 3 条变异（不读 message、不可打印返回空串、未跟踪读作 pending）。加变异后基线标 covered，`DEBT` 3 → 2（剩 `niubash/runtime.js`、`presets/ops-ptc/register.js`），naked 12 → 11。

@@ -3740,6 +3740,33 @@ export const MUTATIONS = [
         command: ["--test", "test/local/publication-providers.test.mjs"],
         gate: "an empty definition list still hands back a disposer",
     },
+    {
+        id: "reentry-error-object-not-read",
+        what: "an error-like object is stringified instead of read, so the refusal text becomes [object Object] and every retry decision misfires",
+        file: "lib/publication/reentry.js",
+        find: "        if (error !== null && typeof error === 'object' && 'message' in error)",
+        replace: "        if (false)",
+        command: ["--test", "test/local/publication-reentry.test.mjs"],
+        gate: "an error is described by its message, even when it only looks like one",
+    },
+    {
+        id: "reentry-unprintable-blank",
+        what: "an unprintable error yields an empty string, so a refusal looks like a success with no detail",
+        file: "lib/publication/reentry.js",
+        find: "        return '<unprintable publication error>';",
+        replace: "        return '';",
+        command: ["--test", "test/local/publication-reentry.test.mjs"],
+        gate: "an unprintable error still gets a sentence instead of a crash",
+    },
+    {
+        id: "reentry-untracked-reads-pending",
+        what: "an untracked lease reports pending, so a caller waiting for the registry write waits forever",
+        file: "lib/publication/reentry.js",
+        find: "    return registrations.get(dispose)?.state ?? 'failed';",
+        replace: "    return registrations.get(dispose)?.state ?? 'pending';",
+        command: ["--test", "test/local/publication-reentry.test.mjs"],
+        gate: "an untracked lease is failed rather than pending, and says why",
+    },
 ];
 
 /**
