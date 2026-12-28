@@ -4244,6 +4244,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/archive-roundtrip.test.mjs","--test-name-pattern","a deflated zip reads back"],
         gate: "a deflated zip reads back with its bytes intact",
     },
+    {
+        id: "client-imports-non-relative-mapped",
+        what: "a bare package specifier is mapped as if it were a bundled module, so the bundle loader resolves a name nobody bundled",
+        file: "bin/build-client.mjs",
+        find: "        if (!specifier.startsWith('.')) continue;",
+        replace: "        if (false) continue;",
+        command: ["--test","test/local/build-client.test.mjs","--test-name-pattern","importsFor maps only relative specifiers"],
+        gate: "importsFor maps only relative specifiers that name a bundled module",
+    },
+    {
+        id: "client-imports-unknown-mapped",
+        what: "a relative specifier that names no bundled module still enters the table, so the loader is asked for a module that will not be there",
+        file: "bin/build-client.mjs",
+        find: "        if (known.has(target)) table[specifier] = target;",
+        replace: "        table[specifier] = target;",
+        command: ["--test","test/local/build-client.test.mjs","--test-name-pattern","importsFor maps only relative specifiers"],
+        gate: "importsFor maps only relative specifiers that name a bundled module",
+    },
+    {
+        id: "client-bundle-parse-unchecked",
+        what: "a bundle that does not parse is written anyway, and the page goes blank while every per-module check still passes",
+        file: "bin/build-client.mjs",
+        find: "        new Function(text);",
+        replace: "        void 0;",
+        command: ["--test","test/local/build-client.test.mjs","--test-name-pattern","renderBundle refuses a module body that does not parse"],
+        gate: "renderBundle refuses a module body that does not parse",
+    },
 ];
 
 /**
