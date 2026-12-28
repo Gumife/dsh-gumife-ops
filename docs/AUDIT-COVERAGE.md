@@ -3590,3 +3590,22 @@ read-files 补两处真正会漏的判定：
 - 被判定为不可测并记入清单的：`cli/panel.js`、`client.js`、`client/detail.js`、`client/row-form.js`、`discovery/controller.js`、`publication/native.js`、`publication/ptc.js`、`scripts/mutate-gates.mjs`、`scripts/release.mjs`、`presets/ops-ptc/register.js`。
 
 naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只能缩”这条从此进不了新条目——**要新增待办，得先想清楚它到底可不可测**。
+
+## 第 191 轮：把「被归因到另一条检查」从 23 条压到 0
+
+**为什么做这件事**：`gate` 是变异表唯一的归因证据，它要回答“这个破坏是被哪条检查发现的”。`unlabeled` 是标签根本没出现在失败输出里（无从归因），`late` 是标签出现了却**不是第一条失败行**——读者看到的第一条是另一条检查，于是“被这条检查发现”这句话就站不住。23 条同时受影响，一次修完比再新增一个文件的覆盖更值钱。
+
+**先说一个从上线起就没生效的能力**：`runCommand` 的注释写着“an entry may narrow the run to the check it names”，但它的重排结果是把 `--test-name-pattern` 放在 `--test <file>` **之后**。node 把脚本路径之后的一切原样交给测试文件当 argv，于是这个 flag 被静默忽略。同一个变异实测三次：后置形式 `fails=5`、完全不加 flag 也是 `fails=5`、前置形式 `fails=1`——缩窄从未发生过。（表里此前也没有任何条目用过它，所以它一直只是纸面承诺。）
+
+**改法**：
+
+| 改动 | 内容 |
+|---|---|
+| `gateArgv()` 纯函数 | 把 pattern 移到 `--test` 之前，并用 `asPattern` 转义（gate 是散文，不是正则） |
+| 17 条加 pattern | 这些变异同时打破同文件里多个检查，缩窄后只跑被标注的那条 |
+| 3 条回填标签 | `credential-roots`、`result-cache-gc-win32-owner`、`profile-identity` 是顺序 `check()` 脚本，首失败行固定，直接回填真实标签 |
+| 新门禁 | `mutation-anchor-shape` 增加用例：flag 必须前置、gate 必须转义、表里每条缩窄条目的 `argv[0]` 必须是 `--test-name-pattern` |
+
+**结果**：全量 `caught 418, survived 0, harness-error 0, skipped 0`，输出中 `late` 行与 `unlabeled` 行**都不再出现**（此前 `late 23 of 418`）。缩窄还让每条变异只跑一个用例，全量更快。
+
+**记一个判据**：仓库注释写着“会缩窄运行”并不等于会。这类判断只能靠“同一个变异用两种写法各跑一次、比较失败集合”得到——读代码能看出 flag 顺序可疑，但只有实测能证明它被忽略。顺带暴露第二种：`index-*` 三条单跑时首行就是被标注的那条，全量时却变成 `late`，因为同文件里另一个测试先失败——**首失败行本身不是稳定量**；要它稳定，就得把它变成唯一失败者。
