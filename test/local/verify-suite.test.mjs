@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, w
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { LOAD_SENSITIVE, bashCandidateDir, failingSuites, loadSensitiveOnly, main, shouldRetrySerially, stampRecord, treeKey } from "../../scripts/verify-suite.mjs";
+import { LOAD_SENSITIVE, bashCandidateDir, failingSuites, loadSensitiveOnly, main, rustGateVerdict, shouldRetrySerially, stampRecord, treeKey } from "../../scripts/verify-suite.mjs";
 
 function fixture() {
     const root = mkdtempSync(join(tmpdir(), "ops-verify-suite-"));
@@ -271,5 +271,44 @@ test("a missing or unreadable log means cannot tell, which is a no", () => {
     assert.equal(loadSensitiveOnly(undefined), false);
     assert.equal(loadSensitiveOnly(""), false);
     assert.equal(loadSensitiveOnly("nothing failed here\n"), false);
+});
+// The rust gate carried a fix with no guard: a missing --offline cache and a genuine compile error
+// both exit non-zero, and only the first is worth fetching for. These three pin which is which.
+const rustRun = (calls, responses) => (exec, args) => {
+    calls.push(args.join(" "));
+    const next = responses.shift() ?? { status: 0 };
+    return { status: next.status, stdout: next.stdout ?? "", stderr: next.stderr ?? "" };
+};
+const firstWord = (call) => call.split(" ")[0];
+
+test("a missing offline cache is fetched once, then the tree is judged again", () => {
+    const calls = [];
+    const run = rustRun(calls, [
+        { status: 101, stderr: "error: no matching package named `winapi` found" },
+        { status: 0 },
+        { status: 0 },
+    ]);
+    const verdict = rustGateVerdict(run, { cargo: "cargo", cwd: "/repo/native" });
+    assert.equal(verdict.status, 0, "the tree is judged after the download, not before it");
+    assert.deepEqual(calls.map(firstWord), ["check", "fetch", "check"]);
+});
+
+test("a real compile error is not a cache problem, so nothing is fetched", () => {
+    const calls = [];
+    const run = rustRun(calls, [{ status: 101, stderr: "error[E0425]: cannot find value `x`" }]);
+    const verdict = rustGateVerdict(run, { cargo: "cargo", cwd: "/repo/native" });
+    assert.equal(verdict.status, 101);
+    assert.deepEqual(calls.map(firstWord), ["check"], "fetching would hide it behind a download");
+});
+
+test("a fetch that fails leaves the original verdict standing", () => {
+    const calls = [];
+    const run = rustRun(calls, [
+        { status: 101, stderr: "error: no matching package named `winapi` found" },
+        { status: 1 },
+    ]);
+    const verdict = rustGateVerdict(run, { cargo: "cargo", cwd: "/repo/native" });
+    assert.equal(verdict.status, 101, "no network means the original failure, not a pass");
+    assert.deepEqual(calls.map(firstWord), ["check", "fetch"]);
 });
 

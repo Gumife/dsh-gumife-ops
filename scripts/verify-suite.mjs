@@ -113,6 +113,31 @@ export function treeKey(root = ROOT, { nodeVersion = process.version } = {}) {
 }
 
 
+/**
+ * One rust gate verdict, with the cache self-heal.
+ *
+ * `--offline` also fails when this machine has no registry cache left: measured 2026-12-28, the
+ * whole ~/.cargo/registry/cache directory was gone and `winapi` could not be resolved, so the gate
+ * went red over a missing download rather than a broken tree. Fetch once and judge the tree again;
+ * a real compile error still fails, and a machine with no network is no worse off.
+ *
+ * Split out from the gate so three cases can be judged without a real cargo: a missing cache, a
+ * genuine compile error, and a fetch that fails.
+ * @param run - (executable, args, options) => { status, stdout, stderr }
+ */
+export function rustGateVerdict(run, { cargo, cwd, log = () => { } }) {
+    const checkOptions = { cwd, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", maxBuffer: 64 * 1024 * 1024 };
+    const check = () => run(cargo, ["check", "--workspace", "--all-targets", "--offline"], checkOptions);
+    const first = check();
+    if (first.status === 0) return first;
+    const said = String(first.stdout ?? "") + String(first.stderr ?? "");
+    if (!/offline mode|no matching package named/iu.test(said)) return first;
+    log("rust-tests: the offline registry cache is incomplete; fetching once before judging the tree");
+    const fetched = run(cargo, ["fetch"], { cwd, stdio: "ignore" });
+    if (fetched.status !== 0) return first;
+    return check();
+}
+
 const DEFAULT_GATES = [
     { name: "suite", argv: (root) => [join(root, "scripts", "test-local.mjs")] },
     { name: "release", argv: (root) => [join(root, "bin", "check-release.mjs")] },
@@ -128,26 +153,10 @@ const DEFAULT_GATES = [
                 console.log("SKIP: cargo is not on PATH, the Rust test targets were not type-checked");
                 return 0;
             }
-            const check = () => spawnSync(cargo, ["check", "--workspace", "--all-targets", "--offline"], {
-                cwd: join(root, "native"),
-                stdio: ["ignore", "pipe", "pipe"],
-                encoding: "utf8",
-                maxBuffer: 64 * 1024 * 1024,
-            });
-            let result = check();
-            // `--offline` also fails when this machine has no registry cache left: measured 2026-12-28,
-            // the whole ~/.cargo/registry/cache directory was gone and winapi could not be resolved,
-            // so the gate went red over a missing download rather than a broken tree. Fetch once and
-            // judge the tree again; a real compile error still fails, and no network means no worse.
-            if (result.status !== 0) {
-                const said = String(result.stdout ?? "") + String(result.stderr ?? "");
-                if (/offline mode|no matching package named/iu.test(said)) {
-                    console.log("rust-tests: the offline registry cache is incomplete; fetching once before judging the tree");
-                    const fetched = spawnSync(cargo, ["fetch"], { cwd: join(root, "native"), stdio: "ignore" });
-                    if (fetched.status === 0)
-                        result = check();
-                }
-            }
+            const result = rustGateVerdict(
+                (exec, args, options) => spawnSync(exec, args, options),
+                { cargo, cwd: join(root, "native"), log: (line) => console.log(line) },
+            );
             if (result.status !== 0) {
                 const text = String(result.stdout ?? "") + String(result.stderr ?? "");
                 console.error("verify-suite: the rust-tests gate failed (exit " + String(result.status) + ")");
