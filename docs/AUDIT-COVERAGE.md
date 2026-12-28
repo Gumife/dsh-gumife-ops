@@ -4184,3 +4184,25 @@ if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly(readFai
 反证：把那行判据改成恒假 → 新用例立刻红（`14 pass / 1 fail`）；还原后 `15 pass`。
 
 **这条的来历值得记**：它不是从代码审查里看出来的，而是从「一个只在失败时写、成功时不删的日志文件」推出来的——**残留数据 + 宽松条件**，两个各自合理的设计凑成了假绿。
+
+## 第 213 轮：门偶发红，定位到两个文件（根因未定）
+
+**为什么做**：上一轮门失败过一次（3 个用例报 worker 返回空），这轮想用「连续观察」判断 `LOAD_SENSITIVE` 名单要不要扩。
+
+做法：带 Git 的 bash 路径跑 `node scripts/test-local.mjs` 四次，每次失败就从 `test-failure.log` 抓 `test at <file>`。
+
+结果与预期完全不同——**四次全部失败，失败文件完全相同**，不是 flaky：
+
+| 文件 | 用例 | 实际输出 |
+|---|---|---|
+| `test/local/live-links.test.mjs` | a link pointing at another source … | `profile entry is not a link (a copy breaks the source-of-truth)` |
+| `test/local/live-links.test.mjs` | a linked plugin that is not declared still passes | `failed` 而不是 `ok` |
+| `test/local/tool-index.test.mjs` | a linked document is refused as a link | 链接守卫没有先于「是不是文件」的守卫 |
+
+三条都指向同一件事：**junction 没被识别成链接**。
+
+但单跑这两个文件时 10/10 全绿；`lstatSync().isSymbolicLink()` 的探针在同一个 TEMP 下返回 `true`；也没有测试删除 TEMP 根。也就是说：**并发跑整套时必红、单跑必绿，且根因未找到**。这与时长无关——三条失败里两条都在 200 ms 内。
+
+**结论只到「定位到两个文件」为止**，没有改代码：现在能想到的解释（并发下 reparse point 未就绪、句柄竞争）都没有证据，硬改就是猜。
+
+**顺带纠正上一轮的一个说法**：那次门失败里的三个文件（`diff-and-links`、`search-pagination-exact`、`write-refusals`）与这次的三个不是同一批，而且这次的失败是**确定性**的。所以「`LOAD_SENSITIVE` 名单不全」这个推论暂时不成立，不要据此扩名单。
