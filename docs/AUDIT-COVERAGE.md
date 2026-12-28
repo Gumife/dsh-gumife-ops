@@ -4581,3 +4581,19 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 **反证**：把 `lib/bash-ipc.js` 的预算从 805 调到 700 → `every measured file is inside its budget` 立刻红；还原后 9/9 绿。
 
 **为什么不动 hook 与 CI**：`ledger-gate-list` 只把 `ops-coverage/check*.mjs` 当作台账门禁（三处名单必须一致）。这条预算检查由测试守、随整套跑，因此不需要改 pre-commit 与 CI，也就不会制造第四个需要同步的名单。
+
+## 第 230 轮：一条判定被既有测试推翻（撤回）
+
+**为什么做**：读完上游四层后整理出 13 条失败模式，逐条反查本地。其中第 4 条「池内错帧污染下一个请求」来自上游 `worker-pool.ts:336-346`（先 `releaseWorker` 回池、再 `JSON.parse`，解析失败仍 `exitCode:0`）。我据此判断本地 `lib/execution/resident.js` 同样有问题，并改了两处：解析失败与形状不符时各加 `retire(state)`。
+
+**改动当时是「有测试、有反证」的**：新增 3 例，撤掉修复则 3/3 红，恢复则 3/3 绿。按流程看起来站得住。
+
+**但交付门拦下了它**：既有测试 `test/local/resident-worker.test.mjs:83-91` 断言
+
+> 一个坏答案之后，下一条请求仍然正常完成，并且只发生一次 spawn。理由是 `a bad answer must not retire the process`。
+
+**这条测试是对的，我的判断是错的。** 依据是它的构造方式：用真实 worker，先发一个必定产生坏答案的请求，再发一个 `ping`，断言 `after.value.status === 'completed'` 且 `spawns === 1`。也就是说坏答案之后进程**确实还能正确对齐下一帧**——NDJSON 以换行分行，一个坏行不会让后续行错位。
+
+**已撤回**（`git revert`）：`resident.js` 回到 274 行，新增的 3 例删除。
+
+**这一轮真正的教训**：反证只能证明「我的测试依赖我的改动」，不能证明「我的改动是对的」。少问了一句——**既有测试里有没有已经表达相反意图的断言**。一个行为若早已有守卫，那么它更可能是想清楚了的结果，而不是遗漏；动手前应先搜测试，再搜代码。
