@@ -4,9 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
-const ROOT = 'E:/deepseek-workspace/dsh-gumife-ops';
+// Never the machine's own path: the suite runs on a checkout that is somewhere else.
+const ROOT = resolve(import.meta.dirname, '..', '..');
 
 /** Every `ops-coverage/check*.mjs` as a bare gate name, sorted. */
 export function gatesOnDisk(root = ROOT) {
