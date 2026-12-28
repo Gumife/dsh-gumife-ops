@@ -4100,6 +4100,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/suite-files-rules.test.mjs","--test-name-pattern","stillPresent keeps the original order"],
         gate: "stillPresent keeps the original order and drops only what is gone",
     },
+    {
+        id: "suite-temp-fallback-silent",
+        what: "the fallback happens without saying so, so a machine that refused its temp looks like a normal run",
+        file: "scripts/suite-temp.mjs",
+        find: "        warn('temp: system temp is not writable; using ' + fallback)",
+        replace: "        void 0",
+        command: ["--test","test/local/suite-temp-rules.test.mjs","--test-name-pattern","the refusal is reported"],
+        gate: "the refusal is reported with the directory that replaced the system temp",
+    },
+    {
+        id: "suite-temp-env-unset",
+        what: "TEMP is left pointing at the refused directory, so every child inherits the same EPERM the probe just found",
+        file: "scripts/suite-temp.mjs",
+        find: "    env.TEMP = root",
+        replace: "    env.TEMP = env.TEMP",
+        command: ["--test","test/local/suite-temp-rules.test.mjs","--test-name-pattern","both TEMP and TMP"],
+        gate: "both TEMP and TMP point at the answer, because a child inherits both",
+    },
+    {
+        id: "suite-temp-fallback-not-prepared",
+        what: "the fallback is handed out without being created, so the first write into it fails with ENOENT",
+        file: "scripts/suite-temp.mjs",
+        find: "        prepare(fallback)",
+        replace: "        void 0",
+        command: ["--test","test/local/suite-temp-rules.test.mjs","--test-name-pattern","the fallback is created"],
+        gate: "the fallback is created before it is handed out",
+    },
 ];
 
 /**

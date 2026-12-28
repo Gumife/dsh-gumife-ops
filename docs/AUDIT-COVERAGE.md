@@ -4391,3 +4391,18 @@ if (cursor < len && sorted[cursor][0] <= start && sorted[cursor][1] > start)   /
 `test/local/suite-files-rules.test.mjs` 8 条用例，其中一条**问真实目录**（数量 > 300 且有序且都以 `.test.mjs` 结尾），因为前七条都能被「永远返回空数组」满足。3 条变异（452 条）：目录算套件、不排序、顺序反转。
 
 **一个自己写的测试 bug**：断言里硬编码 `/suites\\a.test.mjs`，而 Windows 上 `path.join('/suites', …)` 给的是 `\suites\…`；改用 `join()` 生成期望值才是对的——硬编码分隔符的测试只在一种平台上成立。
+
+## 第 222 轮：temp 被拒绝的那条分支
+
+**为什么做**：`scripts/suite-temp.mjs`（42 行）是上一轮剩下的最后一个 helper。它存在只为一件事——**沙箱拒绝系统 temp 时不要让每个套件都变成看起来像插件缺陷的 EPERM**。而这条拒绝分支恰恰从来没跑过：探针与 `realpath` 都写死在函数里，只有本机真的不可写才会走到。
+
+抽成 `resolveWorkRoot({ probe, realpath, fallback, prepare, env, warn })`，`workRoot()` 保留为无参包装。改完直接跑仍返回 `E:\deepseek-workspace\.scratch\tmp`，`TEMP`/`TMP` 两者都写入。
+
+`test/local/suite-temp-rules.test.mjs` 8 条用例，覆盖两个分支各自的四条：
+
+| 分支 | 断言 |
+|---|---|
+| 可写 | 返回 `realpath` 的**长写法**（8.3 短名会让调用方比较的两个拼写不一致，注释里记着这是为 CI runner 准备的）；`TEMP`/`TMP` 都指向它；不建回退目录、不报警 |
+| 被拒 | 回退到 checkout 自己的目录；**先建再交出**；报警里带替代目录；`TEMP`/`TMP` 也换成它，否则子进程撞同一个 EPERM |
+
+最后一条用例用真实探针跑一遍本机，确保规则没有把“总是失败”当成常态。3 条变异（455 条）：不报警、不设 TEMP、不建回退目录。
