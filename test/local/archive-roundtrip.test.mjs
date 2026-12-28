@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { collect, writeTarGz, writeZip } from '../../bin/zip.mjs';
@@ -26,6 +26,27 @@ test('a zip written here reads back with its names, bytes and empty file intact'
     assert.equal(readFileSync(path.join(back, 'docs', '升级与卸载.md'), 'utf8'), '# 中文标题');
     assert.deepEqual([...readFileSync(path.join(back, 'runtime', 'win32-x64', 'dsh-ops-worker.exe'))], [0x4d, 0x5a, 0x00, 0xff]);
     assert.equal(readFileSync(path.join(back, 'locale', 'empty.json')).length, 0);
+});
+
+// The store path only exercises one branch of entryBytes: a compressed entry goes through
+// inflateRawSync, and nothing else in the suite asks it to.
+test('a deflated zip reads back with its bytes intact', () => {
+    const dir = scratch(), out = path.join(dir, 'd.zip');
+    assert.equal(writeZip(entries, out, { deflate: true }), 3);
+    const back = path.join(dir, 'back');
+    extractZip(out, back);
+    assert.equal(readFileSync(path.join(back, 'docs', '升级与卸载.md'), 'utf8'), '# 中文标题');
+    assert.deepEqual([...readFileSync(path.join(back, 'runtime', 'win32-x64', 'dsh-ops-worker.exe'))], [0x4d, 0x5a, 0x00, 0xff]);
+});
+
+// An archive is untrusted input: a name with `..` in it decides where the file lands, and the
+// guard is the only thing standing between a hostile archive and the directory above the target.
+test('an entry that would land outside the destination is refused, and nothing is written above it', () => {
+    const dir = scratch(), out = path.join(dir, 'evil.zip');
+    writeZip([{ name: '../escaped.txt', data: Buffer.from('nope', 'utf8') }], out);
+    const back = path.join(dir, 'back');
+    assert.throws(() => extractZip(out, back), /outside the destination/u);
+    assert.equal(existsSync(path.join(dir, 'escaped.txt')), false, 'the file must not appear above the destination');
 });
 
 test('the tar half carries every name back, read without trusting a platform tar', () => {

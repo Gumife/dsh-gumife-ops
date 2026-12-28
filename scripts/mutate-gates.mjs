@@ -4217,6 +4217,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/published-checks-rules.test.mjs","--test-name-pattern","a prefixed archive root"],
         gate: "a prefixed archive root is chosen when the manifest is inside it",
     },
+    {
+        id: "unzip-path-escape-accepted",
+        what: "an entry named with dots lands wherever it points, so an archive decides what it overwrites above the destination",
+        file: "bin/unzip.mjs",
+        find: "        if (entry.name.split('/').includes('..'))",
+        replace: "        if (false)",
+        command: ["--test","test/local/archive-roundtrip.test.mjs","--test-name-pattern","an entry that would land outside the destination"],
+        gate: "an entry that would land outside the destination is refused, and nothing is written above it",
+    },
+    {
+        id: "unzip-entry-start-offset",
+        what: "the data start is read one byte off, so every extracted file carries the wrong bytes while still writing a file",
+        file: "bin/unzip.mjs",
+        find: "    const start = entry.local + 30 + buffer.readUInt16LE(entry.local + 26) + buffer.readUInt16LE(entry.local + 28)",
+        replace: "    const start = entry.local + 31 + buffer.readUInt16LE(entry.local + 26) + buffer.readUInt16LE(entry.local + 28)",
+        command: ["--test","test/local/archive-roundtrip.test.mjs","--test-name-pattern","a zip written here reads back"],
+        gate: "a zip written here reads back with its names, bytes and empty file intact",
+    },
+    {
+        id: "unzip-deflate-read-as-store",
+        what: "a compressed entry is handed back as its raw deflate stream, so every deflated file is written corrupted",
+        file: "bin/unzip.mjs",
+        find: "    if (entry.method === 8) return inflateRawSync(raw)",
+        replace: "    if (entry.method === 8) return raw",
+        command: ["--test","test/local/archive-roundtrip.test.mjs","--test-name-pattern","a deflated zip reads back"],
+        gate: "a deflated zip reads back with its bytes intact",
+    },
 ];
 
 /**
