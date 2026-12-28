@@ -19,7 +19,7 @@ function run(...args) {
 test('an unknown verb is refused by name, before any payload is read', () => {
     const result = run('bogus');
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /Expected stage or check/u);
+    assert.match(result.stderr, /Error: Expected stage or check/u, 'the thrown message, not the source line node echoes with it');
 });
 
 test('a scope flag on the wrong verb is refused instead of ignored', () => {
