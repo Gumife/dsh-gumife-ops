@@ -69,6 +69,8 @@
 
 > **判定数 = 文件里 `if (` 出现的次数**，定义只有这一个：`grep -o 'if (' <file> | wc -l`。它可复现，`test/local/mutation-naked-accounted.test.mjs` 里有一条门禁按同一算法重算，所以这列不会随着代码改动悄悄变旧（2026-12-28 修正前，13 行里有 6 行与自己的文件不符，最大偏差 106 对 31）。
 
+> **这套计数只有一个用途：描述一个文件有多少判定点。** `ops-coverage/mutation-baseline.mjs` 另有一套更宽的 `markerCount`（`if`/`throw`/`catch`、`||`、`&&`、`===`、`!==` 的出现数，阈值 50），只用来粗筛「哪些文件值得补」。两者回答不同问题，数字互不可比；核对 baseline 名单时用它自己的算法（`node ops-coverage/mutation-baseline.mjs` 输出差集），别拿这张表的数字去对（2026-12-28 我这样对过一次，凭空多出十几个「漏判」）。
+
 | 文件 | `if` | 行数 | 本轮处置 |
 |---|---|---|---|
 | `lib/publication/ptc.js` | 100 | 905 | 见下方已知缺口 |

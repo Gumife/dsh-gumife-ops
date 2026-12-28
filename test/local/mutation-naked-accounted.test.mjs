@@ -171,6 +171,27 @@ test('every judgement count is what the file actually contains', () => {
     assert.deepEqual(wrong, [], 'recount and update the table: ' + wrong.join('; '));
 });
 
+// The overview total was the one number in that section nobody recomputed: every row under it is
+// checked one by one, so a row that drifts is caught, while their sum could say anything at all
+// (it still agreed on 2026-12-28 -- by luck, since nothing recomputed it).
+test('the overview total is the sum of the files it describes', () => {
+    const inventory = fs.readFileSync(path.join(ROOT, 'docs', 'VERIFICATION-INVENTORY.md'), 'utf8');
+    const claimed = [...inventory.matchAll(/^\| `if \(` 判定点 \| ([\d,]+) \|/gmu)]
+        .map((match) => Number(match[1].replace(/,/gu, '')));
+    assert.equal(claimed.length, 1, 'the overview still states exactly one total');
+    const collect = (directory, out = []) => {
+        for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+            const full = path.join(directory, entry.name);
+            if (entry.isDirectory()) collect(full, out);
+            else if (entry.name.endsWith('.js')) out.push(full);
+        }
+        return out;
+    };
+    const total = collect(path.join(ROOT, 'lib'))
+        .reduce((sum, file) => sum + (fs.readFileSync(file, 'utf8').match(/if \(/gu) ?? []).length, 0);
+    assert.equal(claimed[0], total, 'recount the overview total: it says ' + claimed[0] + ', the files have ' + total);
+});
+
 // The line column was computed with `split('\n')`, which counts the trailing empty string as a row,
 // so five rows were uniformly one too high while the sixth had really drifted by twelve. A column
 // that is one off everywhere looks like a rounding convention and gets believed (2026-12-28).
