@@ -321,7 +321,7 @@ export const MUTATIONS = [
         file: 'lib/cli/doctor.js',
         find: "    if (record?.site === 'kernel:result' && record?.reason === 'cleanup-failed' && record?.action === 'read-only')",
         replace: '    if (record !== undefined)',
-        command: ['--test', 'test/local/doctor.test.mjs'],
+        command: ['--test', 'test/local/doctor.test.mjs', '--test-name-pattern', "a real error still warns"],
         gate: 'a real error still warns',
     },
     {
@@ -366,7 +366,7 @@ export const MUTATIONS = [
         file: 'lib/consumer/identity.js',
         find: '    note(ctx, agent?.session, resolved.source);',
         replace: '    void resolved;',
-        command: ['--test', 'test/local/preset-identity-sources.test.mjs'],
+        command: ['--test', 'test/local/preset-identity-sources.test.mjs', '--test-name-pattern', "the answer names the source that gave it"],
         gate: 'the answer names the source that gave it',
     },
     {
@@ -528,7 +528,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/outcome.js',
         find: "if (tool !== 'grep' || data.path !== undefined || !Array.isArray(data.items) || data.items.length < 2)",
         replace: "if (data.path !== undefined || !Array.isArray(data.items) || data.items.length < 2)",
-        command: ['--test', 'test/local/item-path-hoist.test.mjs'],
+        command: ['--test', 'test/local/item-path-hoist.test.mjs', '--test-name-pattern', "only grep groups rows: a mixed-path inspect page stays flat"],
         gate: 'only grep groups rows: a mixed-path inspect page stays flat',
     },
     {
@@ -582,7 +582,7 @@ export const MUTATIONS = [
         file: 'lib/shells/execution.js',
         find: "    const notice = read.lossy === true && tail === ''",
         replace: '    const notice = false',
-        command: ['--test', 'test/local/bash-output-tail.test.mjs'],
+        command: ['--test', 'test/local/bash-output-tail.test.mjs', '--test-name-pattern', "a cut stream with no spill file says so instead of looking continuous"],
         gate: 'a cut stream with no spill file says so instead of looking continuous',
     },
     {
@@ -933,7 +933,7 @@ export const MUTATIONS = [
         file: 'lib/shells/persistent-shell.js',
         find: '"(" + envScript(env, instance.envApplied)',
         replace: '"" + envScript(env, instance.envApplied)',
-        command: ['--test', 'test/local/persistent-shell.test.mjs'],
+        command: ['--test', 'test/local/persistent-shell.test.mjs', '--test-name-pattern', "a call that changes cwd or exports cannot leak"],
         gate: 'a call that changes cwd or exports cannot leak',
     },
     {
@@ -997,7 +997,7 @@ export const MUTATIONS = [
         find: "const key = [resolvedHome ?? '', env?.DSH_HOME ?? '', env?.[DENY_ENV] ?? ''].join('\\u0000');",
         replace: "const key = [resolvedHome ?? ''].join('\\u0000');",
         command: ['--test', 'test/local/credential-roots.test.mjs'],
-        gate: 'a relative env entry resolves below home',
+        gate: "an absolute env entry is a root",
     },
     {
         id: 'retire-waits-for-reap',
@@ -1161,7 +1161,7 @@ export const MUTATIONS = [
         file: 'bin/check-silent-catches.mjs',
         find: 'const stale = allowlist.filter(entry => !seen.has(key(entry)));',
         replace: 'const stale = [];',
-        command: ['--test', 'test/local/silent-catch-audit.test.mjs'],
+        command: ['--test', 'test/local/silent-catch-audit.test.mjs', '--test-name-pattern', "the same catch passes once a note is written, and fails again when the pin goes stale"],
         gate: 'the same catch passes once a note is written, and fails again when the pin goes stale',
     },
     {
@@ -1323,7 +1323,7 @@ export const MUTATIONS = [
         file: 'lib/execution/jobs.js',
         find: ".some(root => inside(canonicalAnchor(root), selected)) ? 'workspace-write' : 'danger-full-access';",
         replace: ".some(root => inside(canonicalAnchor(root), selected)) ? 'danger-full-access' : 'workspace-write';",
-        command: ['--test', 'test/local/execution-root-mode.test.mjs'],
+        command: ['--test', 'test/local/execution-root-mode.test.mjs', '--test-name-pattern', "a root outside the workspace and the session temp needs danger-full-access (M6)"],
         gate: 'a root outside the workspace and the session temp needs danger-full-access (M6)',
     },
     {
@@ -1341,7 +1341,7 @@ export const MUTATIONS = [
         file: 'lib/bash-ipc.js',
         find: '.filter(Boolean)].join(path.delimiter)',
         replace: '].join(path.delimiter)',
-        command: ['--test', 'test/local/private-path-order.test.mjs'],
+        command: ['--test', 'test/local/private-path-order.test.mjs', '--test-name-pattern', "an empty entry in the caller PATH does not survive into the child PATH"],
         gate: 'an empty entry in the caller PATH does not survive into the child PATH',
     },
     {
@@ -1476,7 +1476,7 @@ export const MUTATIONS = [
         file: "lib/download-guard/policy.js",
         find: "const shown = command.length > 240 ? `${command.slice(0, 240)}...` : command;",
         replace: "const shown = command.length > 24 ? `${command.slice(0, 24)}...` : command;",
-        command: ['--test', 'test/local/download-guard-policy.test.mjs'],
+        command: ['--test', 'test/local/download-guard-policy.test.mjs', '--test-name-pattern', "a long blocked command is shortened, and a short one is not touched"],
         gate: "a long blocked command is shortened, and a short one is not touched",
     },
     {
@@ -1530,7 +1530,7 @@ export const MUTATIONS = [
         file: "lib/config.js",
         find: "return { template, ...(shell === undefined ? {} : { shell }) };",
         replace: "return { template, shell: shell ?? 'bash' };",
-        command: ['--test', 'test/local/download-guard-template.test.mjs'],
+        command: ['--test', 'test/local/download-guard-template.test.mjs', '--test-name-pattern', "the template is trimmed and the shell is carried only when configured"],
         gate: "the template is trimmed and the shell is carried only when configured",
     },
     {
@@ -1576,7 +1576,7 @@ export const MUTATIONS = [
         find: "if (platform === 'win32')",
         replace: 'if (false)',
         command: ['--test', 'test/local/result-cache-gc-win32-owner.test.mjs'],
-        gate: 'the uid is not consulted on windows',
+        gate: "a 0o777 directory is still this user",
     },
     {
         id: 'gc-unknown-root-reclaimed',
@@ -1900,7 +1900,7 @@ export const MUTATIONS = [
         file: "lib/panel/fold.js",
         find: "while (size > cap && (document.conversation.length > 0 || document.trace.length > 0)) {",
         replace: "while (size > cap && (document.conversation.length > 0 && document.trace.length > 0)) {",
-        command: ['--test', 'test/local/panel-fold-fit.test.mjs'],
+        command: ['--test', 'test/local/panel-fold-fit.test.mjs', '--test-name-pattern', "a cap below every row still terminates and says what it kept"],
         gate: "a cap below every row still terminates and says what it kept",
     },
     {
@@ -2035,7 +2035,7 @@ export const MUTATIONS = [
         file: "lib/settings/merged.js",
         find: "if (value === undefined)",
         replace: "if (value === null)",
-        command: ['--test', 'test/local/merged-precedence.test.mjs'],
+        command: ['--test', 'test/local/merged-precedence.test.mjs', '--test-name-pattern', "an absent global switch takes its default"],
         gate: "an absent global switch takes its default",
     },
     {
@@ -2206,7 +2206,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/ranges.js",
         find: "value.status !== 'completed'",
         replace: "value.status !== 'partial'",
-        command: ['--test', 'test/local/compact-ranges-guards.test.mjs'],
+        command: ['--test', 'test/local/compact-ranges-guards.test.mjs', '--test-name-pattern', "one unproven file result falls back for the whole answer"],
         gate: "one unproven file result falls back for the whole answer",
     },
     {
@@ -2448,7 +2448,7 @@ export const MUTATIONS = [
         file: "lib/cli/pending-scratch.js",
         find: "item.detail = age >= keepAgeMs ? 'older than the age budget' : 'outside the byte or count budget';",
         replace: "item.detail = age >= keepAgeMs ? 'outside the byte or count budget' : 'older than the age budget';",
-        command: ['--test', 'test/local/pending-sweep-plan.test.mjs'],
+        command: ['--test', 'test/local/pending-sweep-plan.test.mjs', '--test-name-pattern', "the age budget names its own reason, which is what makes it actionable"],
         gate: "the age budget names its own reason, which is what makes it actionable",
     },
     {
@@ -2700,7 +2700,7 @@ export const MUTATIONS = [
         file: "test/local/mutation-gate-text.test.mjs",
         find: "const CODE_ROOTS = ['lib', 'bin', 'scripts', 'test'];",
         replace: "const CODE_ROOTS = ['lib', 'bin', 'scripts'];",
-        command: ['--test', 'test/local/mutation-gate-text.test.mjs'],
+        command: ['--test', 'test/local/mutation-gate-text.test.mjs', '--test-name-pattern', "every label in the table survives the rule"],
         gate: "every label in the table survives the rule",
     },
     {
@@ -2808,7 +2808,7 @@ export const MUTATIONS = [
         file: "lib/ptc/shell-file-work.js",
         find: "if (flags.test(arg))",
         replace: "if (true)",
-        command: ['--test', 'test/local/ptc-shell-file-work.test.mjs'],
+        command: ['--test', 'test/local/ptc-shell-file-work.test.mjs', '--test-name-pattern', "an unrecognized flag is refused rather than guessed"],
         gate: "an unrecognized flag is refused rather than guessed",
     },
     {
@@ -2934,7 +2934,7 @@ export const MUTATIONS = [
         file: "lib/discovery/providers.js",
         find: "return result === true;",
         replace: "return Boolean(result);",
-        command: ['--test', 'test/local/discovery-providers-guard.test.mjs'],
+        command: ['--test', 'test/local/discovery-providers-guard.test.mjs', '--test-name-pattern', "an asynchronous answer is not support, and its rejection is consumed"],
         gate: "an asynchronous answer is not support, and its rejection is consumed",
     },
     {
@@ -3151,7 +3151,7 @@ export const MUTATIONS = [
         find: "operation === 'install' ? 'add' : 'remove'",
         replace: "operation === 'install' ? 'remove' : 'add'",
         command: ['--test', 'test/local/profile-identity.test.mjs'],
-        gate: "profile-identity.test.mjs",
+        gate: "uninstall removes this package",
     },
     {
         id: "pf-profile-web-rejected",
@@ -3811,17 +3811,28 @@ export function oneFileViolations(entries) {
 /** A gate is prose, not a regex: escape it before node reads it as a pattern. */
 const asPattern = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 
+/**
+ * The argv node must be given for one entry. `--test-name-pattern` is a node option, not a
+ * script argument: written after the file it is silently handed to the test file and ignored,
+ * which is how an entry could claim to narrow a run while every check in the file still ran
+ * (measured 2026-12-28: the trailing form and no flag at all produce the same failures).
+ */
+export function gateArgv(command) {
+    const list = Array.isArray(command) ? command : [];
+    const [first, ...rest] = list;
+    if (first !== '--test') return list.slice();
+    if (rest[1] === '--test-name-pattern' && typeof rest[2] === 'string')
+        return ['--test-name-pattern', asPattern(rest[2]), '--test', rest[0]];
+    return ['--test', rest[0]];
+}
+
 const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
 function runCommand(args) {
-    const [first, ...rest] = args;
     // An entry may narrow the run to the check it names; without this, a mutation that breaks
-    // several checks is reported against whichever one happens to fail first.
-    const argv = first === '--test'
-        ? rest[1] === '--test-name-pattern'
-            ? ['--test', rest[0], '--test-name-pattern', asPattern(rest[2])]
-            : ['--test', rest[0]]
-        : [first, ...rest];
+    // several checks is reported against whichever one happens to fail first. The flag has to
+    // come first: node hands everything after the script path to the script itself.
+    const argv = gateArgv(args);
     const result = spawnSync(process.execPath, argv, {
         cwd: ROOT,
         encoding: 'utf8',

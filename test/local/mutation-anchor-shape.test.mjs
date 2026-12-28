@@ -45,3 +45,23 @@ test('every mutation runs exactly one test file', async () => {
         ['probe'], 'and the rule still reports one that does');
 });
 
+// node reads everything after the script path as that script's arguments, so a trailing
+// `--test-name-pattern` is handed to the test file and ignored: the trailing form and no flag at
+// all produced the same five failures (measured 2026-12-28). The flag has to be first, and no
+// entry may carry it any other way -- otherwise a mutation that breaks several checks is again
+// attributed to whichever one happened to fail first.
+test('the narrowing flag is placed where node actually reads it', async () => {
+    const { gateArgv } = await import('../../scripts/mutate-gates.mjs');
+    assert.deepEqual(
+        gateArgv(['--test', 'a.test.mjs', '--test-name-pattern', 'x']),
+        ['--test-name-pattern', 'x', '--test', 'a.test.mjs'], 'the flag comes before the file');
+    assert.deepEqual(gateArgv(['--test', 'a.test.mjs']), ['--test', 'a.test.mjs'], 'no narrowing keeps the plain form');
+    assert.equal(
+        gateArgv(['--test', 'a.test.mjs', '--test-name-pattern', 'needs (M6)'])[1],
+        'needs \\(M6\\)', 'a gate is prose, so it is escaped before node reads it as a pattern');
+    const narrowed = MUTATIONS.filter((item) => item.command[2] === '--test-name-pattern');
+    assert.ok(narrowed.length > 0, 'some entries narrow their run');
+    for (const item of narrowed)
+        assert.equal(gateArgv(item.command)[0], '--test-name-pattern', item.id + ' would run the whole file and stay late');
+});
+
