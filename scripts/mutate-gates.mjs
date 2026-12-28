@@ -3821,6 +3821,15 @@ export const MUTATIONS = [
         command: ["--test", "test/local/live-links.test.mjs", "--test-name-pattern", "an unreadable profile package.json is reported instead of read as empty"],
         gate: "an unreadable profile package.json is reported instead of read as empty",
     },
+    {
+        id: "live-links-copy-accepted",
+        what: "a copied directory is accepted as the link, so nothing notices that a copy stops tracking the source",
+        file: "scripts/check-live-links.mjs",
+        find: "    if (target === null)",
+        replace: "    if (false)",
+        command: ["--test","test/local/live-links.test.mjs","--test-name-pattern","a copied directory is refused: a copy stops tracking the source"],
+        gate: "a copied directory is refused: a copy stops tracking the source",
+    },
 ];
 
 /**
