@@ -4581,22 +4581,3 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 **反证**：把 `lib/bash-ipc.js` 的预算从 805 调到 700 → `every measured file is inside its budget` 立刻红；还原后 9/9 绿。
 
 **为什么不动 hook 与 CI**：`ledger-gate-list` 只把 `ops-coverage/check*.mjs` 当作台账门禁（三处名单必须一致）。这条预算检查由测试守、随整套跑，因此不需要改 pre-commit 与 CI，也就不会制造第四个需要同步的名单。
-
-## 第 230 轮：坏帧之后不再复用那个进程
-
-**为什么做**：读完上游四层之后，我把上游的失败模式整理成 13 条清单，逐条反查本地。第 4 条「池内错帧污染下一个请求」在本地对应 `lib/execution/resident.js`。
-
-**先纠正一个自己的错误判断**：我最初写「解析失败仍报成功」并判定成立，理由是从 `resident.js:216` 读到 `exitCode: outcome.kind === 'answer' ? 0 : ...`。逐层追上去发现不成立——`lib/execution/files.js:324` 与 `lib/execution/jobs.js:202` 都把 `invalid === 'json'` 转成 `RESULT_UNKNOWN`，`exitCode` 只是中间层字段，不是最终结论。**规律：判定一个字段的语义，要看它的消费方，不能只看它的产生处。**
-
-**真正成立的是**：解析失败或形状不符时进程**不退役**（`retire()` 原本只在 6 处调用，不含这两处），脏流继续服务下一帧。
-
-| 项 | 值 |
-|---|---|
-| 改动 | `lib/execution/resident.js` 两处：`invalid:'json'` 与 `invalid:'shape'` 分支各加 `retire(state)` |
-| 新测试 | `test/local/resident-bad-frame-retires.test.mjs`（3 例：报告坏帧、退役进程、下次不复用） |
-| 反证 | 撤掉两处 `retire` → 3/3 红；恢复 → 3/3 绿 |
-| 回归 | resident 系列 5 个文件 25 例全绿 |
-
-**为什么只改这一处**：13 条里其余的本地要么更好（掩码被拒会 warn 并 `publicationRecord`）、要么不适用（`controller.js:317-325` 的清空有 PTC 折叠这一明确理由）、要么与上游同属设计取舍（截断只靠 Notice）。
-
-清单成形于 `docs/上游架构理解.md` 第五节，自评与缺口在第六、八节。
