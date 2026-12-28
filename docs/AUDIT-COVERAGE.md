@@ -3492,3 +3492,13 @@ read-files 补两处真正会漏的判定：
 处理：删掉重复的 4 条，只留两条真正新的判定（**未知配置键被忽略**、**下界从 `< 1` 放宽成 `< 0`**），总数 404 → 406。教训写在这里：挂变异前先 `grep` 目标文件在 `scripts/mutate-gates.mjs` 里出现过没有，别凭“基线说它 naked”就以为没有守卫。
 
 全量复核（2026-12-28）：`caught 406, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行，`late 23 of 406`。
+
+## 第 183 轮：把“哪些文件不该测”变成门禁
+
+前两轮连着撞上两个“密度很高、但没法测”的文件（`publication/native.js` 要真实 worker、`cli/panel.js` 的命令永不返回）。判断写进 `docs/VERIFICATION-INVENTORY.md` 只是给人看的；下一轮按密度排序还会再撞上它们。
+
+新增 `test/local/mutation-naked-accounted.test.mjs`（3 用例）：每个“判定密集且无变异”的文件，**要么**在验证清单里被点名（结构性不可测），**要么**在测试文件里的 `DEBT` 名单里（真待办）。清单只能缩小——某个 `DEBT` 条目后来被覆盖或删除，测试会红并点名要它移出。第三条还要求被点名的行**带理由**，光写文件名不算。
+
+反证：把清单里 `native.js` 那个名字改名后，两条用例立刻变红；`git show HEAD:` 还原后回到 3/3。
+
+当前分账：naked 16 个 = 结构性 8（`cli/panel.js`、`client.js`、`client/detail.js`、`client/row-form.js`、`discovery/controller.js`、`publication/native.js`、`publication/ptc.js`、`scripts/mutate-gates.mjs`）+ 待办 8（`integration/diagnostics.js`、`niubash/runtime.js`、`official-tool-hiding.js`、`presets/ops-ptc/register.js`、`publication/providers.js`、`publication/reentry.js`、`scripts/release.mjs`、`bin/native-runtime.mjs`）。
