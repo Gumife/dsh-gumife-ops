@@ -3375,4 +3375,11 @@ read-files 补两处真正会漏的判定：
 
 `caught 383, survived 0, harness-error 0, skipped 0`，无 `unlabeled` 行，`late 23 of 383`（未增加），`EXIT=0`。
 
+### 两次被门禁拦下的锚点（同一处，两种错）
+
+第一次：两条变异的 `find` 跨了两行，被「脆弱锚点债务只许缩小」拦下（`mutation-anchor-shape`）。改成单行时我又写反了方向——`find` 写成了变异后的文本 `if (a.pre === '' && false)`，源码里当然不存在，`mutation-anchors` 报「锚点移动或变得不唯一」。
+
+判据：`find` 必须是**当前源码**里出现且只出现一次的那一行，`replace` 才是变异后的文本；这两件事在写入时最容易对调，而症状（锚点不唯一 / 焦虑不匹配）看起来又很像“代码变了”。
+
+
 
