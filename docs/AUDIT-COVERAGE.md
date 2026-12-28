@@ -4071,3 +4071,23 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 已把两者纳入 key：manifest 文件按 size/mtime 进 rows，`runtime <process.version>` 作为一行；文件不存在时不参与（没有 lock 文件的仓库 key 形状不变）。
 
 **反证**：删掉 manifest 列表 → 新用例红（9 pass / 1 fail）；删掉 runtime 那行 → 同样红；两处都还原后 10 pass。两条各配一条变异（`stamp-ignores-manifest`、`stamp-ignores-runtime`）。
+
+## 第 206 轮：能跑的测试文件，未必能失败
+
+**为什么做**：交付门的根基是「测试会红」。`test/local/` 里大量文件不用 `node:test`，而是自定义 `ok()` / `check()` harness——这类文件如果只累加计数、没有非零退出，就会永远绿，而且**跑得动、有输出、会计数**。
+
+排查过程里有三次判断被自己的证据推翻：
+
+1. 先怀疑 `scripts/test-local.mjs` 的退出码处理。读了 60–147 行：进程起不来 → `exit 1`；`status === 0` → 0；其余保存失败日志后 `exit(status ?? 1)`；连「文件在运行中被删」那条例外也只在**重跑后仍非零**时才算失败。健全，原以为的漏洞不存在。
+2. 再静态扫「有 `test(` 才叫测试」：76 个文件零命中——是误报，它们用 `ok()` / `check()`。
+3. 再扫「记了 `failures` 却不退非零」：只剩 `stderr-lossy.test.mjs`，读下去发现它 `import assert from "node:assert/strict"`，断言抛错本身就会让进程非零——又是误报。
+
+换成可判定的判据重扫（**`node:assert` / `node:test` / 显式非零退出，三者任一**）：349 个文件**全部满足**。也就是说这条性质目前「恰好成立」，而没有任何东西保护它——新加一个只 `console.log` 的文件，CI 会把它当第四百个通过。
+
+新增门禁 `test/local/test-files-can-fail.test.mjs`（2 用例：真实目录 + 规则本身的合成文本），并配变异 `test-file-failure-outlet-dropped`（把某个文件的 `assert` 换成空实现）。
+
+**反证**：替换后门禁立刻红（`these files would pass while checking nothing`）；还原后 3/3 绿。
+
+**为什么这条变异落在测试文件上**：这条门禁的被检查对象就是测试文件本身，「断言被掏空」是它唯一能表达的失败形态；落在别处证明不了它会红。
+
+**一处取舍**：没有去追「每个文件至少一条断言」。那个判据要识别自定义 harness 的写法，随写法演化而误报；「有没有失败出口」是可静态判定、且误报为零的。

@@ -3857,6 +3857,15 @@ export const MUTATIONS = [
         command: ["--test","test/local/verify-suite.test.mjs","--test-name-pattern","a changed manifest is a changed tree"],
         gate: "a changed manifest is a changed tree, and so is a different runtime",
     },
+    {
+        id: "test-file-failure-outlet-dropped",
+        what: "a suite whose assertions are stubbed out keeps counting as a passing suite, because nothing asks whether it can still fail",
+        file: "test/local/stderr-lossy.test.mjs",
+        find: "import assert from \"node:assert/strict\";",
+        replace: "const assert = { match: () => {}, ok: () => {}, equal: () => {} };",
+        command: ["--test","test/local/test-files-can-fail.test.mjs","--test-name-pattern","every test file has a way to fail"],
+        gate: "every test file has a way to fail",
+    },
 ];
 
 /**
