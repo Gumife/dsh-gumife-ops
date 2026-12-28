@@ -12,7 +12,6 @@
     "lib/client/detail.js": 81,
     "lib/client/row-form.js": 67,
     "lib/discovery/controller.js": 154,
-    "lib/integration/diagnostics.js": 71,
     "lib/niubash/runtime.js": 70,
     "lib/official-tool-hiding.js": 66,
     "lib/presets/ops-ptc/register.js": 106,
@@ -20,7 +19,7 @@
     "lib/publication/providers.js": 51,
     "lib/publication/ptc.js": 312,
     "lib/publication/reentry.js": 86,
-    "scripts/mutate-gates.mjs": 1006,
+    "scripts/mutate-gates.mjs": 1024,
     "scripts/release.mjs": 56,
     "bin/native-runtime.mjs": 70
   }

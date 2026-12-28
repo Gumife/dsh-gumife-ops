@@ -3686,6 +3686,24 @@ export const MUTATIONS = [
         command: ["--test", "test/local/tui-activity-store.test.mjs"],
         gate: "the retention config refuses what it cannot honour, and nothing else",
     },
+    {
+        id: "diagnostics-missing-tools-swallowed",
+        what: "a missing tools service no longer names itself, so the finding reports whatever the adapter says afterwards",
+        file: "lib/integration/diagnostics.js",
+        find: "        if (tools === undefined) throw new Error('the host tools service is unavailable');",
+        replace: "        if (tools === undefined) throw new Error('admission failed');",
+        command: ["--test", "test/local/diagnostics-admission.test.mjs"],
+        gate: "a host without a tools service is reported as a high, verified finding",
+    },
+    {
+        id: "diagnostics-locator-drifted",
+        what: "the finding points at a locator the page cannot resolve, so the operator is sent to a place that does not exist",
+        file: "lib/integration/diagnostics.js",
+        find: "            locator: 'host:tools.resolve', current: String(error), verified: true,",
+        replace: "            locator: 'host:tools', current: String(error), verified: true,",
+        command: ["--test", "test/local/diagnostics-admission.test.mjs"],
+        gate: "a host without a tools service is reported as a high, verified finding",
+    },
 ];
 
 /**

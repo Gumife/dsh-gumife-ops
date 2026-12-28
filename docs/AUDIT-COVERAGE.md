@@ -3502,3 +3502,13 @@ read-files 补两处真正会漏的判定：
 反证：把清单里 `native.js` 那个名字改名后，两条用例立刻变红；`git show HEAD:` 还原后回到 3/3。
 
 当前分账：naked 16 个 = 结构性 8（`cli/panel.js`、`client.js`、`client/detail.js`、`client/row-form.js`、`discovery/controller.js`、`publication/native.js`、`publication/ptc.js`、`scripts/mutate-gates.mjs`）+ 待办 8（`integration/diagnostics.js`、`niubash/runtime.js`、`official-tool-hiding.js`、`presets/ops-ptc/register.js`、`publication/providers.js`、`publication/reentry.js`、`scripts/release.mjs`、`bin/native-runtime.mjs`）。
+
+## 第 184 轮：棘轮的收缩方向走了一遍
+
+`DEBT` 里第一项是 `lib/integration/diagnostics.js`（71 判定 / 206 行）。最小假 ctx（`{ get: () => undefined, root: {} }`）就能让它走到 `ADMISSION_UNAVAILABLE`，所以它不是不可测，只是没测。
+
+新增 `test/local/diagnostics-admission.test.mjs`（3 用例）：缺 tools 服务是**一条** high / verified 的 finding（locator `host:tools.resolve`、`current` 说明缺什么、`suggested` 说该开什么）；receipt 自带版本与时间戳、未准入时 `tools`/`external` 为空；tools 服务在但目录为空时**没有任何 finding**——空答案不等于有问题。
+
+深层的检查（缺 systemPrompt、ptcRuntime、候选 executor 不一致）都挂在 `selected` 之后，需要真实 integration 绑定，本文件按“能测的测、测不到的留清单”处理。
+
+加 2 条变异后基线重算把 `diagnostics.js` 标为 covered，于是它在 `DEBT` 里成为“已覆盖”的过期条目——`mutation-naked-accounted` 立刻红，逼我把它移出。**这正是那条棘轮想要的收缩**：先测、再变异、基线跟上、名单缩短，四步缺一都会红。当前 `DEBT` 7 项。
