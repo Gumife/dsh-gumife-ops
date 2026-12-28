@@ -3532,3 +3532,9 @@ read-files 补两处真正会漏的判定：
 `scripts/release.mjs`（56 判定）走的是相反结论：它的 `--dry-run` 在早退**之前**就 spawn `native-runtime.mjs check --staged` 去校验 166 MB 收据，属于集成动作，pre-push 每次都跑；单测再跑一遍只是重复昂贵子进程。已记入 `docs/VERIFICATION-INVENTORY.md` 第四类并从 `DEBT` 移出。
 
 `DEBT` 6 → 4（剩 `publication/providers.js`、`publication/reentry.js`、`presets/ops-ptc/register.js`、`niubash/runtime.js`），naked 14 → 13。
+
+### 本轮第二次自我纠正：一条被“重复守卫”掩盖的变异
+
+`native-runtime-unknown-verb-accepted` 首跑 **survived**。原因不是守卫没用：同一个消息在文件里出现两次——第 27 行校验动词、第 87 行在 `else if` 分支里又写了一遍。第 27 行保证命令只能是 `stage`/`check`，所以第 87 行**在真实代码里不可达**；但一旦拆掉第 27 行，它就兜住同样的错误、抛出同样的文本，测试因此无法区分。
+
+处理：删掉这条变异（掩盖型，无法归因），并把“有两道守卫、其中一道不可达”记在这里。顺带一条更一般的判据：断言抛错文本时，`node` 会把**源码行**一起打印进 stderr，`/Expected stage or check/` 会匹配到源码而不是消息；必须锚定 `Error: <message>` 形式。
