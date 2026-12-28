@@ -77,6 +77,16 @@ test('a nested call settles only the call it names', () => {
     assert.equal(store.snapshot('s1').business.completed, 1);
 });
 
+test('a failed nested dispatch is an error, not a return', () => {
+    const store = createActivityStore({});
+    store.observe('s1', nestedStart(1, 1000, 'x'));
+    assert.equal(store.observe('s1', nestedSettle(2, 1001, { status: 'completed' }, 'x', true)), true);
+    const snapshot = store.snapshot('s1');
+    assert.equal(snapshot.errors, 1);
+    assert.equal(snapshot.returned, 0);
+    assert.equal(snapshot.recent[0].status, 'error');
+});
+
 test('an out-of-order event changes nothing', () => {
     const store = createActivityStore({});
     store.observe('s1', start(5, 1000));

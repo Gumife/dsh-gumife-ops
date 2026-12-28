@@ -3486,7 +3486,7 @@ export const MUTATIONS = [
         find: "if (event.seq <= state.seq)",
         replace: "if (false)",
         command: ["--test", "test/local/tui-activity-store.test.mjs"],
-        gate: "GATE_A1",
+        gate: "an out-of-order event changes nothing",
     },
     {
         id: "activity-capacity-unbounded",
@@ -3495,7 +3495,7 @@ export const MUTATIONS = [
         find: "if (state.active.size >= config.maxActive) {",
         replace: "if (false) {",
         command: ["--test", "test/local/tui-activity-store.test.mjs"],
-        gate: "GATE_A2",
+        gate: "the active set is bounded, and the bound is reported",
     },
     {
         id: "activity-session-cap-unbounded",
@@ -3504,7 +3504,7 @@ export const MUTATIONS = [
         find: "if (sessions.size >= config.maxSessions) {",
         replace: "if (false) {",
         command: ["--test", "test/local/tui-activity-store.test.mjs"],
-        gate: "GATE_A3",
+        gate: "the session cache keeps the most recent sessions only",
     },
     {
         id: "activity-recent-limit-ignored",
@@ -3513,7 +3513,7 @@ export const MUTATIONS = [
         find: "state.recent.length = Math.min(state.recent.length, config.recentLimit);",
         replace: "void 0;",
         command: ["--test", "test/local/tui-activity-store.test.mjs"],
-        gate: "GATE_A4",
+        gate: "the recent list keeps the newest results and floors a backwards clock",
     },
     {
         id: "activity-negative-duration-kept",
@@ -3522,7 +3522,7 @@ export const MUTATIONS = [
         find: "durationMs: Math.max(0, event.time - call.startedAt) }));",
         replace: "durationMs: event.time - call.startedAt }));",
         command: ["--test", "test/local/tui-activity-store.test.mjs"],
-        gate: "GATE_A5",
+        gate: "the recent list keeps the newest results and floors a backwards clock",
     },
     {
         id: "activity-config-ceiling-open",
@@ -3531,7 +3531,7 @@ export const MUTATIONS = [
         find: "if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > ceiling) {",
         replace: "if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {",
         command: ["--test", "test/local/tui-activity-store.test.mjs"],
-        gate: "GATE_A6",
+        gate: "the retention config refuses what it cannot honour, and nothing else",
     },
     {
         id: "activity-nested-failure-counted-returned",
@@ -3540,7 +3540,7 @@ export const MUTATIONS = [
         find: "return data.isError === true;",
         replace: "return false;",
         command: ["--test", "test/local/tui-activity-store.test.mjs"],
-        gate: "GATE_A7",
+        gate: "a failed nested dispatch is an error, not a return",
     },
 ];
 
