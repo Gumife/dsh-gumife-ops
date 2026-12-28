@@ -136,7 +136,7 @@ lib/execution/files.js,372,read,1-372
 lib/execution/jobs.js,245,read,1-245
 lib/execution/resident-client.js,296,read,1-296
 lib/execution/resident-health.js,169,read,1-169
-lib/execution/resident.js,274,read,1-274
+lib/execution/resident.js,282,read,1-282
 lib/adapter/dsh/browser.js,11,read,1-11
 lib/adapter/dsh/host-floor.js,106,read,1-106
 lib/adapter/dsh/host.js,168,read,1-168

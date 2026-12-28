@@ -117,7 +117,7 @@ execution/provenance.js,65,read,directory closed file by file
 execution/read-files.js,35,read,directory closed file by file
 execution/resident-client.js,296,read,directory closed file by file
 execution/resident-health.js,169,read,directory closed file by file
-execution/resident.js,274,read,directory closed file by file
+execution/resident.js,282,read,directory closed file by file
 execution/runtime.js,125,read,directory closed file by file
 execution/service-spawner.js,20,read,directory closed file by file
 execution/settlement.js,55,read,directory closed file by file
