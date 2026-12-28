@@ -4562,3 +4562,22 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 最终验证：pwsh + Git bash 在 PATH 上跑整套 → `pass 1830 / fail 0`。
 
 处理：把通道写进诊断消息（`run this suite from pwsh, not MSYS bash`），并在 `STATE.md` 的运行纪律与 `VERIFICATION-INVENTORY.md` 里各记一条。**没有**给测试加重试，也没有把断言改成 skip。
+
+## 第 229 轮：把「不许长成框架」变成一条会失败的规则
+
+**为什么做**：读上游 0.4 rc 适配层（`src/adapter/dsh/ptc-sdk.ts`，2026-12-27）时，最有价值的是它的**工程纪律**而不是实现——文件头写清范围（`one patch line only`）、写清禁做的事（准入/注册/发布/结果准入/回退执行都不许进来）、不认识的版式一律透传、已处理过就原样返回。
+
+但注释不会失败。同样的意思在这里落成数字：**已经 ≥300 行的文件，记录当前长度，只准变短**。
+
+| 项 | 值 |
+|---|---|
+| 阈值 | 300 行 |
+| 记录文件数 | 31（`ops-coverage/file-size-budget.json`） |
+| 例外 | `scripts/mutate-gates.mjs`（一条变异一行，按设计增长）、`lib/client.js`（生成物） |
+| 校验 | `node ops-coverage/file-size-budget.mjs`；也在 `test/local/file-size-budget.test.mjs` 里随整套跑 |
+
+**学到的四条，只有第 4 条被本地化**：幂等守卫与透传优先本地已有等价做法（stamp、`pass-through` 语义），白名单作用域对应「只处理自己发布的工具」；真正缺的是「不许长大」——因为本项目已经出现过 905 行、312 个判定的文件。
+
+**反证**：把 `lib/bash-ipc.js` 的预算从 805 调到 700 → `every measured file is inside its budget` 立刻红；还原后 9/9 绿。
+
+**为什么不动 hook 与 CI**：`ledger-gate-list` 只把 `ops-coverage/check*.mjs` 当作台账门禁（三处名单必须一致）。这条预算检查由测试守、随整套跑，因此不需要改 pre-commit 与 CI，也就不会制造第四个需要同步的名单。
