@@ -153,3 +153,12 @@ node -e "import('./lib/client/row-form.js')"
 
 对这 13 条，`unlabeled` 是**已知且可接受**的状态；它仍然证明「套件确实红了」，只是不能证明「是这条断言红的」。
 
+
+### 第三类：入口私有，或被永不返回的命令包住（2026-12-28 补）
+
+| 文件 | 判定 | 为什么不能测 |
+|---|---|---|
+| `lib/publication/native.js` | 86 | 唯一导出 `mountNative` 在核心路径上必须先 `resolveWorker` 再 `acquireSharedFile`，两者都要真实 worker 进程；没有 worker 时函数在 `inject` 之前就 return，`execute` 的 scope 守卫根本走不到。造一个假 worker 就是把被测对象换掉 |
+| `lib/cli/panel.js` | 80 | HTTP 路由与 `reportPath` 全在私有的 `createPanelServer` 里，唯一导出 `commandPanel` 结尾 `await new Promise(() => {})` 永不返回；要测只能导出内部函数，那会改动公开面预算 |
+
+**这两条连同前面的 JSX 两类，构成一个重要判据：判定密度不是待办清单。** 按密度排序的“待补文件”里，排在前面的往往是入口私有、依赖 react、或需要真实子进程的文件——它们不是没人测，是**在这个仓的成本结构下不该用单测测**。挑目标时要先问三件事：导出面够不够、依赖装不装得上、跑一次是否产生真实副作用；三问有一问答不上，就该进这张表而不是进待办。
