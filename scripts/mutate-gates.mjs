@@ -3432,7 +3432,7 @@ export const MUTATIONS = [
         find: "const diff = compareSegment(aCore[index] ?? '0', bCore[index] ?? '0');",
         replace: "const diff = aCore[index] === undefined || bCore[index] === undefined ? 1 : compareSegment(aCore[index], bCore[index]);",
         command: ["--test", "test/local/shells-version-order.test.mjs"],
-        gate: "PLACEHOLDER",
+        gate: "a missing segment counts as zero"
     },
     {
         id: "paths-release-below-prerelease",
@@ -3441,7 +3441,7 @@ export const MUTATIONS = [
         find: "    if (a.pre === '')\n        return 1;",
         replace: "    if (a.pre === '')\n        return -1;",
         command: ["--test", "test/local/shells-version-order.test.mjs"],
-        gate: "PLACEHOLDER",
+        gate: "a release outranks its pre-release"
     },
     {
         id: "paths-shorter-prerelease-later",
@@ -3450,7 +3450,7 @@ export const MUTATIONS = [
         find: "        if (leftPiece === undefined)\n            return -1;",
         replace: "        if (leftPiece === undefined)\n            return 1;",
         command: ["--test", "test/local/shells-version-order.test.mjs"],
-        gate: "PLACEHOLDER",
+        gate: "a shorter pre-release sorts first from the other side"
     },
     {
         id: "paths-numeric-prerelease-later",
@@ -3459,7 +3459,7 @@ export const MUTATIONS = [
         find: "            return leftNumeric ? -1 : 1;",
         replace: "            return leftNumeric ? 1 : -1;",
         command: ["--test", "test/local/shells-version-order.test.mjs"],
-        gate: "PLACEHOLDER",
+        gate: "a numeric pre-release sorts before an alphabetic one"
     },
     {
         id: "paths-sibling-previous-ignored",
@@ -3468,7 +3468,7 @@ export const MUTATIONS = [
         find: "    return name.includes('.stage-') || name.includes('.previous-');",
         replace: "    return name.includes('.stage-');",
         command: ["--test", "test/local/shell-siblings.test.mjs"],
-        gate: "PLACEHOLDER",
+        gate: "a stage or previous sibling is not a version name"
     },
     {
         id: "paths-sibling-staging-ignored",
@@ -3477,7 +3477,7 @@ export const MUTATIONS = [
         find: "    return name.includes('.stage-') || name.includes('.previous-');",
         replace: "    return name.includes('.previous-');",
         command: ["--test", "test/local/shell-siblings.test.mjs"],
-        gate: "PLACEHOLDER",
+        gate: "a stage or previous sibling is not a version name"
     },
 ];
 

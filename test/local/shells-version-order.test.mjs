@@ -25,6 +25,8 @@ ok('L4 a release outranks its pre-release', compareVersionNames('7.4.6', '7.4.6-
 ok('L4 pre-release numbers compare as numbers', compareVersionNames('7.4.6-rc.10', '7.4.6-rc.2') > 0,
     String(compareVersionNames('7.4.6-rc.10', '7.4.6-rc.2')));
 ok('L4 a shorter pre-release sorts first', compareVersionNames('7.4.6-rc.1', '7.4.6-rc') > 0, String(compareVersionNames('7.4.6-rc.1', '7.4.6-rc')));
+ok('L4 a shorter pre-release sorts first from the other side', compareVersionNames('7.4.6-rc', '7.4.6-rc.1') < 0, String(compareVersionNames('7.4.6-rc', '7.4.6-rc.1')));
+ok('L4 a numeric pre-release sorts before an alphabetic one', compareVersionNames('7.4.6-1', '7.4.6-alpha') < 0, String(compareVersionNames('7.4.6-1', '7.4.6-alpha')));
 ok('L4 the comparator is antisymmetric on odd names', compareVersionNames('nightly', '1.0.0') === -compareVersionNames('1.0.0', 'nightly'),
     compareVersionNames('nightly', '1.0.0') + ' / ' + compareVersionNames('1.0.0', 'nightly'));
 ok('L4 equal names compare equal', compareVersionNames('1.10.0', '1.10.0') === 0);
