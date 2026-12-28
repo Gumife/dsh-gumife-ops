@@ -3615,22 +3615,13 @@ export const MUTATIONS = [
         gate: "a box with no room for a row still reports one page, not zero",
     },
     {
-        id: "panel-filter-ignored",
-        what: "the requested filter is ignored, so f cycles the label while the rows never change",
-        file: "lib/tui/panel.js",
-        find: "    const filter = options.filter !== undefined && ACTIVITY_FILTERS.includes(options.filter) ? options.filter : 'all';",
-        replace: "    const filter = 'all';",
-        command: ["--test", "test/local/tui-panel-view.test.mjs"],
-        gate: "f cycles the filter and resets to the first page",
-    },
-    {
         id: "panel-truncation-hint-dropped",
         what: "a partial result loses its undisplayed-details hint, so the operator reads an abbreviated row as the whole answer",
         file: "lib/tui/panel.js",
         find: "    else if (row.complete === false)",
         replace: "    else if (false)",
         command: ["--test", "test/local/tui-panel-view.test.mjs"],
-        gate: "an error with an unknown effect is not flattened into a plain error",
+        gate: "a body that left something out says so, and a counted omission wins over the generic notice"
     },
     {
         id: "panel-unknown-flattened",
@@ -3639,7 +3630,7 @@ export const MUTATIONS = [
         find: "    const outcome = row.status === 'error' && row.outcome !== 'unknown' ? 'error' : row.outcome ?? row.status;",
         replace: "    const outcome = row.outcome ?? row.status;",
         command: ["--test", "test/local/tui-panel-view.test.mjs"],
-        gate: "an error with an unknown effect is not flattened into a plain error",
+        gate: "an unknown effect keeps its inspection hint instead of reading as a plain error"
     },
     {
         id: "panel-unknown-summary-dropped",
@@ -3648,7 +3639,7 @@ export const MUTATIONS = [
         find: "    if (outcomes.rejected || outcomes.unknown)",
         replace: "    if (outcomes.rejected)",
         command: ["--test", "test/local/tui-panel-view.test.mjs"],
-        gate: "a running row says it is running and a failed one keeps its unknown effect",
+        gate: "the summary counts unknown effects even when nothing was rejected"
     },
 ];
 

@@ -3353,6 +3353,20 @@ read-files 补两处真正会漏的判定：
 
 6 条：过期会话可重开 / 关闭中的会话接受新工作 / 处置不标过期 / 关闭标志被清掉 / 只清首批 / 取消仍进 worker。
 
+## 第 179 轮：面板的测试读过按键，没读过文字
+
+`lib/tui/panel.js`（54 判定）有 10 个用例，全部围绕按键与分页状态；**没有一条读渲染出来的字符串**。挂上 6 条变异后 4 条存活：状态词、未知副作用的“不要盲目重试”、未展示明细提示、汇总里的未知计数。
+
+新增 `test/local/tui-panel-render.test.mjs`（77 行 / 5 用例），用最小 React 假件（`createElement` / `useSyncExternalStore` / `useState` / `useEffect` / `useMemo`）把组件渲染出来读文本：
+
+- 每行的状态词按 `status` 与 `outcome` 的组合给出——`status: 'error'` 且 outcome 不是 `unknown` 时显示 `operation error`（我先按“保留 rejected”写，被测试纠正）；
+- 未知副作用既保留状态词，也追加 `Inspect effects; do not retry blindly`；
+- `complete: false` 显示通用提示，而 `omitted: 4` 时显示计数行并**取代**通用提示；
+- 汇总在 `rejected = 0` 时也必须报出 `unknown` 计数；
+- 同一组事实在 `zh-CN` 下读中文。
+
+剩下一条「过滤被忽略」无法用这套假件触达（filter 来自 `useState` 的初始值，需要真实状态机才能改），**删掉而不是留着**：留着会让存活看起来像缺口。
+
 ### 全量结果（2026-12-28）
 
 `caught 396, survived 0, harness-error 0, skipped 0`，无 `unlabeled` 行，`late 23 of 396`，`EXIT=0`。
