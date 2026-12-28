@@ -4336,3 +4336,20 @@ if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly(readFai
 | count 要与磁盘行数比 | 否则 basis 与 count 可以互相一致，却一起描述一个已经变短的文件 |
 
 新增 `test/local/rust-ledger-rules.test.mjs`（11 条用例）+ 3 条变异（444 条）。其中「重名 basename 不算点名」同时用两个文件与一个文件对照——只测前者的话，把整条规则删掉也能通过。
+
+## 第 219 轮：行映射第一次被测，途中发现它把空文件算成一行
+
+**为什么做**：`coverage-gaps.mjs` 回答「哪些行从没跑过」。把字节区间映射到行号的那段算错一位，结论就整体偏移，而它此前没有任何测试。
+
+第一次给测试就跑不起来——整个文件直接死掉。原因不是断言：**`import` 它时顶层 `if (!COV) { console.error('usage: ...'); process.exit(2); }` 把测试进程退掉了**。这是「不可测」最原始的形状：不是逻辑复杂，而是模块顶层会退出。
+
+处理：把主逻辑整体收进 `if (isMain)`，把 `lineGaps(text, spans)` 提到块外并导出。直接运行时的输出与改前逐字一致（`core: 277 files, 36265 lines, covered 1`、`never executed: 276 files, 35460 lines`）。
+
+`test/local/coverage-gaps-lines.test.mjs` 的 10 条用例里有两条立刻有价值：
+
+| 发现 | 说明 |
+|---|---|
+| **空文件被算成 1 行** | 另三个台账（`check`、`check-rust`、`check-aux`）都把空文件算 0 行；这里因为 `starts` 从 `[0]` 起步，空文本得到 `lineCount = 1`。已修，并在注释里记下日期 |
+| 我自己算错了期望 | 以为 `[[0,2],[6,8]]` 在 4 行文本上留空第 2、4 行，实际是第 2、3 行——`[0,2]` 的末尾正好等于第 2 行行首，按判据不覆盖它 |
+
+3 条变异（447 条）：区间末尾当闭区间、不排序、空文件计一行。

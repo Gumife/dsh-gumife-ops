@@ -4028,6 +4028,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/rust-ledger-rules.test.mjs","--test-name-pattern","the count column is checked against the file"],
         gate: "the count column is checked against the file, not only against the basis",
     },
+    {
+        id: "coverage-gaps-span-end-inclusive",
+        what: "a byte range that ends exactly at a line start is treated as covering that line, so the line after every statement reads as executed",
+        file: "ops-coverage/coverage-gaps.mjs",
+        find: "        while (cursor < sorted.length && sorted[cursor][1] <= start) cursor++;",
+        replace: "        while (cursor < sorted.length && sorted[cursor][1] < start) cursor++;",
+        command: ["--test","test/local/coverage-gaps-lines.test.mjs","--test-name-pattern","a range ending exactly at a line start"],
+        gate: "a range ending exactly at a line start does not cover the following line",
+    },
+    {
+        id: "coverage-gaps-unsorted",
+        what: "the ranges are used in report order, so a shuffled coverage file moves covered lines into the gap list",
+        file: "ops-coverage/coverage-gaps.mjs",
+        find: "    const sorted = [...spans].sort((a, b) => a[0] - b[0]);",
+        replace: "    const sorted = [...spans];",
+        command: ["--test","test/local/coverage-gaps-lines.test.mjs","--test-name-pattern","ranges are sorted before use"],
+        gate: "ranges are sorted before use, so their order in the report does not matter",
+    },
+    {
+        id: "coverage-gaps-empty-file-counts",
+        what: "an empty file is reported as one line, so the never-executed totals gain a line no file contains",
+        file: "ops-coverage/coverage-gaps.mjs",
+        find: "    const lineCount = text === '' ? 0 : starts.length - (text.endsWith('\\n') ? 1 : 0);",
+        replace: "    const lineCount = starts.length - (text.endsWith('\\n') ? 1 : 0);",
+        command: ["--test","test/local/coverage-gaps-lines.test.mjs","--test-name-pattern","an empty file has no lines"],
+        gate: "an empty file has no lines and no gaps",
+    },
 ];
 
 /**
