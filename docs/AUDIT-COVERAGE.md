@@ -3726,3 +3726,33 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 我用 PowerShell 的 `Set-Content` 还原注释，测试却仍红。grep 文件发现**还原根本没写进去**，内容还是 `117 times`——也就是说一段“临时复现”差点被永久留下。改用直接改文本后恢复。
 
 这件事反过来印证了守卫的价值：它抓到的不是文案问题，而是**一次没生效的写操作**。如果我只认为“反证跑过了、功能没问题”就去提交，仓库里会留下一个假的过期注释。所以反证的正确收尾不是“再跑一次看是否变绿”，而是**先确认被改的文件真的回到了原样**，再看测试。
+
+## 第 198 轮：交付门少了一个插件，而它自己的注释说漏了嘴
+
+**为什么查这里**：`verify.ps1` 是每轮验收的终点，但它自己从未被反证过。它的注释写着“a single failure still costs one of the **twelve**”，而实际输出是 **PASS: 11 checks**。这个差额是线索：按 6 个活体插件 + 3 项 credits + doctor + hook + suite 应是 12。
+
+**读到的原因**：`$live` 哈希表里只有 **5** 个条目 —— `dsh-our-free-model` 根本不在门的检查范围内。而工作区 `AGENTS.md` 把它列在“不是产物，是正在运行的代码”里，还给出了一条 profile 软链路径。
+
+**实测（2026-12-28）**：profile `package.json` 的 dependencies 里没有 `dsh-our-free-model`；`node_modules/dsh-our-free-model` 不存在；工作区目录仍在且内容完整。结论：**插件已从 profile 卸载，文档仍在说它在运行**。这是本工作区最典型的失败形态——“功能还在，只是没在跑”。
+
+### 改法：把“未安装”和“装坏了”分开
+
+`verify.ps1` 三处改动：
+
+1. `$live` 补上第 6 项；
+2. 未安装（`package.json` 无声明**且** `node_modules` 无条目）时打印 `SKIP: …` 并跳过，不计入 pass；**声明了却没装上**仍判 `FAIL`（那是断链，不是未启用）；
+3. 注释不再写死总数（它曾说 twelve，实际 5 个插件）。
+
+`AGENTS.md` 同步修正：目录清单标注“当前未在 profile 挂载”，软链清单那行改成未挂载说明。目录本身不删、不移。
+
+### 反证（用 `--ProfileRoot` 指向临时目录，不碰真实 profile）
+
+| 场景 | 结果 |
+|---|---|
+| 声明了、没安装 | `FAIL profile entry is missing` → `FAILED: 1 check(s) failed, 6 passed` |
+| 安装了、指向别处 | `FAIL profile entry points elsewhere` |
+| 安装了、未声明 | `PASS: 7 checks`（走原有链接校验，不因未声明而跳过） |
+
+真实 profile 上跑一次门：`SKIP: dsh-our-free-model is not installed…` + `PASS: 11 checks` —— 差额被显式说出来，不再靠注释里的“十二”暗示。
+
+**一个必须记下的界限**：`verify.ps1` 与 `AGENTS.md` 都在工作区根，**不在任何 git 仓库里**，所以这两处修正没有版本历史、也不进 CI。门的可测性因此天然弱于仓库内的检查——这正是门自己注释里那条判断（“a check that only lives outside the repository cannot be shown to fail in CI”）说的同一件事，只不过这次它指向的是自己。
