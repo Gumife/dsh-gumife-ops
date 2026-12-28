@@ -3884,6 +3884,15 @@ export const MUTATIONS = [
         command: ["--test","test/local/verify-suite.test.mjs","--test-name-pattern","a stamp that cannot be written still reports the green gates"],
         gate: "a stamp that cannot be written still reports the green gates",
     },
+    {
+        id: "stamp-hides-the-serial-retry",
+        what: "a green that only arrived after the serial retry is stamped like any other, so a load-sensitive tree looks like a clean pass forever",
+        file: "scripts/verify-suite.mjs",
+        find: "    return { key: computed.key, files: computed.files, at: new Date().toISOString(), recovered: recovered === true };",
+        replace: "    return { key: computed.key, files: computed.files, at: new Date().toISOString(), recovered: false };",
+        command: ["--test","test/local/verify-suite.test.mjs","--test-name-pattern","a green that only arrived after a serial retry"],
+        gate: "a green that only arrived after a serial retry is recorded as such",
+    },
 ];
 
 /**

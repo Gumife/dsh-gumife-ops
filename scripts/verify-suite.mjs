@@ -225,6 +225,15 @@ function stampUnwritable(error) {
     return 0;
 }
 
+/**
+ * What the stamp records. `recovered` marks a green that only arrived after the parallel run
+ * disagreed with the serial one: the gate passed, but the tree is load-sensitive, and that fact
+ * used to be printed to a stream every caller discards on success (2026-12-28).
+ */
+export function stampRecord(computed, recovered) {
+    return { key: computed.key, files: computed.files, at: new Date().toISOString(), recovered: recovered === true };
+}
+
 export function main(argv = process.argv.slice(2), options = {}) {
     const force = argv.includes("--force");
     const quiet = argv.includes("--quiet");
@@ -246,6 +255,7 @@ export function main(argv = process.argv.slice(2), options = {}) {
     const root = options.root ?? ROOT;
     const gates = options.gates ?? DEFAULT_GATES;
     let failed = runGates(quiet, root, gates);
+    let recovered = false;
     if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly(readFailureLog())) {
         // A suite that fails while a dozen others run beside it is measuring the load, not the code:
         // the timing assertions here start real workers. Re-run one suite at a time to tell the two
@@ -254,6 +264,7 @@ export function main(argv = process.argv.slice(2), options = {}) {
         const retried = retryLoadSensitive(quiet, root);
         if (retried === 0) {
             failed = undefined;
+            recovered = true;
             console.error("verify-suite: WARNING the parallel run disagreed with the serial one; these suites time real workers and are load-sensitive");
         }
     }
@@ -261,12 +272,12 @@ export function main(argv = process.argv.slice(2), options = {}) {
         return 1;
     try {
         mkdirSync(dirname(stampFile), { recursive: true });
-        writeFileSync(stampFile, JSON.stringify({ key: computed.key, files: computed.files, at: new Date().toISOString() }, null, 2) + "\n");
+        writeFileSync(stampFile, JSON.stringify(stampRecord(computed, recovered), null, 2) + "\n");
     }
     catch (error) {
         return stampUnwritable(error);
     }
-    console.log("suite: all " + String(gates.length) + " gates passed; the stamp records " + computed.key.slice(0, 8));
+    console.log("suite: all " + String(gates.length) + " gates passed; the stamp records " + computed.key.slice(0, 8) + (recovered ? " (after a serial retry)" : ""));
     return 0;
 }
 

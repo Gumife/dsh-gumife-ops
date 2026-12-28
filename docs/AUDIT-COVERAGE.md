@@ -4122,3 +4122,19 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 于是三件事：把兜底分支抽成命名函数 `stampUnwritable(error)`、在消息里写清代价、补用例断言「返回 0 且说明后果」，并加变异 `stamp-write-failure-is-a-red-gate`（`return stampUnwritable(error)` → `return 1`）。
 
 **一条写变异时的经验**：想锚住「返回码语义」，就得先让那个返回码有一行可锚定的代码。原写法把 `console.error(...)` 与 `return 0` 埋在跨行 `catch` 块里，唯一可用的单行锚点落在提示文案上——而文档明确要求变异落在判定分支、不落在文案。抽成函数后锚点变成 `return stampUnwritable(error);`，既是判定，也只剩一处。
+
+## 第 209 轮：一次绿是「重跑得来的」，这件事原来不留痕
+
+**为什么做**：上一轮注意到 `retryLoadSensitive` 分支——并行跑失败、串行重跑通过时，`failed` 被清掉、stamp 照写、并打一条 WARNING。要确认的是这条事实有没有留下来。
+
+核实结果：**没有**。
+
+- `verify.ps1` 调用时 `& verify-suite.mjs --quiet 2>&1`，成功分支只 `$passed++`，**整个输出被丢弃**；
+- CI 里 `*>` 才保留，交付门这一路上 WARNING 无处可看；
+- stamp 当时只记 `key / files / at`，一次「靠串行重跑才绿」与一次普通绿**完全同样**。
+
+于是把事实写进被持久化的地方，而不是让提示更响：`stampRecord(computed, recovered)` 记录 `recovered: true`，成功行附加 `(after a serial retry)`。查法：`cat native/target/verify-suite.stamp.json` 看 `recovered`。
+
+补 1 条用例（`recovered` 为 true/false/缺省三态）与变异 `stamp-hides-the-serial-retry`（恒 `false`），单跑 `caught`。
+
+**取舍记在这里**：没有选择「成功时也把 WARNING 转发到交付门输出」。门在每轮末跑，成功时的噪声会被训练成忽略；而需要追这件事的人（排查偶发失败）会去看 stamp 或日志，那里才是他找的地方。

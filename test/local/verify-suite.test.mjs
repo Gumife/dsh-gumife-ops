@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { bashCandidateDir, loadSensitiveOnly, main, treeKey } from "../../scripts/verify-suite.mjs";
+import { bashCandidateDir, loadSensitiveOnly, main, stampRecord, treeKey } from "../../scripts/verify-suite.mjs";
 
 function fixture() {
     const root = mkdtempSync(join(tmpdir(), "ops-verify-suite-"));
@@ -183,6 +183,17 @@ test('a stamp that cannot be written still reports the green gates, and says wha
     finally { console.error = original; }
     assert.equal(status, 0, 'the gates passed, so a caching problem must not read as a red gate');
     assert.equal(lines.some((line) => line.includes('every later run will repeat the suite at full cost')), true, lines.join(' | '));
+});
+
+// The delivery gate throws away the suite's output when it passes, so a WARNING printed on a green
+// run is invisible. The stamp is the one place a "this green took a serial retry" fact survives.
+test('a green that only arrived after a serial retry is recorded as such', () => {
+    const computed = { key: 'a'.repeat(64), files: 7 };
+    const recovered = stampRecord(computed, true);
+    assert.equal(recovered.recovered, true, 'the retry is part of what the stamp records');
+    assert.equal(recovered.key, computed.key);
+    assert.equal(stampRecord(computed, false).recovered, false);
+    assert.equal(stampRecord(computed, undefined).recovered, false, 'an absent flag is the ordinary pass, not a retry');
 });
 
 test('a bash candidate may name the bin directory or bash.exe itself', () => {
