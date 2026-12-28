@@ -3808,8 +3808,12 @@ export function oneFileViolations(entries) {
         && item.command.length !== 2 && !patternShape(item.command))
         .map((item) => item.id);
 }
-/** A gate is prose, not a regex: escape it before node reads it as a pattern. */
-const asPattern = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+/**
+ * A gate is prose, not a regex: escape it before node reads it as a pattern. The wrapper matters
+ * for gates that begin with a dash -- `--help prints the usage block` is a test title, but node
+ * parses a bare `--help ...` value as another option and exits 9 (measured 2026-12-28).
+ */
+const asPattern = (text) => '(?:' + String(text).replace(/[.*+?^${}()|[\]\\]/gu, '\\$&') + ')';
 
 /**
  * The argv node must be given for one entry. `--test-name-pattern` is a node option, not a
