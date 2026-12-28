@@ -12,11 +12,10 @@
     "lib/client/detail.js": 81,
     "lib/client/row-form.js": 67,
     "lib/discovery/controller.js": 154,
-    "lib/niubash/runtime.js": 70,
     "lib/presets/ops-ptc/register.js": 106,
     "lib/publication/native.js": 86,
     "lib/publication/ptc.js": 312,
-    "scripts/mutate-gates.mjs": 1040,
+    "scripts/mutate-gates.mjs": 1044,
     "scripts/release.mjs": 56
   }
 }

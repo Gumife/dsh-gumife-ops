@@ -3767,6 +3767,33 @@ export const MUTATIONS = [
         command: ["--test", "test/local/publication-reentry.test.mjs"],
         gate: "an untracked lease is failed rather than pending, and says why",
     },
+    {
+        id: "niubash-name-widened",
+        what: "a payload binary named without .exe counts as the executable, so selection accepts a file the provisioning never writes",
+        file: "lib/niubash/runtime.js",
+        find: "    return path.basename(file).toLowerCase() === 'niu.exe';",
+        replace: "    return path.basename(file).toLowerCase().startsWith('niu');",
+        command: ["--test", "test/local/niubash-runtime-selection.test.mjs"],
+        gate: "only a niu.exe basename counts as the executable, whatever the directory",
+    },
+    {
+        id: "niubash-root-drops-home",
+        what: "the prepared root stops naming this plugin's directory, so two plugins share one prepared tree",
+        file: "lib/niubash/runtime.js",
+        find: "    return path.resolve(home, 'dsh-ops/shells/niubash-prepared', NIUBASH_PREPARED_VERSION);",
+        replace: "    return path.resolve(home, NIUBASH_PREPARED_VERSION);",
+        command: ["--test", "test/local/niubash-runtime-selection.test.mjs"],
+        gate: "the prepared root is named by the payload, not by the host",
+    },
+    {
+        id: "niubash-relative-selection-accepted",
+        what: "a relative selection is no longer refused by name, so the caller is told a payload is missing instead of that the path was wrong",
+        file: "lib/niubash/runtime.js",
+        find: "        if (!path.isAbsolute(file) || !isNiubashExecutable(file))",
+        replace: "        if (!isNiubashExecutable(file))",
+        command: ["--test", "test/local/niubash-runtime-selection.test.mjs"],
+        gate: "a relative selection is refused as unusable, with the reason named",
+    },
 ];
 
 /**

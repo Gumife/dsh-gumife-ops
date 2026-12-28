@@ -3571,3 +3571,11 @@ read-files 补两处真正会漏的判定：
 | `publicationReady` | 未跟踪立刻 resolve，不留 pending promise |
 
 新增 `test/local/publication-reentry.test.mjs`（4 用例）+ 3 条变异（不读 message、不可打印返回空串、未跟踪读作 pending）。加变异后基线标 covered，`DEBT` 3 → 2（剩 `niubash/runtime.js`、`presets/ops-ptc/register.js`），naked 12 → 11。
+
+## 第 189 轮：niubash 运行时被最先问到的三件事
+
+`lib/niubash/runtime.js`（70 判定 / 213 行）决定这枚 166 MB 的便携 payload 能不能用。三个入口不需要那棵树：什么算它的可执行文件、准备好的运行时落在哪、选择时拒绝什么。
+
+新增 `test/local/niubash-runtime-selection.test.mjs`（4 用例）：只认 `niu.exe` 这个 basename（大小写折叠、与目录无关）、`niu.sh` 与空串不算；准备好的根目录名是 `<DSH_HOME>/dsh-ops/shells/niubash-prepared/<64 hex>`，**hex 由 payload 决定**（两台机同 payload 同名、不同路径）；相对路径被拒时带 `EXECUTOR_UNAVAILABLE:` 前缀、点名 `expected an absolute niu.exe path` 并给出修复命令；不存在的绝对路径报“缺哪个成员”，不是裸 ENOENT。
+
+3 条变异（扩展 basename 判定、根目录不再分域、相对路径放行）均单跑 `caught` 且归因正确。基线标 covered，`DEBT` 2 → 1（只剩 `presets/ops-ptc/register.js`），naked 11 → 10。
