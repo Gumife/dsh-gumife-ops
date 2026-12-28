@@ -33,11 +33,7 @@
 
 | 失败消息 | 触发条件 | 为什么不能变异 |
 |---|---|---|
-| `live plugin source is missing` | 某个活体插件目录被删或改名 | 要破坏工作区里正在运行的插件 |
-| `live plugin source has no package.json` | 目录在但清单缺失 | 同上 |
-| `profile entry is missing` | `~/.dsh/profiles/desktop/node_modules/<name>` 不存在 | 改的是 profile，属活体安装 |
-| `profile entry is not a link` | 该条目被复制成实体目录（软链被破坏） | 需要改活体 profile |
-| `profile entry points elsewhere` | 软链指向别的目录 | 同上 |
+| `live plugin source is missing` / `has no package.json` / `profile entry is missing` / `is not a link` / `points elsewhere` | 插件目录被删改，或 profile 里的链接断掉、被复制成实体目录、指向别处 | **已下沉为 A 级**：判定在 `scripts/check-live-links.mjs`，用临时 workspace + profile + junction 造出每一种失败；变异体 5 条（如 `live-links-copy-accepted`、`live-links-unmounted-fails`）。`verify.ps1` 调用它，无 node 时走内联兜底 |
 | `credits report entry is missing` / `modules are missing` | `credits-expiry-report/` 被清理 | **已下沉**：判定在 `scripts/check-credits-source.mjs`，临时目录里可造；`verify.ps1` 无 node 时内联兜底 |
 | `source.json names no script` / `points at a missing script` / `is unreadable` | `~/.dsh/credits-expiry/source.json` 被改坏 | **已下沉**：同一模块，`--source` 是参数；变异体 `credits-source-trusted` |
 | `dsh-ops doctor is missing` / `doctor failed` | `bin/dsh-ops.mjs doctor` 消失或报错 | doctor 本身有 A 级变异（11 条），但「缺失」这一支没有 |
@@ -50,7 +46,7 @@
 
 `verify.ps1` 的检查分两类：判定已下沉到仓库内的（hook 存在性与 `core.hooksPath`、credits 报告三项、doctor 的失败标签），现在有契约测试或变异体，能在临时目录里造出失败；仍依赖活体状态的（活体插件链接、profile 软链、credits 目录本身被清理），只能人工看，理由逐条列在第三节表格里。哪一类占多数取决于下沉进度，不写死数字。
 
-**建议（未实施）**：把纯逻辑部分（hook 存在性、hooksPath、活体链接解析）下沉为仓库内一个新脚本（拟建，尚未存在；名字未定），让 `verify.ps1` 变成薄壳调用它。这样这些检查就进入了可变异、可 CI 的范围，与其它条目同级。代价是改动工作区根那个常驻脚本，属于结构性改动，需单独决策。
+**建议（已实施，2026-12-28）**：纯逻辑部分已全部下沉——hook 存在性与 `core.hooksPath` 在 `scripts/check-hook-installed.mjs`，credits 报告三项在 `scripts/check-credits-source.mjs`，活体插件链接在 `scripts/check-live-links.mjs`。`verify.ps1` 现在是调用方：每个判定优先调仓库脚本，只有在没有 node 的机器上才走内联兜底。三处都已进入可变异、可 CI 的范围，与其它条目同级；clone 那份内联实现仍只保证「无 node 时也不静默通过」。
 ## 判定面覆盖（2026-12-27 实测）
 
 变异条数不是覆盖率的答案。下面的数字回答的是另一个问题：**有多少「会改变行为的分支」背后站着一条变异**。

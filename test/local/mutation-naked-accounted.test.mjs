@@ -73,3 +73,33 @@ test('no file in the untestable list has since gained a mutant', () => {
     assert.deepEqual(named.filter((file) => mutated.has(file)), [],
         'these are covered now, so they no longer belong in the untestable list');
 });
+// The C-level table means "only a human can make it fail, because the decision lives outside the
+// repository". Once a decision moves in, its message starts appearing under scripts/ and the row
+// silently keeps claiming it cannot be tested -- five live-plugin rows said exactly that while
+// scripts/check-live-links.mjs decided them and five mutants proved it (2026-12-28).
+const C_LEVEL_HEADING = '## 三、仓库外、只能人工';
+
+test('a C-level row names something the repository does not already decide', () => {
+    const inventory = fs.readFileSync(path.join(ROOT, 'docs', 'VERIFICATION-INVENTORY.md'), 'utf8');
+    const at = inventory.indexOf(C_LEVEL_HEADING);
+    assert.ok(at > 0, 'the C-level section moved; update this test');
+    const rest = inventory.slice(at);
+    const end = rest.indexOf('\n## ', 4);
+    const section = end === -1 ? rest : rest.slice(0, end);
+    const fragments = section.split('\n')
+        .filter((line) => /^\| `/u.test(line))
+        // A row that already says the decision moved in is documentation, not a C-level claim.
+        .filter((line) => !/已下沉|已升级/u.test(line))
+        // The first cell is the claim; later cells describe the trigger and can name repo paths.
+        .flatMap((line) => [...(line.split('|')[1] ?? '').matchAll(/`([^`]+)`/gu)].map((match) => match[1]))
+        .flatMap((text) => text.split(' / '))
+        .map((text) => text.trim())
+        .filter((text) => text.length >= 12 && !/[*<>]/u.test(text));
+    assert.ok(fragments.length >= 2, 'the C-level table still names failure messages, saw ' + fragments.length);
+    const scripts = fs.readdirSync(path.join(ROOT, 'scripts'))
+        .filter((name) => name.endsWith('.mjs'))
+        .map((name) => fs.readFileSync(path.join(ROOT, 'scripts', name), 'utf8'))
+        .join('\n');
+    const moved = fragments.filter((text) => scripts.includes(text));
+    assert.deepEqual(moved, [], 'these are decided inside the repository now, so they are not C-level: ' + moved.join(', '));
+});
