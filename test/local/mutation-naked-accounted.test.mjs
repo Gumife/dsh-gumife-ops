@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { MUTATIONS } from '../../scripts/mutate-gates.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const MIN_REASON = 16;
@@ -55,4 +56,20 @@ test('a documented file is documented with a reason, not just a name', () => {
         const row = inventory.slice(Math.max(0, inventory.lastIndexOf('\n', at)), inventory.indexOf('\n', at));
         assert.ok(row.length > file.length + 12, file + ' is named without a reason: ' + row.trim());
     }
+});
+// The untestable list is a judgement about today. When one of those files later gains a mutant it
+// leaves the naked set, so nothing checked its row again -- the entry would sit there claiming a
+// module cannot be tested while the mutation table proves it is covered (2026-12-28).
+/** The sections that name untestable files: one is a table of its own, the rest are numbered. */
+const UNTESTABLE_SECTION = /^#{2,3} .*(?:结构性不可测|第[一二三四五六]类)/u;
+
+test('no file in the untestable list has since gained a mutant', () => {
+    const inventory = fs.readFileSync(path.join(ROOT, 'docs', 'VERIFICATION-INVENTORY.md'), 'utf8');
+    const sections = inventory.split(/\n(?=#{2,3} )/u).filter((chunk) => UNTESTABLE_SECTION.test(chunk));
+    assert.ok(sections.length >= 4, 'the untestable sections are still there, saw ' + sections.length);
+    const named = sections.flatMap((chunk) => [...chunk.matchAll(/^\| `((?:lib|bin|scripts)\/[^`]+)`/gmu)].map((row) => row[1]));
+    assert.ok(named.length > 0, 'the untestable sections still name files in tables');
+    const mutated = new Set(MUTATIONS.map((mutation) => String(mutation.file)));
+    assert.deepEqual(named.filter((file) => mutated.has(file)), [],
+        'these are covered now, so they no longer belong in the untestable list');
 });
