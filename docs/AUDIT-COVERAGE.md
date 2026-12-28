@@ -4046,3 +4046,13 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 **反证**：把 `ptc.js` 改成 99 → 红，报 `says 99, has 100`；还原后 `9 pass`。
 
 **一条判据**：文档里给一个数配了复现命令，就要**用那条命令去核对**，而不是用另一条更宽松的算一遍然后宣布两者相等。命令写下来是给人跑的，不是给门禁另立一套口径。
+
+## 第 214 轮：门禁名单写了三遍
+
+**为什么做**：先核对 `STATE.md` 里「四道台账门禁」这句，四道确实存在（`check`、`check-js-ranges`、`check-rust`、`check-aux`），CI 的 `Ledger gates` 步骤确实在跑它们，`pre-commit` 的几项专项检查（export budget、锚点、数字块、棘轮）也都包含在 CI 的全量套件里。**这一层已经是对的。**
+
+于是把「对」这件事变成门禁，而不是记在心里：**同一条名单写在三个地方**——`ops-coverage/check*.mjs` 的实际文件、`.githooks/pre-commit` 的 `for gate in ...`、CI 的 `foreach ($gate in @(...))`。
+
+**为什么这条值得**：新增第五道门禁时，改两处很自然，漏掉那第三处不会报任何错——因为每个列表**内部**是自洽的。这与前几轮「两份实现分叉」同源，但更隐蔽：不是两份代码不一致，而是三份名单各自都正确。
+
+新增 `test/local/ledger-gate-list.test.mjs`（1 用例，纯文本解析，1.7 ms）。**反证**：把 `check-aux` 从 `pre-commit` 名单里删掉 → 红，报 `the pre-commit hook runs a different set than the files on disk`；还原后绿。
