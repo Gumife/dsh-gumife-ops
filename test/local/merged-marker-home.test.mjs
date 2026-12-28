@@ -46,3 +46,12 @@ test('a row already at the current version is returned untouched', () => {
     const raw = { configUpdateVersion: CONFIG_UPDATE_VERSION, allowSystemShellFallback: true };
     assert.equal(updatedConfig(raw), raw);
 });
+// A marker that is a number but not an integer is not a version. 1.5 would skip every step below
+// it while claiming to be half-migrated; the row has to migrate from zero instead.
+test('a non-integer version marker is treated as the oldest row', () => {
+    const raw = { configUpdateVersion: 1.5, allowSystemShellFallback: true, [LEGACY_FASTCTX_KEYS[0]]: 'stale' };
+    const next = updatedConfig(raw);
+    assert.equal(next.configUpdateVersion, CONFIG_UPDATE_VERSION, 'the row migrates from zero');
+    assert.equal(next.allowSystemShellFallback, false, 'step 1 runs');
+    assert.equal(LEGACY_FASTCTX_KEYS[0] in next, false, 'step 2 runs');
+});

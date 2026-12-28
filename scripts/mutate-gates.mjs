@@ -4307,6 +4307,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/tool-contracts.test.mjs"],
         gate: "docs/tool-contracts.md matches the catalogue",
     },
+    {
+        id: "config-update-rerun-at-current",
+        what: "a row already at the current version is migrated again, so every start rewrites keys and hands back a copy the caller did not ask for",
+        file: "lib/config-updates.js",
+        find: "if (version >= CONFIG_UPDATE_VERSION)",
+        replace: "if (version > CONFIG_UPDATE_VERSION)",
+        command: ["--test","test/local/merged-marker-home.test.mjs","--test-name-pattern","a row already at the current version"],
+        gate: "a row already at the current version is returned untouched",
+    },
+    {
+        id: "config-update-version-not-saved",
+        what: "the migrated row never records its new version, so every start repeats the migration",
+        file: "lib/config-updates.js",
+        find: "    next.configUpdateVersion = CONFIG_UPDATE_VERSION;",
+        replace: "    void 0;",
+        command: ["--test","test/local/merged-marker-home.test.mjs","--test-name-pattern","a legacy row still migrates"],
+        gate: "a legacy row still migrates, so the version constant is not dead",
+    },
+    {
+        id: "config-update-bad-version-accepted",
+        what: "a version marker that is not an integer counts as a version, so 1.5 skips every step it claims to be above",
+        file: "lib/config-updates.js",
+        find: "const version = typeof marker === 'number' && Number.isSafeInteger(marker) ? marker : 0;",
+        replace: "const version = typeof marker === 'number' && Number.isFinite(marker) ? marker : 0;",
+        command: ["--test","test/local/merged-marker-home.test.mjs","--test-name-pattern","a non-integer version marker"],
+        gate: "a non-integer version marker is treated as the oldest row",
+    },
 ];
 
 /**
