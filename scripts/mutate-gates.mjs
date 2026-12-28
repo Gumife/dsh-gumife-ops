@@ -1005,7 +1005,7 @@ export const MUTATIONS = [
         file: 'lib/execution/resident.js',
         find: '        // same width again, which the change check turns into a no-op.\n        announce();',
         replace: '        // same width again, which the change check turns into a no-op.',
-        command: ['--test', 'test/local/resident-worker.test.mjs'],
+        command: ['--test', 'test/local/resident-worker.test.mjs', '--test-name-pattern', "a retirement reaches the snapshot when the process never settles"],
         gate: 'a retirement reaches the snapshot when the process never settles',
     },
     {
