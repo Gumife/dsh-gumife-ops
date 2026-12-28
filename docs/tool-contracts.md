@@ -34,7 +34,7 @@
 
 ### `inspect_local_file`
 
-Read bounded UTF-8 text lines or a hex view from path relative to the DSH session cwd. Directories are rejected; choose a file. Failures resolve as {status:"error"|"rejected", error.code}; they are not thrown.
+Read bounded UTF-8 text lines or a hex view from path relative to the DSH session cwd. Directories are rejected; choose a file. When you can name what you are looking for, search first and read only the lines it names: a whole-file page costs far more context than the answer needs. Failures resolve as {status:"error"|"rejected", error.code}; they are not thrown.
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ Read bounded UTF-8 text lines or a hex view from path relative to the DSH sessio
 
 ### `grep`
 
-Search UTF-8 files below path. glob filters paths relative to path ("!" excludes); there is no include field. Searches exclude symlinks, junctions, reparse points, hidden files and .git. Use summary for aggregate file/match totals, count for per-file counts, files_with_matches for paths, content for text (default), or definitions for only the lines where the matched identifier is declared (function/method/type/variable/macro; lexical, not a parser; skips comment/string bodies; no multiline or context flags; matched counts all matching lines, total counts returned declarations). Follow nextOffset; each page rescans. Check scanComplete and pageComplete; matchedTotal exists only after a complete scan, matchedObserved is a lower bound otherwise. skipReasons explains gaps. Narrow incomplete scans instead of blindly paging. The walk starts at path: a literal first segment shared by every positive pattern skips the other top-level trees (counted as prefix in skipReasons), while a deeper literal prefix is still walked, so pass the deepest common directory as path to spend the rest of the budget on the files asked for. Failures resolve as {status:"error"|"rejected", error.code}; they are not thrown.
+Search UTF-8 files below path. glob filters paths relative to path ("!" excludes); there is no include field. Searches exclude symlinks, junctions, reparse points, hidden files and .git. Use summary for aggregate file/match totals, count for per-file counts, files_with_matches for paths, content for text (default), or definitions for only the lines where the matched identifier is declared (function/method/type/variable/macro; lexical, not a parser; skips comment/string bodies; no multiline or context flags; matched counts all matching lines, total counts returned declarations). Follow nextOffset; each page rescans. Check scanComplete and pageComplete; matchedTotal exists only after a complete scan, matchedObserved is a lower bound otherwise. skipReasons explains gaps. Narrow incomplete scans instead of blindly paging. The walk starts at path: a literal first segment shared by every positive pattern skips the other top-level trees (counted as prefix in skipReasons), while a deeper literal prefix is still walked, so pass the deepest common directory as path to spend the rest of the budget on the files asked for. Feed the line numbers it returns into the offset and limit of inspect_local_file, and read only the matched ranges. Failures resolve as {status:"error"|"rejected", error.code}; they are not thrown.
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
