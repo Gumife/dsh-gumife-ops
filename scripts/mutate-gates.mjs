@@ -3866,6 +3866,15 @@ export const MUTATIONS = [
         command: ["--test","test/local/test-files-can-fail.test.mjs","--test-name-pattern","every test file has a way to fail"],
         gate: "every test file has a way to fail",
     },
+    {
+        id: "test-file-early-exit-unnoticed",
+        what: "a suite that exits zero before its last assertion keeps reporting success, so the rest of its cases silently stop running",
+        file: "test/local/test-files-can-fail.test.mjs",
+        find: "    return exits.find((line) => line < lastAssertion) ?? null;",
+        replace: "    return null;",
+        command: ["--test","test/local/test-files-can-fail.test.mjs","--test-name-pattern","the rule still names a file that exits zero before its assertions"],
+        gate: "the rule still names a file that exits zero before its assertions",
+    },
 ];
 
 /**
