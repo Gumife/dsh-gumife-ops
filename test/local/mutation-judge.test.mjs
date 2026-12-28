@@ -54,6 +54,14 @@ test("node's summary line is not a failure line", () => {
     assert.equal(late(verdict, 'alpha'), false);
 });
 
+test('a gate that prints prose instead of a test name still has a failure line', () => {
+    const output = 'the cache is stale\nPASS everything else';
+    assert.deepEqual(failureLines(output), ['the cache is stale'], 'a prose gate keeps the sentence that explains the red');
+    const verdict = judgeRun({ gate: 'stale', status: 1, output, wanted: undefined });
+    assert.equal(verdict.labeled, true, 'so a gate with no test runner can still be labelled');
+    assert.equal(verdict.first, 'the cache is stale', 'and that sentence is the first failure line');
+});
+
 test('a red run with no failure line still reports the exit it saw', () => {
     const verdict = judgeRun({ gate: 'alpha', status: 4, output: 'nothing useful', wanted: undefined });
     assert.equal(verdict.outcome, 'caught');

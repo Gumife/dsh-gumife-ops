@@ -3864,12 +3864,6 @@ export function failureLines(output) {
     return lines.filter((row) => /stale|drift|mismatch|error:|cannot |failed/iu.test(row)
         && !/^(✔|ok |PASS )/u.test(row));
 }
-function firstFailureLine(output) {
-    // One definition of "the line that failed": the detail and the label must not disagree, and a
-    // runner that prints its own FAIL label (not node:test's ✖) has to reach the report too.
-    return failureLines(output)[0];
-}
-
 /**
  * The verdict for one run. Split out of main because this is the thing the script exists to
  * produce, and it had no test: `late` was computed from it for months while the rule lived only

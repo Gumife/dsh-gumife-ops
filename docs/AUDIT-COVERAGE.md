@@ -3632,3 +3632,15 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 这正好印证上一轮的判据：**首失败行不是稳定量**。改法同前——缩窄到被标注的用例，让它成为唯一失败者。缩窄后单跑与全量都稳定为 `caught`，`late` 行消失。
 
 **结论**：一条归因如果会被并发顺序左右，它就不是归因，而是运气。
+
+## 第 193 轮：清掉自己留下的残渣，并收回一个错误判断
+
+**为什么做**：上一轮把判定逻辑抽成 `judgeRun` 后，旧函数 `firstFailureLine` 只剩定义、无人调用；同时 `failureLines` 的第二条分支（没有 `✖`/`FAIL` 行、只有一句 prose 的 `stale`/`drift`）从来没有用例。死代码与未测分支是同一类问题的两面：后来读的人会以为它被用着、被验证着。
+
+- 删 `firstFailureLine`（6 行；`grep` 只剩定义即死代码）。
+- 新增用例：prose 型门禁的输入 `the cache is stale\nPASS everything else` → `failureLines` 返回 `['the cache is stale']`，`judgeRun` 标 `labeled`，`first` 就是那句。
+- 反证：把 fallback 分支改成 `return []`，该用例立刻红（`pass 7 / fail 1`）；还原后 8/8 绿。
+
+**收回一个上一轮的错误判断**：我曾说 `gc-root-budget-off-by-one` 的 gate 里 `L27` 是"撒谎的行号"（该 check 实际在 95 行）。查证后：`L27` 是**规格条目编号**，同一文件 8 个用例都以 `L27` 开头，与行号无关。它不是错误，不做修改——记在这里，免得下一轮由同一条线索再得出同样错误的结论。
+
+**一次事故**：还原反证时我拿 `return [];` 当锚点，它在文件里出现 3 次，`edit` 当场失败，文件停在变异态；改用 `if (hard.length) / return hard; / return []` 才唯一定位。反证的还原步骤，锚点唯一性要在动手前就确认，不能等失败再补。
