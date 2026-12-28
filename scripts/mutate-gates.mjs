@@ -4289,6 +4289,24 @@ export const MUTATIONS = [
         command: ["--test","test/local/anchor-match.test.mjs","--test-name-pattern","two replacements in one text"],
         gate: "two replacements in one text keep both offsets correct",
     },
+    {
+        id: "gen-contracts-cell-pipe-unescaped",
+        what: "a pipe inside a description is written raw, so the document table breaks at that cell instead of showing the text",
+        file: "bin/gen-tool-contracts.mjs",
+        find: "const cell = (text) => oneLine(text).replace(/\\|/gu, '\\\\|') || '—';",
+        replace: "const cell = (text) => oneLine(text) || '—';",
+        command: ["--test","test/local/tool-contracts.test.mjs"],
+        gate: "docs/tool-contracts.md matches the catalogue",
+    },
+    {
+        id: "gen-contracts-typeof-enum-ignored",
+        what: "an enum schema is published as its raw type, so the document stops naming the values a caller may pass",
+        file: "bin/gen-tool-contracts.mjs",
+        find: "    if (Array.isArray(schema.enum))",
+        replace: "    if (false)",
+        command: ["--test","test/local/tool-contracts.test.mjs"],
+        gate: "docs/tool-contracts.md matches the catalogue",
+    },
 ];
 
 /**
