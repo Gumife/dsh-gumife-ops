@@ -3871,3 +3871,17 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 **反证**：把判据改回“存在即算”，新用例立刻红（`4 pass / 1 fail`）；还原后 `5 pass`。
 
 **一条更一般的判据**：两份实现里若一边宽一边严，判“等价”是不够的，要问**哪一边是对的**。这里答案是 git 的行为，而不是哪份代码更早存在。
+
+## 第 204 轮：一次覆盖事故，以及它暴露的判据
+
+**发生了什么**：这一轮我以为 `scripts/check-live-links.mjs` 还不存在，用整文件写入的方式“新建”了一份实现（107 行），并重写了它的测试（136 行）。实际上它在 `1356a0b8` 就已提交（111 行），配套 5 条变异和 `verify.ps1` 的 `--json` 接线全部完成。我覆盖掉的是**已经做完的工作**。
+
+**怎么暴露的**：`pre-commit` 报 `a mutation anchor moved, so that mutation would prove nothing`；`mutation-anchors` 直接点名 `live-links-unmounted-fails: the anchor moved or became ambiguous`。回去读表才发现它的锚点写着 `if (!declared && !installed) return { name, status: 'skipped' };`、`normalizePath(...)`、`{ verdicts, ok, skipped, failed }`——一套我没见过的接口。
+
+**恢复**：用 `git show HEAD:<path>` 以二进制方式还原 6 个文件（`git show … | Set-Content` 会改行尾，不算还原）；`git diff HEAD` 为空，`mutation-anchors` + `live-links` 14/14 绿。
+
+**为什么会发生**：写文件之前没有查它在不在。`tools.write` 是整文件覆盖，不会提示“这个文件已有 111 行且已提交”。
+
+**可执行的判据**：动手“新建”一个文件前，先 `git cat-file -e HEAD:<path>`；存在就先读。这比“记得先检查”强，因为它是一条命令，不是一个决心。
+
+**一个更难听的结论**：被覆盖的那一版比我的更完整——它有 `readDependencies()`（把不可读的 package.json 报成错误，而不是读成空），有按平台折叠大小写的 `normalizePath()`，还有 `linkVerdict` / `liveLinkReport` 的分层。这些恰好是我这一轮“发现”并重写的点。**重复发明出来的东西，通常比被它覆盖的那一版差**。
