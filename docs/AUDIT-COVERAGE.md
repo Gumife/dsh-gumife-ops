@@ -4244,3 +4244,15 @@ if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly(readFai
 实测：开关下跑 `live-links` 后 TEMP 里 `dsh-live-links-*` 从 0 变 7，诊断行逐条打印；清理后归 0；不带开关时 29/29 仍绿、目录仍被清。
 
 **为什么不是「失败才保留」**：`node:test` 没有稳定的「本用例已失败」查询；靠 try/catch 或退出码推断，误判时要么漏留现场、要么每轮留一堆垃圾。开关由人显式打开，代价多一步，收益是零误判。
+
+## 第 216 轮：门红在「依赖没下载」，不在代码
+
+**为什么做**：本轮收尾跑门，`rust-tests` 报 `exit 101`。
+
+查因（不是猜）：`cargo check --workspace --all-targets --offline` → `no matching package named winapi found`；`%USERPROFILE%\.cargo\registry\cache` **整个目录都不存在**；而 `winapi` 是 `Cargo.lock` 第 1090 行的既有依赖，不是新增。所以是**本机依赖缓存被清空**，与代码无关。`cargo fetch` 在线补齐（EXIT=0）后，离线 check 恢复 EXIT=0。
+
+改动：`scripts/verify-suite.mjs` 的 rust gate 在离线失败且输出含 `offline mode` / `no matching package` 时，先 `cargo fetch` 一次，再判定这棵树；真编译错误仍然红，没有网络则照旧报错。
+
+**诚实边界**：这条自愈分支**没有测试覆盖**。在 CI 上构造「缓存缺失」需要清空 runner 的 cargo 缓存（代价大且不可控），而把 `spawnSync` 换成桩，等于把被测对象换掉——文档里对「搭假 worker」的判据同样适用于此。它是一条**没有守卫的修复**，记在这里而不是假装有。
+
+**顺带说明 `--offline` 的取舍**：它让这条门在没有网络时也能跑，代价是依赖本机缓存。这个代价以前没被写下来，现在写在 gate 自己的注释里。
