@@ -3756,3 +3756,30 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 真实 profile 上跑一次门：`SKIP: dsh-our-free-model is not installed…` + `PASS: 11 checks` —— 差额被显式说出来，不再靠注释里的“十二”暗示。
 
 **一个必须记下的界限**：`verify.ps1` 与 `AGENTS.md` 都在工作区根，**不在任何 git 仓库里**，所以这两处修正没有版本历史、也不进 CI。门的可测性因此天然弱于仓库内的检查——这正是门自己注释里那条判断（“a check that only lives outside the repository cannot be shown to fail in CI”）说的同一件事，只不过这次它指向的是自己。
+
+## 第 199 轮：把交付门的插件判定搬进仓库
+
+**为什么**：上一轮发现 `verify.ps1` 漏了第 6 个活体插件。但更根本的问题是位置——这 6 项判定只存在于 `verify.ps1`，而它**不在任何 git 仓库里**，所以既不能测、也不能变异、CI 更看不到。仓库里已经有两个先例走通了同一条路（`scripts/check-hook-installed.mjs`、`scripts/check-credits-source.mjs`），它们的注释写着同一句话：只在仓库外存在的检查，无法被证明会失败。
+
+### 做法
+
+新增 `scripts/check-live-links.mjs`（120 行）：把“链接名 → 工作区源码目录”做成常量，判定做成接受路径参数的纯函数，`--json` 输出 `{ok, skipped, failures}` 供门计数。`verify.ps1` 改为优先调用它，原来的 PowerShell 循环降级成**没有 node 时的兜底**——与 hook、credits 两处完全一致的结构。
+
+判定分三态，因为“没装”和“装坏了”需要不同答案：
+
+| 情况 | 结果 | 理由 |
+|---|---|---|
+| profile 未声明且无条目 | `skipped` | 插件卸载后源码仍留在工作区，判红等于永远红 |
+| 声明了但没装上 | `failed` | 那是断链 |
+| 目录被复制而非链接 | `failed` | 副本不再跟随源码 |
+| 指向另一个源码 | `failed`，并写出应有的路径 | 读者需要知道它本该指向哪 |
+| 源码目录缺失 / 无 package.json | `failed` | 插件本体被挪走或裁剪 |
+| profile `package.json` 不可读 | `failed` | 否则会被读成“什么都没声明”，六项全部跳过 |
+
+### 测试（10 用例，`test/local/live-links.test.mjs`）
+
+全部从临时目录树构造，不依赖本机状态；链接用 junction（Windows 无需特权），posix 用 `dir` 类型。最后一条把常量与 `AGENTS.md` 里那份“正在运行的代码”清单比对——**这正是上一轮漏检的根因**：文档说六个、门里五个，没人比对。CI 里没有工作区，该用例显式 `skip` 并说明原因，不伪装通过。
+
+### 结果
+
+门输出不变（`SKIP: dsh-our-free-model …` + `PASS: 11 checks`），但判定从此可被打红：把三态里的 `skipped` 改为 `failed`、把路径比较改为忽略大小写、把“未声明”分支删掉，都会让测试变红。

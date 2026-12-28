@@ -3794,6 +3794,33 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/niubash-runtime-selection.test.mjs', '--test-name-pattern', "a relative selection is refused as unusable, with the reason named"],
         gate: "a relative selection is refused as unusable, with the reason named",
     },
+    {
+        id: "live-links-unmounted-fails",
+        what: "a plugin the profile does not install counts as a failure, so unmounting one turns the delivery gate red forever",
+        file: "scripts/check-live-links.mjs",
+        find: "    if (!declared && !installed) return { name, status: 'skipped' };",
+        replace: "    if (!declared && !installed) return { name, status: 'failed', message: 'profile entry is missing: ' + moduleDir };",
+        command: ["--test","test/local/live-links.test.mjs"],
+        gate: "a plugin the profile does not install is skipped, not failed",
+    },
+    {
+        id: "live-links-copy-accepted",
+        what: "a directory copied over the link is accepted, so the plugin runs a stale copy that never tracks the source",
+        file: "scripts/check-live-links.mjs",
+        find: "        if (!lstatSync(path).isSymbolicLink()) return null;",
+        replace: "        if (!lstatSync(path).isDirectory()) return null;",
+        command: ["--test","test/local/live-links.test.mjs"],
+        gate: "a copied directory is refused: a copy stops tracking the source",
+    },
+    {
+        id: "live-links-unreadable-silent",
+        what: "an unreadable profile package.json reads as nothing declared, so every plugin is skipped and a broken profile looks unmounted",
+        file: "scripts/check-live-links.mjs",
+        find: "        return { dependencies: {}, error: 'the profile package.json is unreadable: ' + file + ' (' + (error instanceof Error ? error.message : String(error)) + ')' };",
+        replace: "        return { dependencies: {}, error: null };",
+        command: ["--test","test/local/live-links.test.mjs"],
+        gate: "an unreadable profile package.json is reported instead of read as empty",
+    },
 ];
 
 /**
