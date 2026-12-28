@@ -4245,15 +4245,6 @@ export const MUTATIONS = [
         gate: "a deflated zip reads back with its bytes intact",
     },
     {
-        id: "client-imports-non-relative-mapped",
-        what: "a bare package specifier is mapped as if it were a bundled module, so the bundle loader resolves a name nobody bundled",
-        file: "bin/build-client.mjs",
-        find: "        if (!specifier.startsWith('.')) continue;",
-        replace: "        if (false) continue;",
-        command: ["--test","test/local/build-client.test.mjs","--test-name-pattern","importsFor maps only relative specifiers"],
-        gate: "importsFor maps only relative specifiers that name a bundled module",
-    },
-    {
         id: "client-imports-unknown-mapped",
         what: "a relative specifier that names no bundled module still enters the table, so the loader is asked for a module that will not be there",
         file: "bin/build-client.mjs",

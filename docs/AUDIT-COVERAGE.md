@@ -4497,3 +4497,11 @@ if (cursor < len && sorted[cursor][0] <= start && sorted[cursor][1] > start)   /
 第三条正是文件里注释写明的取舍：「一个不解析的 bundle 比过期的更糟，因为每个模块检查都还会通过」。
 
 **顺带确认**：`scripts/test-native-local.mjs` 不纳入这条线——它靠 vcvars 与 Windows SDK 探测，属于「需要真实工具链」，不是「依赖写死」。这就与「还没测」区分开了。
+
+### 一条删掉的变异：`client-imports-non-relative-mapped`
+
+想去掉 `importsFor` 里 `if (!specifier.startsWith('.')) continue;` 这道过滤，预期裸包名会进口表。实测 **survived**——而用例里本来就有 `require("react")` 这个反例。
+
+原因与 `coverage-gaps` 那条同类：**两处条件互补**。去掉过滤后 `require("react")` 会算出 `client/react`，然后撞上 `known.has(target)` 为假，照样进不了表。所以单改任一处都不改变结果；只有**同时**去掉过滤与 `known` 检查，表里才会出现 `react`（而单独去掉 `known` 的那条变异已被 `caught`）。
+
+这条防御对当前模块表是冗余的，但留着无害：若将来有人往 `CLIENT_MODULES` 里加一个叫 `client/react` 的模块，它就是唯一挡住误映射的东西。删除变异，结论留在这里。
