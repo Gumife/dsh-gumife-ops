@@ -3409,3 +3409,13 @@ read-files 补两处真正会漏的判定：
 ### 变异
 
 7 条：seq 不再单调 / 活动集上限失效 / 会话缓存不淘汰 / recent 上限忽略 / 允许负耗时 / 配置上限放开 / 嵌套失败计成正常返回。
+
+### 全量结果（2026-12-28）
+
+`caught 390, survived 0, harness-error 0, skipped 0`，无 `unlabeled` 行，`EXIT=0`；`late 23` 未增加。
+
+### 两条被这轮纠正的判断
+
+第一条：嵌套派发失败此前没有断言，`activity-nested-failure-counted-returned` 单跑**存活**——我只写了嵌套成功路径。补上 `isError: true` 的结算后该变异立刻变红。同一个用例里“成功”与“失败”是两件事，只测成功等于默认失败不会发生。
+
+第二条：`resultDetails` 对失败传输给出的是 `unconfirmed` 而不是 `error`。两者含义不同：前者是“不知道它做成了什么”，后者是“它明确失败了”。我第一版断言写成 `error` 跑红，才把这条区分写进用例注释。
