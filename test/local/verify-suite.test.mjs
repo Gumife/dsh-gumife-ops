@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, w
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { LOAD_SENSITIVE, bashCandidateDir, failingSuites, loadSensitiveOnly, main, stampRecord, treeKey } from "../../scripts/verify-suite.mjs";
+import { LOAD_SENSITIVE, bashCandidateDir, failingSuites, loadSensitiveOnly, main, shouldRetrySerially, stampRecord, treeKey } from "../../scripts/verify-suite.mjs";
 
 function fixture() {
     const root = mkdtempSync(join(tmpdir(), "ops-verify-suite-"));
@@ -241,6 +241,20 @@ test('a bash candidate may name the bin directory or bash.exe itself', () => {
 
 // The retry covers a fixed list of names. It held only the two timing suites, so a load-induced
 // EPERM in a suite that spawns bash turned the delivery gate red with nothing to fall back on.
+// The retry re-runs only the load-sensitive suites. If gate identity is left out of the question, a
+// stale test-failure.log (written the last time the suite went red, never deleted on a green run)
+// lets that passing re-run clear a failure from the release gate, and the stamp then records a
+// green over it. Measured 2026-12-28: the condition only asked whether some gate had failed.
+test('a red release gate is never reopened by a serial retry', () => {
+    const loadLog = 'test at test/local/resident-burst.test.mjs:9:3\n--- stderr ---\n';
+    assert.equal(shouldRetrySerially('release', loadLog, true), false, 'release does not race with workers');
+    assert.equal(shouldRetrySerially('rust-tests', loadLog, true), false);
+    assert.equal(shouldRetrySerially('suite', loadLog, true), true, 'the suite gate is the one that races');
+    assert.equal(shouldRetrySerially('suite', 'an ordinary assertion failure', true), false);
+    assert.equal(shouldRetrySerially('suite', loadLog, false), false, 'an injected gate list is not the real one');
+    assert.equal(shouldRetrySerially(undefined, loadLog, true), false);
+});
+
 test("the retry covers the suite that spawns bash, not only the two that time workers", () => {
     assert.equal(loadSensitiveOnly("test at test/local/bash-budget.test.mjs:12:1\n"), true,
         "bash-budget starts a real bash child: under a dozen parallel suites it failed here with EPERM");

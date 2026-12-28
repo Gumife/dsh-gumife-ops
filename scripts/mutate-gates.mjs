@@ -3911,6 +3911,15 @@ export const MUTATIONS = [
         command: ["--test","test/local/verify-suite.test.mjs","--test-name-pattern","the retry reads the suite names node actually prints"],
         gate: "the retry reads the suite names node actually prints",
     },
+    {
+        id: "release-failure-reopened-by-retry",
+        what: "a failing release gate is cleared by a passing re-run of the load-sensitive suites, so a red release reports green and stamps it",
+        file: "scripts/verify-suite.mjs",
+        find: "    if (failedGate !== 'suite') return false;",
+        replace: "    if (false) return false;",
+        command: ["--test","test/local/verify-suite.test.mjs","--test-name-pattern","a red release gate is never reopened by a serial retry"],
+        gate: "a red release gate is never reopened by a serial retry",
+    },
 ];
 
 /**

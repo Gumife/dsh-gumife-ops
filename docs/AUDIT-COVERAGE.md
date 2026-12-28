@@ -4162,3 +4162,25 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 于是把解析抽成导出的 `failingSuites(text)`，加一条**问 node 本人**的用例：临时写一个故意失败的测试文件、跑 `node --test`、把真实输出喂给解析器，断言它能认出文件名，并断言 `loadSensitiveOnly` 对未列名文件返回 `false`。加变异 `retry-log-shape-unreadable`（`test at` → `test in`）。
 
 **过程中撞到一个环境陷阱**：在 `node:test` 的子进程里再 spawn `node --test`，内层会继承 `NODE_TEST_CONTEXT`，退化成「子执行器」——退出码 0、一行失败输出都没有。第一次跑就撞上（`status=0 error=none`），清掉 `NODE_TEST_CONTEXT` 与 `NODE_OPTIONS` 后才恢复为真实的 `1`。这条写进了用例注释：任何嵌套跑 node 测试的地方都会遇到。
+
+## 第 212 轮：一条真能假绿的重试路径
+
+**为什么做**：上一轮核对 `test-local.mjs` 的失败日志时注意到——它只在失败时写 `test-failure.log`，**成功时不删**。而 `verify-suite` 的串行重试正是读这个文件判断「是不是负载问题」。
+
+读 `main` 后确认了一个真实缺陷：
+
+```js
+let failed = runGates(quiet, root, gates);
+if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly(readFailureLog())) {
+    const retried = retryLoadSensitive(quiet, root);   // 只重跑 LOAD_SENSITIVE 三个文件
+    if (retried === 0) { failed = undefined; recovered = true; }
+}
+```
+
+`failed` 记录的是**哪道门失败**（`suite` / `release` / `rust-tests`），但条件只问「有没有门失败」。于是：`suite` 通过、`release` 失败 → `failed = 'release'`；只要 `test-failure.log` 里残留着上一次 suite 的负载敏感失败（成功也不删，所以很可能残留），判定为「是负载」→ 重跑那三个套件通过 → **`failed` 被清空** → 返回 0、写 stamp、门报绿。日志里那句 `the suite gate failed under parallel load` 同时也在撒谎。
+
+修法：把判定抽成导出的 `shouldRetrySerially(failedGate, logText, isDefaultGates)`，要求**失败的必须是 suite 门**；补用例（6 条断言，核心是 `release` + 敏感日志 → `false`）与变异 `release-failure-reopened-by-retry`。
+
+反证：把那行判据改成恒假 → 新用例立刻红（`14 pass / 1 fail`）；还原后 `15 pass`。
+
+**这条的来历值得记**：它不是从代码审查里看出来的，而是从「一个只在失败时写、成功时不删的日志文件」推出来的——**残留数据 + 宽松条件**，两个各自合理的设计凑成了假绿。

@@ -271,7 +271,7 @@ export function main(argv = process.argv.slice(2), options = {}) {
     const gates = options.gates ?? DEFAULT_GATES;
     let failed = runGates(quiet, root, gates);
     let recovered = false;
-    if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly(readFailureLog())) {
+    if (shouldRetrySerially(failed, readFailureLog(), gates === DEFAULT_GATES)) {
         // A suite that fails while a dozen others run beside it is measuring the load, not the code:
         // the timing assertions here start real workers. Re-run one suite at a time to tell the two
         // apart, and say so instead of quietly passing or failing on a coin flip.
@@ -294,6 +294,21 @@ export function main(argv = process.argv.slice(2), options = {}) {
     }
     console.log("suite: all " + String(gates.length) + " gates passed; the stamp records " + computed.key.slice(0, 8) + (recovered ? " (after a serial retry)" : ""));
     return 0;
+}
+
+/**
+ * Whether a red gate may be a load artefact rather than a verdict.
+ *
+ * Only the suite gate can be: it is the one that starts real workers, and the retry only re-runs
+ * the load-sensitive suites. Gate identity therefore has to be part of the question -- without it,
+ * a stale `test-failure.log` (written the last time the suite went red, and never deleted on a
+ * green run) could let a passing re-run of those suites clear a failure from the release gate and
+ * write a green stamp over it (2026-12-28).
+ */
+export function shouldRetrySerially(failedGate, logText, isDefaultGates = false) {
+    if (isDefaultGates !== true) return false;
+    if (failedGate !== 'suite') return false;
+    return loadSensitiveOnly(logText);
 }
 
 /** Re-run just the suites that time workers, one at a time; they are the only ones the retry covers. */
