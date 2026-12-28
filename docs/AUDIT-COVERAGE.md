@@ -3644,3 +3644,23 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 **收回一个上一轮的错误判断**：我曾说 `gc-root-budget-off-by-one` 的 gate 里 `L27` 是"撒谎的行号"（该 check 实际在 95 行）。查证后：`L27` 是**规格条目编号**，同一文件 8 个用例都以 `L27` 开头，与行号无关。它不是错误，不做修改——记在这里，免得下一轮由同一条线索再得出同样错误的结论。
 
 **一次事故**：还原反证时我拿 `return [];` 当锚点，它在文件里出现 3 次，`edit` 当场失败，文件停在变异态；改用 `if (hard.length) / return hard; / return []` 才唯一定位。反证的还原步骤，锚点唯一性要在动手前就确认，不能等失败再补。
+
+## 第 194 轮：detail 指向源码行，而不是消息
+
+**为什么做**：归因的价值全在 detail 那一行——读的人靠它知道是哪句检查、哪条消息。实测发现 `release-provenance` 的 detail 是 `if (!verdict.ok) throw Error(...)`，那是 node 打印异常时回显的**源码行**，不是消息。凡是“未捕获异常”型的门禁都会踩这个：读者看到一行代码，仍不知道哪里错了。
+
+修法用了 node 自己的结构信号：回显行下面紧跟一行 `^` 定位符。于是 `failureLines` 先算出所有 caret 行，把它们和它们上方那行一起剔除，再挑 hard / prose。
+
+- 用例：`file:///…:96` / 源码行 / `^` / `Error: Runtime provenance mismatch: desktop` → 结果只剩最后一行。
+- 反证：去掉剔除逻辑，该用例立刻红（`pass 8 / fail 1`）；还原后 9/9。
+- 真实条目验证：`release-provenance` 的 detail 从源码行变成 `Error: Runtime provenance mismatch: win32-x64 — the receipt was accepted for "0.6.0-local.6", but this package is 0.6.0-local.7…`。
+
+**顺带一条实测清单**：30 条 gate 不是唯一测试名的条目里，25 条的首失败行是硬行（`✖` / `FAIL`），5 条是 prose（`type-drift`、`tool-contracts`、`release-provenance`、`silent-catch`、`client-baseline`）。这 5 条靠 `failureLines` 的第二分支归因，也正是最需要确认 detail 准确的一批。
+
+### 我在这一轮连栽的三个跟头（都记下来，免得重复）
+
+1. **自建复现漏了变异器注入的环境**：只设 `TEMP`，没设 `DSH_HOME` 与 `DSH_OPS_SPAWN_TRACE_MARKER`，于是门禁直接通过（`exit=0`、输出为空）。**空输出应当是“环境不对”的警报**，我却差点把它当成“这些条目靠 prose 归因”的结论。
+2. **`command.slice(1)` 丢掉唯一参数**：这些条目的命令不是 `['--test', …]` 而是 `['test/local/x.mjs']`，切掉第一个元素后等于跑了个空命令（`exit=0`）。正确的 argv 构造就是上一轮抽出来的 `gateArgv`——同一轮内自己写了两遍构造逻辑，第二次写错。
+3. **`String.replace` 把 `$` 当替换模式**：复现时用字符串 replace 施加变异，`replace` 里含 `$&` 之类会被解释成模式，变异未必真的落到文件里。
+
+**判据**：复现单条变异只能用 `node scripts/mutate-gates.mjs --only <id>`。自己拼 env、拼 argv、拼替换，等于每次都在重新实现一遍变异器，而它的三个坑刚好都藏在细节里。
