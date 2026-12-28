@@ -17,7 +17,6 @@ const ROOT = path.resolve(import.meta.dirname, '..', '..');
 /** Files that are dense, uncovered, and *could* be covered -- each one a task, not a verdict. */
 const DEBT = Object.freeze([
     'lib/niubash/runtime.js',
-    'lib/official-tool-hiding.js',
     'lib/presets/ops-ptc/register.js',
     'lib/publication/providers.js',
     'lib/publication/reentry.js',

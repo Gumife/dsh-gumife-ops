@@ -3704,6 +3704,24 @@ export const MUTATIONS = [
         command: ["--test", "test/local/diagnostics-admission.test.mjs"],
         gate: "a host without a tools service is reported as a high, verified finding",
     },
+    {
+        id: "hide-retired-row-still-hides",
+        what: "a retired row keeps hiding official tools, so an operator who removed the row still loses tools without any row to point at",
+        file: "lib/official-tool-hiding.js",
+        find: "    if (retiredLegacyRow(root, 'hide-official'))",
+        replace: "    if (false)",
+        command: ["--test", "test/local/official-tool-hiding.test.mjs"],
+        gate: "a retired row installs no hooks at all, and says why once",
+    },
+    {
+        id: "hide-empty-selection-installs",
+        what: "an empty selection still installs the hooks, so a row that selects nothing still takes over the tool surface",
+        file: "lib/official-tool-hiding.js",
+        find: "    if (!replaceTools.length)",
+        replace: "    if (false)",
+        command: ["--test", "test/local/official-tool-hiding.test.mjs"],
+        gate: "an empty selection installs no hooks even on a live row",
+    },
 ];
 
 /**

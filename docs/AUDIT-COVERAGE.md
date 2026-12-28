@@ -3512,3 +3512,13 @@ read-files 补两处真正会漏的判定：
 深层的检查（缺 systemPrompt、ptcRuntime、候选 executor 不一致）都挂在 `selected` 之后，需要真实 integration 绑定，本文件按“能测的测、测不到的留清单”处理。
 
 加 2 条变异后基线重算把 `diagnostics.js` 标为 covered，于是它在 `DEBT` 里成为“已覆盖”的过期条目——`mutation-naked-accounted` 立刻红，逼我把它移出。**这正是那条棘轮想要的收缩**：先测、再变异、基线跟上、名单缩短，四步缺一都会红。当前 `DEBT` 7 项。
+
+## 第 185 轮：隐藏官方工具的那一行，三条静默错误
+
+`lib/official-tool-hiding.js`（66 判定 / 241 行）决定本插件发布替代工具后，宿主自己的哪些工具要消失。三条错的路径都不报错：已退役的行仍在装钩子、空选择仍在装钩子、选择里混进未审阅的名字。
+
+新增 `test/local/official-tool-hiding.test.mjs`（5 用例）：未配置时不隐藏任何东西；只有审阅过的官方名可被选中（非数组 / `run_code` / 未知键三种拒绝）；退役行**一个钩子都不装**并说明来自哪一行；空选择在活行上也不装；有效选择恰好装一次。
+
+省下夹具成本的关键是 `retired()` 的判据：`DSH_OPS_LEGACY_ROWS=1` 时它对普通对象返回 false，于是假根只需 `inject` 计数与 `logger.warn` 两件东西，就能观察“装没装钩子”。
+
+加 2 条变异后基线把该文件标为 covered，`DEBT` 8 → 6（本轮又与上一轮各缩一项）。
