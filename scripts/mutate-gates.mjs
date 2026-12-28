@@ -3641,6 +3641,33 @@ export const MUTATIONS = [
         command: ['--test', 'test/local/tui-panel-render.test.mjs'],
         gate: "the summary counts unknown effects even when nothing was rejected"
     },
+    {
+        id: "rt-install-availability-platform",
+        what: "installation is offered on a host that cannot run it, so the page shows an action that always fails",
+        file: "lib/settings/runtime-actions.js",
+        find: "const supported = this.options.platform === 'win32' && this.options.arch === 'x64';",
+        replace: "const supported = this.options.platform !== 'win32';",
+        command: ["--test", "test/local/runtime-actions-plan.test.mjs"],
+        gate: "GATE_PLACEHOLDER_1",
+    },
+    {
+        id: "rt-cache-bound-lifted",
+        what: "the preview cache never evicts, so every click keeps another plan alive",
+        file: "lib/settings/runtime-actions.js",
+        find: "        if (this.plans.size >= 16)",
+        replace: "        if (false)",
+        command: ["--test", "test/local/runtime-actions-plan.test.mjs"],
+        gate: "GATE_PLACEHOLDER_2",
+    },
+    {
+        id: "rt-sha-detail-dropped",
+        what: "the preview stops naming the digest it will verify, so the operator cannot check what is being pinned",
+        file: "lib/settings/runtime-actions.js",
+        find: "`Version: ${pin.version}; bytes: ${pin.bytes}; SHA-256: ${pin.sha256}`",
+        replace: "`Version: ${pin.version}; bytes: ${pin.bytes}`",
+        command: ["--test", "test/local/runtime-actions-plan.test.mjs"],
+        gate: "GATE_PLACEHOLDER_3",
+    },
 ];
 
 /**
