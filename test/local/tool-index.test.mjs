@@ -65,7 +65,7 @@ test('a linked document is refused as a link, not as a bad file', () => {
         // Say which half failed: a fixture that never became a link would make the guard look
         // wrong (seen on this machine with a loaded suite, 2026-12-28, cause unknown).
         assert.equal(fs.lstatSync(path.join(home, 'link.json')).isSymbolicLink(), true,
-            'the fixture has to be a link before the guard can be judged');
+            'the fixture has to be a link before the guard can be judged (MSYS bash reports a junction as a plain directory; run from pwsh)');
         assert.throws(() => loadToolIndex({ userFile: 'link.json' }), /symbolic link/u,
             'the link guard fires before the is-a-file guard');
     });

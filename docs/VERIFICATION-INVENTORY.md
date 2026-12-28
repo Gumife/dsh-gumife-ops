@@ -88,6 +88,12 @@
 
 `forbidden.length > 0` 与 `permitted(agent, api)` 决定「哪些 API 能被这个 agent 加载」。目前只有 `bash-selfheal.test.mjs` 之类的**源码形状断言**（`source.includes(...)`），没有任何测试真的调用 `mountPtc` 验证拒绝行为。搭那套 ctx 需要伪造 fibers、`ptcRuntime`、`subprocess` 与 tools 注册，约 200 行，而且假 ctx 自身会成为未测代码——与「宁可记录也不堆假件」一致，本轮不做，记在这里。
 
+## 运行环境的限制（不是代码缺陷）
+
+| 现象 | 事实 | 处理 |
+|---|---|---|
+| `live-links`/`tool-index` 的 junction 用例在整套里红、单跑绿 | 从 **MSYS bash** 启动的 node 上，`fs.symlinkSync(target, path, 'junction')` 之后 `lstatSync().isSymbolicLink()` 返回 **false** 且 `isDirectory` 为 true；同一代码从 **pwsh** 启动返回 true。`.scratch/tmp`、`native/target`、仓库根三处一致（2026-12-28） | 跑测试用 pwsh，并把 Git 的 `usr/bin` 放进 PATH；诊断消息已写明 `run this suite from pwsh, not MSYS bash` |
+
 ## 变异体存活的两种解释，必须分开
 
 一条变异存活不等于「测试太弱」。另一种情况是**等价变异体**：改动的行为与原来完全一致，任何测试都不可能发现它。

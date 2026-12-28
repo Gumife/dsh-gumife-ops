@@ -56,7 +56,10 @@ function tree(t, { deps = {}, link = null, source = true, sourcePackage = true, 
         // error names which half went wrong instead of blaming the code under test.
         const made = fs.lstatSync(moduleDir, { throwIfNoEntry: false });
         if (made === null || !made.isSymbolicLink())
-            throw new Error('the fixture is not a link: ' + JSON.stringify({ moduleDir, sourceDir, tmpdir: os.tmpdir(), isDirectory: made?.isDirectory() ?? null }));
+            // A node started from MSYS bash reports a junction as a plain directory, so this throws
+            // on a healthy tree when the suite is run from that shell (measured 2026-12-28: pwsh says
+            // isSymbolicLink true, MSYS bash says false for the same call). The message names the cure.
+            throw new Error('the fixture is not a link (run this suite from pwsh, not MSYS bash): ' + JSON.stringify({ moduleDir, sourceDir, tmpdir: os.tmpdir(), isDirectory: made?.isDirectory() ?? null }));
     }
     return { workspace, profile };
 }

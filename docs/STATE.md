@@ -28,6 +28,7 @@ As of: 2026-12-27T20:20
 - 新文件先 `git add` 再跑门禁（`check-aux` 用 `git ls-files` 取文件集，未跟踪等于不存在）。
 - 方向选择见 [`docs/下一步方向.md`](下一步方向.md)：每个候选都写判据、代价与验收，只做「收益可证且不引入新不确定」的那条。
 - 台账行数**不手写**：跑 `node ops-coverage/fix-ledgers.mjs --apply`，再补 basis 文字。
+- **跑测试用 pwsh，不从这个 MSYS bash 起 node**：同一段 `fs.symlinkSync(..., 'junction')`，pwsh 下 `isSymbolicLink()` 为 true，MSYS bash 下为 false 且报 `isDirectory`（2026-12-28 三位置对照）。从 bash 跑会让 `live-links`/`tool-index` 变假红；门自己用 pwsh + `gateEnv` 补 bash，所以「门绿而手动跑红」时先怀疑通道。
 - **交付门与变异全量不可并行**：两者都读写同一棵树，同时跑会让门读到被临时改写的源码，`every anchor still occurs exactly once` 会红。串行：先跑完变异，再跑门。
 - 新测试文件要两处登记：`ops-coverage/manifest-aux.csv` 一行 + `docs/AUDIT-COVERAGE.md` 点名。
 - 新门禁必须配变异体；锚点单行 ≤120 字符；一个变异只跑一个测试文件。
@@ -111,7 +112,7 @@ js_lines 39012
 rust_files 191
 rust_lines 52086
 aux_files 411
-aux_lines 44481
+aux_lines 44484
 mutations 478
 mutated_files 144
 test_files 359

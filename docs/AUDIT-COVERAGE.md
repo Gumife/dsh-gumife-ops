@@ -4535,3 +4535,30 @@ if (cursor < len && sorted[cursor][0] <= start && sorted[cursor][1] > start)   /
 修正：在外层断言后补一个 `});`、删掉文件末尾多出的那个闭合，8 个用例全部回到顶层；三条变异立刻全部 `caught`。
 
 **这条的普适版本**：看到 `survived` 先排除「测试没跑」，再谈「等价变异」。否则会删掉一条本来有效的变异，并留下一句错误的“互补条件”解释。
+
+## 第 228 轮：junction 的「偶发红」是通道假红，不是偶发
+
+**为什么做**：`docs/下一步方向.md` 里唯一「建议做」的方向——门里那几个 junction 用例时红时绿，每轮都要先怀疑一次门的结果。
+
+做法按计划执行：`DSH_OPS_KEEP_FIXTURES=1` 连跑整套 5 次（16 核、并发 4），**5/5 全红**，每次 3 条失败，其中两条固定在 `live-links`。保留的 35 个夹具里，链接数量为 **0**：15 个 `lstat` 报 `isDirectory: true`，20 个路径不存在。
+
+失败消息是上一轮新加的诊断断言，它把现场写进了错误里：
+
+```
+the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory","isDirectory":true}
+```
+
+也就是说 junction 建好了，但 `lstatSync().isSymbolicLink()` 说它是普通目录。于是做同一段代码的三通道对照：
+
+| 启动 node 的通道 | `isSymbolicLink()` |
+|---|---|
+| pwsh | **true** |
+| ops_bash（MSYS bash） | **false**，且 `isDirectory: true` |
+
+连仓库根、`.scratch/tmp`、`native/target/gate-env` 三个位置都测了：只要是从 MSYS bash 启动，一律 false；从 pwsh 启动，一律 true。
+
+**结论**：这是通道差异，不是偶发、不是文件系统、也不是测试逻辑错。前几轮几次「门偶发红」（4/4、5/5）全部是我用 `ops_bash` 跑测试造成的假红；门自己用 pwsh 跑，所以一直是绿的——两次观察互相矛盾，原因就在这里。
+
+最终验证：pwsh + Git bash 在 PATH 上跑整套 → `pass 1830 / fail 0`。
+
+处理：把通道写进诊断消息（`run this suite from pwsh, not MSYS bash`），并在 `STATE.md` 的运行纪律与 `VERIFICATION-INVENTORY.md` 里各记一条。**没有**给测试加重试，也没有把断言改成 skip。
