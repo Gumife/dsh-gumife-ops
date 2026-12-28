@@ -3354,4 +3354,8 @@ read-files 补两处真正会漏的判定：
 
 另外三条变异（盘符大小写、盘符根的分隔符、长名去重）在既有测试里就被抓住了，只把 gate 改成实测的用例名。
 
+### 全量结果（2026-12-28）
+
+`caught 377, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行，`late 23 of 377`（未增加），`EXIT=0`。
+
 
