@@ -4138,3 +4138,17 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 补 1 条用例（`recovered` 为 true/false/缺省三态）与变异 `stamp-hides-the-serial-retry`（恒 `false`），单跑 `caught`。
 
 **取舍记在这里**：没有选择「成功时也把 WARNING 转发到交付门输出」。门在每轮末跑，成功时的噪声会被训练成忽略；而需要追这件事的人（排查偶发失败）会去看 stamp 或日志，那里才是他找的地方。
+
+## 第 210 轮：重试名单的「看起来是缺陷」与真缺陷
+
+**为什么做**：担心 `LOAD_SENSITIVE` 落后于代码——某个测试后来开始起真实 worker、却没进名单，于是它在并行负载下偶发失败时**不会被重试**，直接变成红门。
+
+用「文件里有计时断言」筛，得到 3 个：名单内两个（`resident-burst`、`resident-busy-real`）加一个名单外的 `gate-child-env.test.mjs`（`assert.ok(elapsed < 2000)`）。
+
+核实后**不是缺陷**：它用 `fakeChild()` 假子进程、`setTimeout(abort, 50)`、阈值 2000ms——40 倍余量，机器再忙也推不动它。判据因此写细了：**真实 worker + 紧阈值**才算负载敏感，仅有时钟不算。
+
+但同一处查出另一件事：名单是裸字符串，`retryLoadSensitive` 用 `existsSync` 过滤。**文件一改名，名字就成了死名**，重试集合静默缩小；真发生时表现为「偶发红又变回红门」，没人会想到是名单过期。
+
+于是导出 `LOAD_SENSITIVE`、把判据写进注释、加用例（每个名字都还存在，且集合非空）与变异 `retry-set-name-drifts`（把一个名字改成不存在的）。
+
+**这一轮的收获不在名单本身**：两次「怀疑」只有一次成立，而成立的那次与最初的猜测不是同一件事——猜测是「漏加」，实际是「加了的名字会失效」。同类风险还有一处没查：`loadSensitiveOnly` 靠正则从失败日志里认 `test at <file>`，若 node 改变日志格式，它会静默返回 false（永不重试）。

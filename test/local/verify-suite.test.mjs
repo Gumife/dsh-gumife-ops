@@ -2,10 +2,10 @@
 // tree must skip cheaply, and a changed or failing tree must never look green.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { bashCandidateDir, loadSensitiveOnly, main, stampRecord, treeKey } from "../../scripts/verify-suite.mjs";
+import { LOAD_SENSITIVE, bashCandidateDir, loadSensitiveOnly, main, stampRecord, treeKey } from "../../scripts/verify-suite.mjs";
 
 function fixture() {
     const root = mkdtempSync(join(tmpdir(), "ops-verify-suite-"));
@@ -194,6 +194,15 @@ test('a green that only arrived after a serial retry is recorded as such', () =>
     assert.equal(recovered.key, computed.key);
     assert.equal(stampRecord(computed, false).recovered, false);
     assert.equal(stampRecord(computed, undefined).recovered, false, 'an absent flag is the ordinary pass, not a retry');
+});
+
+// A name in the retry set that no longer exists shrank it silently: retryLoadSensitive filters by
+// existsSync, so a rename turns a load-sensitive flake back into a red delivery gate.
+test('every suite named for the serial retry still exists', () => {
+    const root = join(import.meta.dirname, '..', '..');
+    const missing = [...LOAD_SENSITIVE].filter((name) => existsSync(join(root, 'test', 'local', name)) === false);
+    assert.deepEqual(missing, [], 'a renamed suite must be renamed here too');
+    assert.ok(LOAD_SENSITIVE.size > 0, 'an empty retry set means the retry never runs');
 });
 
 test('a bash candidate may name the bin directory or bash.exe itself', () => {

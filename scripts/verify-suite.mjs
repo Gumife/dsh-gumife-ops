@@ -39,7 +39,22 @@ const FAILURE_LOG = join(ROOT, "native", "target", "test-failure.log");
  */
 // bash-budget spawns bash and failed here once with EPERM and a 140 s timeout while the other
 // suites were running; alone it passes in 7 ms. Spawning is the load-sensitive part.
-const LOAD_SENSITIVE = new Set(["resident-burst.test.mjs", "resident-busy-real.test.mjs", "bash-budget.test.mjs"]);
+/**
+ * Suites that fail *under parallel load* rather than because of the code: they start real workers
+ * and assert against tight timing budgets. Being listed buys a serial retry.
+ *
+ * The bar is real work, not merely a clock: `gate-child-env.test.mjs` measures elapsed time too,
+ * but against a fake child and with a 40x margin, so a busy machine cannot move it. Keeping such
+ * a file out is the point -- every added name lengthens every failing run (checked 2026-12-28).
+ *
+ * The names are checked against the tree, because a rename here would silently shrink the retry
+ * set and turn a load-sensitive flake back into a red delivery gate.
+ */
+export const LOAD_SENSITIVE = new Set([
+    "resident-burst.test.mjs",
+    "resident-busy-real.test.mjs",
+    "bash-budget.test.mjs",
+]);
 
 function walk(dir, out) {
     let names;

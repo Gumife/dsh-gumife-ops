@@ -3893,6 +3893,15 @@ export const MUTATIONS = [
         command: ["--test","test/local/verify-suite.test.mjs","--test-name-pattern","a green that only arrived after a serial retry"],
         gate: "a green that only arrived after a serial retry is recorded as such",
     },
+    {
+        id: "retry-set-name-drifts",
+        what: "a renamed suite stays in the retry set as a dead name, so the serial retry silently covers less than it claims",
+        file: "scripts/verify-suite.mjs",
+        find: "    \"bash-budget.test.mjs\",",
+        replace: "    \"bash-budget-renamed.test.mjs\",",
+        command: ["--test","test/local/verify-suite.test.mjs","--test-name-pattern","every suite named for the serial retry still exists"],
+        gate: "every suite named for the serial retry still exists",
+    },
 ];
 
 /**
