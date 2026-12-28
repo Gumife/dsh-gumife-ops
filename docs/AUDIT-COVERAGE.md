@@ -4305,3 +4305,18 @@ if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly(readFai
 2. 用 `a.js` 当文件名时 `unnamed` 恒为空：回退规则会把 basename（`a`）拿去 `includes`，而 `nothing about it` 里有字母 `a`。**单字母文件名会命中任何散文**；真实名字都够长，这个弱点留在注释里。
 
 **顺带修掉一个自己写的无效守卫**：初版 `if (process.argv[1] !== undefined)` 在 `import` 时同样为真，等于没守；改成仓库通用的 `resolve(argv[1]) === resolve(import.meta.url)` 后，`import` 才真的静默。
+
+## 第 217 轮：`check-js-ranges` 的规则本来可测，只是没人测
+
+**为什么做**：上一轮把 `check-js-ranges`、`check-rust` 一并说成「零变异覆盖、需要抽函数」。这轮先精确统计，结论要改一半：
+
+| 文件 | 导出 | 变异 | 测试 |
+|---|---|---|---|
+| `check-js-ranges.mjs` | `checkLedger(root, csvText)`、`countLines`、`HEADER` | 0 | **0** |
+| `check-rust.mjs` | 无 | 0 | 0 |
+
+也就是说 `check-js-ranges` **早就可测**，缺的只是没人测它——与 `check-aux`／`check.mjs` 的「结构不可测」不是同一类问题。`check-rust` 确实还没有导出，需要先抽。
+
+所以这轮只做前者：`test/local/js-range-ledger-rules.test.mjs`，12 条用例 + 3 条变异（441 条）。
+
+**这条门禁里有一个值得单独说的概念**：`unrecorded`——「声称整份读过，却没记录读了哪几行」。它被当成必须拒绝的形态，因为真实的缺口曾经就长这样：状态写着 read，范围一栏什么都没写。用例里给它单开一条，变异也针对它。

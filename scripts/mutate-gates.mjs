@@ -3974,6 +3974,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/lib-manifest-rules.test.mjs","--test-name-pattern","a partial row has to carry a range"],
         gate: "a partial row has to carry a range, and an unread row a reason",
     },
+    {
+        id: "js-ranges-read-coverage-skipped",
+        what: "a read row stops being compared with the lines it claims, so a file can be marked read while a gap hides",
+        file: "ops-coverage/check-js-ranges.mjs",
+        find: "if (!covered.has(i))",
+        replace: "if (false)",
+        command: ["--test","test/local/js-range-ledger-rules.test.mjs","--test-name-pattern","a read row that leaves a line uncovered"],
+        gate: "a read row that leaves a line uncovered says which line",
+    },
+    {
+        id: "js-ranges-partial-range-clamped",
+        what: "a partial range past the end of the file is accepted, so the ledger can claim lines that do not exist",
+        file: "ops-coverage/check-js-ranges.mjs",
+        find: "if (from < 1 || to < from || to > actual)",
+        replace: "if (from < 1 || to < from)",
+        command: ["--test","test/local/js-range-ledger-rules.test.mjs","--test-name-pattern","a partial range outside the file"],
+        gate: "a partial range outside the file is refused instead of clamped",
+    },
+    {
+        id: "js-ranges-unrecorded-accepted",
+        what: "a full read that admits it recorded no range passes, which is the shape that let a real gap hide",
+        file: "ops-coverage/check-js-ranges.mjs",
+        find: "      if (ranges === 'unrecorded') {",
+        replace: "      if (false) {",
+        command: ["--test","test/local/js-range-ledger-rules.test.mjs","--test-name-pattern","a read row that admits it recorded no range"],
+        gate: "a read row that admits it recorded no range is refused",
+    },
 ];
 
 /**
