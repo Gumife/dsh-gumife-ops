@@ -4432,3 +4432,21 @@ if (cursor < len && sorted[cursor][0] <= start && sorted[cursor][1] > start)   /
 三条单跑全部 `caught`，各归因到对应用例（`sync, drift, missing and unrecorded are the only verdicts`、`a hand-edited body is not a match even when the header is intact`、`F58 the host root is the first candidate…`）。
 
 **又踩了一次同一个坑，值得写死**：给 **node** 的路径不能写 MSYS 的 `/e/...`，它在 Windows 上会解析成当前盘根的 `\e\...`，读文件直接失败；而 `rm` 照跑，于是整段没有输出、看起来像“插入了”。这次的第一版就这么静默失败了（`grep` 三个 id 全为 0）。**bash 命令里用 `/e/`，传给 node 的路径一律 `E:/`。**
+
+## 第 224 轮：`check-types` 有测试、没变异
+
+**为什么做**：上一轮盘点的 19 个零变异文件里，`bin/check-types.mjs`（92 行）排得靠前。查下去先纠正一件事：**它已经有测试**（`test/local/type-drift.test.mjs` 六条用例），我上一轮的扫描把 `testRefs` 报成 0，是匹配写法不对。所以这轮不加测试，只补变异。
+
+这道门禁守的是**只在一个方向上会静默腐坏的东西**：`.d.ts` 从不被执行，所以一条被删掉的导出留下的声明不会有任何报错，只有 TypeScript 使用方拿到一个运行时不存在的承诺。注释里记着一次手工清理删掉 655 行——这就是围栏。
+
+三条变异（462 条）：
+
+| 变异 | 破坏的判据 |
+|---|---|
+| `type-drift-sibling-skip-dropped` | 没有对应 `.js` 的声明应当**跳过**，否则每个孤立注解都成了假警报 |
+| `type-drift-interface-counted` | `interface` / `type` 是纯类型、无运行时对应物，算进去会在健康树上报 327 个假命中 |
+| `type-drift-stale-not-reported` | 导出被删而声明留下——这正是它存在的理由，不报就等于没有这道门 |
+
+## 顺带：全量复核
+
+`caught 459, survived 0, harness-error 0`，无 `late`/`unlabeled`，树干净。这是最近两批（`markerCount`、`preset-sync`）合并后第一次全量。

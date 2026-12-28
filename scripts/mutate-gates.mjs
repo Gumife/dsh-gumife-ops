@@ -4163,6 +4163,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/preset-host-root.test.mjs","--test-name-pattern","the host root is the first candidate"],
         gate: "F58 the host root is the first candidate that actually holds the source file",
     },
+    {
+        id: "type-drift-sibling-skip-dropped",
+        what: "a declaration whose runtime module is gone is compared against nothing and reported as stale, so every orphan annotation becomes a false hit",
+        file: "bin/check-types.mjs",
+        find: "        if (!existsSync(runtime))",
+        replace: "        if (false)",
+        command: ["--test","test/local/type-drift.test.mjs","--test-name-pattern","a declaration without a sibling module"],
+        gate: "a declaration without a sibling module is skipped, not reported",
+    },
+    {
+        id: "type-drift-interface-counted",
+        what: "a pure type declaration is treated as a value export, so 327 healthy interfaces read as drift on a clean tree",
+        file: "bin/check-types.mjs",
+        find: "const DECLARATION = /^export\\s+(?:declare\\s+)?(?:async\\s+)?(?:function|class|const|let|var|enum)\\s+([A-Za-z0-9_$]+)/gmu;",
+        replace: "const DECLARATION = /^export\\s+(?:declare\\s+)?(?:async\\s+)?(?:function|class|const|let|var|enum|interface)\\s+([A-Za-z0-9_$]+)/gmu;",
+        command: ["--test","test/local/type-drift.test.mjs","--test-name-pattern","interfaces and type aliases are exempt"],
+        gate: "interfaces and type aliases are exempt: they have no runtime counterpart",
+    },
+    {
+        id: "type-drift-stale-not-reported",
+        what: "a declaration left behind after its export was removed is not reported, which is the exact drift this gate exists for",
+        file: "bin/check-types.mjs",
+        find: "            if (!live.has(name))",
+        replace: "            if (false)",
+        command: ["--test","test/local/type-drift.test.mjs","--test-name-pattern","a declaration left behind"],
+        gate: "a declaration left behind after the export was removed is reported",
+    },
 ];
 
 /**
