@@ -4046,6 +4046,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/coverage-gaps-lines.test.mjs","--test-name-pattern","an empty file has no lines"],
         gate: "an empty file has no lines and no gaps",
     },
+    {
+        id: "fix-ledgers-count-not-corrected",
+        what: "a stale line count is left alone, so the ledgers keep numbers that no longer match the files",
+        file: "ops-coverage/fix-ledgers.mjs",
+        find: "    if (Number(row.count) !== real) {",
+        replace: "    if (false) {",
+        command: ["--test","test/local/ledger-fix-rules.test.mjs","--test-name-pattern","a stale count is corrected in place"],
+        gate: "a stale count is corrected in place, and the basis is not touched here",
+    },
+    {
+        id: "fix-ledgers-partial-overflow-silent",
+        what: "a partial range reaching past the file is no longer reported, so a row that claims lines which do not exist reads as fine",
+        file: "ops-coverage/fix-ledgers.mjs",
+        find: "        if (highest > real) overflow = { highest, real };",
+        replace: "        if (false) overflow = { highest, real };",
+        command: ["--test","test/local/ledger-fix-rules.test.mjs","--test-name-pattern","ranges that reach past the file"],
+        gate: "ranges that reach past the file are reported and left as written",
+    },
+    {
+        id: "fix-ledgers-basis-total-untouched",
+        what: "a read basis keeps stating the old total, so the number a reader sees disagrees with the count in the same row",
+        file: "ops-coverage/fix-ledgers.mjs",
+        find: "            next = next.replace('read all ' + stated[1] + ' lines', 'read all ' + real + ' lines');",
+        replace: "            next = next;",
+        command: ["--test","test/local/ledger-fix-rules.test.mjs","--test-name-pattern","a read basis that states a total"],
+        gate: "a read basis that states a total has that total corrected too",
+    },
 ];
 
 /**
