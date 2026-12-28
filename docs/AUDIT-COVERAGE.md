@@ -3783,3 +3783,19 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 ### 结果
 
 门输出不变（`SKIP: dsh-our-free-model …` + `PASS: 11 checks`），但判定从此可被打红：把三态里的 `skipped` 改为 `failed`、把路径比较改为忽略大小写、把“未声明”分支删掉，都会让测试变红。
+
+### 一条被自己推翻的变异
+
+`live-links-copy-accepted` 原本写成「把 `isSymbolicLink()` 换成 `isDirectory()`，让复制目录被接受」。实测被判 `unlabeled`：首失败行是**另一条**用例（“指向别处”）。原因很具体——Node 对 junction 的 `lstat().isDirectory()` 是 **false**，所以这个改动会把每一条已挂载的插件都判成“不是链接”，复制场景根本没被覆盖到。
+
+换成真正精准的破坏：把路径比较那行改成 `if (false)`，让“指向别处”被接受（插件会静默跑在没人指名的 checkout 上）。改名 `live-links-elsewhere-accepted`。三条变异都补上 `--test-name-pattern` 缩窄——它们最初没有带，于是整个测试文件都跑，归因落到“第一个失败的用例”而不是被标注的那条。
+
+结果是三条都 `caught`，且失败行正是各自标注的用例：
+
+| 变异 | 首失败行 |
+|---|---|
+| `live-links-unmounted-fails` | a plugin the profile does not install is skipped, not failed |
+| `live-links-elsewhere-accepted` | a link pointing at another source is a failure that names both paths |
+| `live-links-unreadable-silent` | an unreadable profile package.json is reported instead of read as empty |
+
+全量复核（2026-12-28）：`caught 421, survived 0, harness-error 0, skipped 0`，输出中 `late` 与 `unlabeled` 两行都不出现。
