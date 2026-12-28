@@ -4262,6 +4262,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/build-client.test.mjs","--test-name-pattern","renderBundle refuses a module body that does not parse"],
         gate: "renderBundle refuses a module body that does not parse",
     },
+    {
+        id: "anchor-empty-counted-once",
+        what: "an empty anchor reports one match, so a caller that trusts the count applies a replacement that cannot land",
+        file: "scripts/anchor-match.mjs",
+        find: "    if (needle === '') return 0;",
+        replace: "    if (needle === '') return 1;",
+        command: ["--test","test/local/anchor-match.test.mjs","--test-name-pattern","an empty anchor matches nothing"],
+        gate: "an empty anchor matches nothing and replaces nothing",
+    },
+    {
+        id: "anchor-end-off-by-one",
+        what: "the matched range ends one character early, so every replacement eats the character before the anchor",
+        file: "scripts/anchor-match.mjs",
+        find: "        const end = haystack.map[at + needle.length - 1] + 1;",
+        replace: "        const end = haystack.map[at + needle.length - 1];",
+        command: ["--test","test/local/anchor-match.test.mjs","--test-name-pattern","two replacements in one text"],
+        gate: "two replacements in one text keep both offsets correct",
+    },
+    {
+        id: "anchor-replaced-in-source-order",
+        what: "replacements are applied forwards, so the second offset is stale and lands inside the text the first one wrote",
+        file: "scripts/anchor-match.mjs",
+        find: "    for (let index = spans.length - 1; index >= 0; index -= 1) {",
+        replace: "    for (let index = 0; index < spans.length; index += 1) {",
+        command: ["--test","test/local/anchor-match.test.mjs","--test-name-pattern","two replacements in one text"],
+        gate: "two replacements in one text keep both offsets correct",
+    },
 ];
 
 /**

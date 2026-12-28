@@ -36,4 +36,20 @@ test('a replacement keeps the surrounding indentation and lands once', () => {
     const { text: out, replaced } = replaceAnchor(text, 'return 1;', 'return 2;');
     assert.equal(replaced, 1);
     assert.equal(out, 'function f() {\n    return 2;\n}\n');
+// An empty anchor would normalise to an empty needle, which matches at every offset. Every
+// mutation in the table is applied through this function, so a match-everywhere bug would
+// rewrite a whole file rather than one anchor.
+test('an empty anchor matches nothing and replaces nothing', () => {
+    assert.equal(countAnchor('abc def', ''), 0);
+    assert.deepEqual(replaceAnchor('abc def', '', 'X'), { text: 'abc def', replaced: 0 });
+    assert.equal(countAnchor('abc', '   '), 0, 'whitespace alone normalises to empty too');
+});
+
+// Two replacements applied in source order would shift the second offset by the length change of
+// the first; the function walks them backwards for that reason.
+test('two replacements in one text keep both offsets correct', () => {
+    const { text, replaced } = replaceAnchor('aa bb aa cc aa', 'aa', 'ZZZ');
+    assert.equal(replaced, 3);
+    assert.equal(text, 'ZZZ bb ZZZ cc ZZZ');
+});
 });
