@@ -3378,7 +3378,7 @@ export const MUTATIONS = [
         find: "if (platform === 'win32' && /^[a-z]:/u.test(key))",
         replace: "if (false)",
         command: ["--test", "test/local/cache-root-key.test.mjs"],
-        gate: "PLACEHOLDER",
+        gate: "a trailing separator and the drive-letter case do not name a different root"
     },
     {
         id: "rgv-drive-root-slash-stripped",
@@ -3387,7 +3387,7 @@ export const MUTATIONS = [
         find: "if (key.length > (platform === 'win32' ? 3 : 1))",
         replace: "if (true)",
         command: ["--test", "test/local/cache-root-key.test.mjs"],
-        gate: "PLACEHOLDER",
+        gate: "a trailing separator and the drive-letter case do not name a different root"
     },
     {
         id: "rgv-reason-foreign-accepted",
@@ -3395,8 +3395,8 @@ export const MUTATIONS = [
         file: "lib/kernel/result-cleanup-registry.js",
         find: "        || value === 'timeout' || value === 'eperm' ? value : 'other';",
         replace: "        || value === 'timeout' || value === 'eperm' ? value : value;",
-        command: ["--test", "test/local/result-storage-registry.test.mjs"],
-        gate: "PLACEHOLDER",
+        command: ["--test", "test/local/result-cleanup-record.test.mjs"],
+        gate: "a reason no reader knows is narrowed instead of passed through"
     },
     {
         id: "rgv-attempts-negative-kept",
@@ -3404,8 +3404,8 @@ export const MUTATIONS = [
         file: "lib/kernel/result-cleanup-registry.js",
         find: "        attempts: Number.isSafeInteger(attempts) && Number(attempts) >= 0 ? Number(attempts) : 0,",
         replace: "        attempts: Number(attempts),",
-        command: ["--test", "test/local/result-storage-registry.test.mjs"],
-        gate: "PLACEHOLDER",
+        command: ["--test", "test/local/result-cleanup-record.test.mjs"],
+        gate: "a count that cannot be a count is replaced, never carried"
     },
     {
         id: "rgv-version-unchecked",
@@ -3413,8 +3413,8 @@ export const MUTATIONS = [
         file: "lib/kernel/result-cleanup-registry.js",
         find: "    if (record.version !== CLEANUP_REGISTRY_VERSION || record.state !== 'pending')",
         replace: "    if (record.state !== 'pending')",
-        command: ["--test", "test/local/result-storage-registry.test.mjs"],
-        gate: "PLACEHOLDER",
+        command: ["--test", "test/local/result-cleanup-record.test.mjs"],
+        gate: "a record from another version or another state is not pending"
     },
     {
         id: "rgv-long-name-duplicated",
@@ -3423,7 +3423,7 @@ export const MUTATIONS = [
         find: "        if (long !== '' && long !== key)",
         replace: "        if (long !== '')",
         command: ["--test", "test/local/cache-root-key.test.mjs"],
-        gate: "PLACEHOLDER",
+        gate: "the recorded spellings of one existing root are all the same directory"
     },
 ];
 
