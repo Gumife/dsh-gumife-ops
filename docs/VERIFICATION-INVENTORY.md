@@ -65,6 +65,8 @@
 
 ### 判定最密且此前零变异的区域
 
+> **判定数 = 文件里 `if (` 出现的次数**，定义只有这一个：`grep -o 'if (' <file> | wc -l`。它可复现，`test/local/mutation-naked-accounted.test.mjs` 里有一条门禁按同一算法重算，所以这列不会随着代码改动悄悄变旧（2026-12-28 修正前，13 行里有 6 行与自己的文件不符，最大偏差 106 对 31）。
+
 | 文件 | `if` | 行数 | 本轮处置 |
 |---|---|---|---|
 | `lib/publication/ptc.js` | 100 | 906 | 见下方已知缺口 |
@@ -129,8 +131,8 @@ node -e "import('./lib/client/row-form.js')"
 
 | 模块 | 判定数 | 阻塞点 |
 |---|---|---|
-| `lib/client/row-form.js` | 67 | 顶层 `import { jsx } from "react/jsx-runtime"` + `useEffect/useMemo/useState` |
-| `lib/client/detail.js` | 81 | 拆分后剩下的 JSX 组件（纯函数已移入 `detail-view.js` 并有测试） |
+| `lib/client/row-form.js` | 6 | 顶层 `import { jsx } from "react/jsx-runtime"` + `useEffect/useMemo/useState` |
+| `lib/client/detail.js` | 10 | 拆分后剩下的 JSX 组件（纯函数已移入 `detail-view.js` 并有测试） |
 
 替代做法与 `detail-view.js` 同法：**把纯逻辑抽到不依赖 react 的文件里再测**。`row-form` 的纯逻辑（`groupsFor`/`bundleGates`/`changedFields`/`executorOps`/`readRowValues`）已经在 `lib/client/row-schema.js`，且 `test/local/row-schema-executor.test.mjs` 覆盖了其中三条判定；剩下的是组件内的 UI 条件（哪些开关置灰、卡片展开态），要测它们就得先有一个 react 运行时——那是本仓库不打算背的成本。
 
@@ -154,8 +156,8 @@ node -e "import('./lib/client/row-form.js')"
 
 | 文件 | 判定 | 为什么不能测 |
 |---|---|---|
-| `lib/publication/native.js` | 86 | 唯一导出 `mountNative` 在核心路径上必须先 `resolveWorker` 再 `acquireSharedFile`，两者都要真实 worker 进程；没有 worker 时函数在 `inject` 之前就 return，`execute` 的 scope 守卫根本走不到。造一个假 worker 就是把被测对象换掉 |
-| `lib/cli/panel.js` | 80 | HTTP 路由与 `reportPath` 全在私有的 `createPanelServer` 里，唯一导出 `commandPanel` 结尾 `await new Promise(() => {})` 永不返回；要测只能导出内部函数，那会改动公开面预算 |
+| `lib/publication/native.js` | 24 | 唯一导出 `mountNative` 在核心路径上必须先 `resolveWorker` 再 `acquireSharedFile`，两者都要真实 worker 进程；没有 worker 时函数在 `inject` 之前就 return，`execute` 的 scope 守卫根本走不到。造一个假 worker 就是把被测对象换掉 |
+| `lib/cli/panel.js` | 22 | HTTP 路由与 `reportPath` 全在私有的 `createPanelServer` 里，唯一导出 `commandPanel` 结尾 `await new Promise(() => {})` 永不返回；要测只能导出内部函数，那会改动公开面预算 |
 
 **这两条连同前面的 JSX 两类，构成一个重要判据：判定密度不是待办清单。** 按密度排序的“待补文件”里，排在前面的往往是入口私有、依赖 react、或需要真实子进程的文件——它们不是没人测，是**在这个仓的成本结构下不该用单测测**。挑目标时要先问三件事：导出面够不够、依赖装不装得上、跑一次是否产生真实副作用；三问有一问答不上，就该进这张表而不是进待办。
 
@@ -163,10 +165,10 @@ node -e "import('./lib/client/row-form.js')"
 
 | 文件 | 判定 | 为什么不能单测 |
 |---|---|---|
-| `scripts/release.mjs` | 56 | `--dry-run` 在早退前已 spawn `bin/native-runtime.mjs check --staged` 校验 166 MB payload 收据，属于集成动作；pre-push 每次都跑它，单测再跑一遍只是重复昂贵子进程 |
+| `scripts/release.mjs` | 25 | `--dry-run` 在早退前已 spawn `bin/native-runtime.mjs check --staged` 校验 166 MB payload 收据，属于集成动作；pre-push 每次都跑它，单测再跑一遍只是重复昂贵子进程 |
 
 ### 第六类：必须真实宿主注册表（2026-12-28 补）
 
 | 文件 | 判定 | 为什么不能单测 |
 |---|---|---|
-| `lib/presets/ops-ptc/register.js` | 106 | 注册路径 `activate` 先 `await settlePendingRestore(registry)`；用桩注册表（含 `register`/`current`/`update`/`snapshot`）调用时，**既不注册也不警告**——实测 50 ms 内无任何输出，说明它停在这步等某个协议完成。要让测试前进，就得复刻宿主注册表的“结算”协议，成本高于被保护行为本身 |
+| `lib/presets/ops-ptc/register.js` | 31 | 注册路径 `activate` 先 `await settlePendingRestore(registry)`；用桩注册表（含 `register`/`current`/`update`/`snapshot`）调用时，**既不注册也不警告**——实测 50 ms 内无任何输出，说明它停在这步等某个协议完成。要让测试前进，就得复刻宿主注册表的“结算”协议，成本高于被保护行为本身 |

@@ -103,3 +103,21 @@ test('a C-level row names something the repository does not already decide', () 
     const moved = fragments.filter((text) => scripts.includes(text));
     assert.deepEqual(moved, [], 'these are decided inside the repository now, so they are not C-level: ' + moved.join(', '));
 });
+// The judgement column is a measurement, not a memory. It has one definition -- the number of
+// `if (` occurrences -- and this gate recomputes it, so a code change cannot leave a stale number
+// ranking a module as the densest one. Before this, six of thirteen rows disagreed with their own
+// file, the worst by a factor of three (2026-12-28).
+test('every judgement count is what the file actually contains', () => {
+    const inventory = fs.readFileSync(path.join(ROOT, 'docs', 'VERIFICATION-INVENTORY.md'), 'utf8');
+    const rows = [...inventory.matchAll(/^\| `((?:lib|bin|scripts)\/[^`]+)` \| (\d+) \|/gmu)]
+        .map((match) => ({ file: match[1], claimed: Number(match[2]) }));
+    assert.ok(rows.length >= 10, 'the density table still exists, saw ' + rows.length);
+    const wrong = rows
+        .map((row) => ({
+            ...row,
+            actual: (fs.readFileSync(path.join(ROOT, row.file), 'utf8').match(/if\s*\(/gu) ?? []).length,
+        }))
+        .filter((row) => row.claimed !== row.actual)
+        .map((row) => row.file + ': says ' + row.claimed + ', has ' + row.actual);
+    assert.deepEqual(wrong, [], 'recount and update the table: ' + wrong.join('; '));
+});
