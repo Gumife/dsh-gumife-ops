@@ -48,9 +48,10 @@ test('cleanup runs before the session is forgotten, and a failure is reported no
 
 test('a wide session does not purge every root at once', async () => {
     const ctx = makeCtx(), owned = session('w1');
-    let active = 0, peak = 0;
+    let active = 0, peak = 0; const purged = [];
     for (let index = 0; index < CLEANUP_CONCURRENCY * 2 + 1; index += 1) {
         registerResultCleanup(ctx, owned, 'k' + index, async () => {
+            purged.push(index);
             active += 1;
             peak = Math.max(peak, active);
             await new Promise((resolve) => setTimeout(resolve, 5));
@@ -59,6 +60,8 @@ test('a wide session does not purge every root at once', async () => {
     }
     await expireResultSession(ctx, owned);
     assert.equal(peak, CLEANUP_CONCURRENCY);
+    assert.equal(purged.length, CLEANUP_CONCURRENCY * 2 + 1, 'every root is purged, not only the first batch');
+    assert.equal(new Set(purged).size, purged.length, 'and none of them twice');
 });
 
 test('a run sees a live signal, and an aborted caller never reaches it', async () => {
