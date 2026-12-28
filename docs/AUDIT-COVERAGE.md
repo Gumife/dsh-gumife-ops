@@ -3480,3 +3480,7 @@ read-files 补两处真正会漏的判定：
 ### 全量结果（2026-12-28）
 
 `caught 404, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行；`late 23 of 404`（本轮三条都不在其中）。
+
+## 第 182 轮：TUI 活动存储的六个上界
+
+`lib/tui/activity.js`（71 判定 / 156 行）已有 `test/local/tui-activity-store.test.mjs`，但零变异：它的配置校验与三重上界（会话数、进行中调用数、最近列表）从未被证明能红。本轮先挂 6 条不触发副作用的变异（未知键放行、上限抬高、零上界放行、序号顺序失效、进行中上界失效、会话上界失效），再按存活情况补断言。
