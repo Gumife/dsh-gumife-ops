@@ -4274,3 +4274,17 @@ if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly(readFai
 反证：把 `return check()` 换成 `return first`，第一条用例立刻红；还原后 18/18。
 
 **教训**：「测不了」多数时候是**依赖直接写在函数体里**造成的，而不是情形真的不可构造。把外部命令、时钟、路径当参数，判据就能被单独驱动——这与文档里「搭假 worker 会换掉被测对象」的判据并不冲突：那里换的是**被测逻辑本身**，这里只是把它的输入交出来。
+
+## 第 218 轮：台账门禁自己也需要守卫
+
+**为什么做**：上一轮的教训是「『测不了』多半只是依赖写死在函数体里」。拿它去照 `ops-coverage/`：15 个脚本约 1000 行，只有 2 个测试文件引用它们，**变异覆盖为零**。四道台账门禁是判断「台账对不对」的尺子，而这些尺子本身没人见过它们失败。
+
+从最短、每轮必跑的那个开始：`ops-coverage/check-aux.mjs`（59 行）。它的规则原先全写在模块顶层，一 `import` 就对着真实仓库执行，所以任何一条规则都无法被单独驱动。
+
+改成 `auxFailures({ files, manifestText, ledgerText, exists, readFile })` 加 `picked()`，`main` 只负责提供真实输入、打印统计与 PASS/FAIL。规则一条没少：header、重复行、未知状态、文件缺失、行数（含「末尾换行不算多一行」「空文件是 0 行」两处易错）、`partial` 的范围与 total、`read` 行必须说明读了多少行、与已跟踪文件的双向比对、清单行必须在本文档被点名。
+
+等价性：改后对真实仓库仍 `PASS`、退出 0；文件缺失时仍非零。
+
+新测试 `test/local/aux-manifest-rules.test.mjs`（9 用例）逐个规则驱动。
+
+**它当场自证了一次**：把新测试登记进 `manifest-aux.csv` 之后，`check-aux` 立刻报 `claimed but not named in the ledger: 1 (test/local/aux-manifest-rules.test.mjs)`——因为那份文件还没在这份文档里被点名。规则在真实数据上证明了自己是活的，这正是抽成函数之后才可能看到的东西。

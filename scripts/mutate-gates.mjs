@@ -3920,6 +3920,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/verify-suite.test.mjs","--test-name-pattern","a red release gate is never reopened by a serial retry"],
         gate: "a red release gate is never reopened by a serial retry",
     },
+    {
+        id: "check-aux-empty-file-is-one-line",
+        what: "an empty file reads as one line, so every ledger row for an empty file is off by one",
+        file: "ops-coverage/check-aux.mjs",
+        find: "const real = text === '' ? 0 : text.split('\\n').length - (text.endsWith('\\n') ? 1 : 0);",
+        replace: "const real = text.split('\\n').length - 1;",
+        command: ["--test","test/local/aux-manifest-rules.test.mjs","--test-name-pattern","a trailing newline is not a line, and a file without one is not shorter"],
+        gate: "a trailing newline is not a line, and a file without one is not shorter",
+    },
+    {
+        id: "check-aux-duplicate-row-kept",
+        what: "a duplicated manifest row goes unreported, so the last one silently wins the line count",
+        file: "ops-coverage/check-aux.mjs",
+        find: "if (rows.has(name)) failures.push('duplicate row: ' + name);",
+        replace: "if (false) failures.push('duplicate row: ' + name);",
+        command: ["--test","test/local/aux-manifest-rules.test.mjs","--test-name-pattern","a duplicate row, an unknown status and a missing file are each reported"],
+        gate: "a duplicate row, an unknown status and a missing file are each reported",
+    },
+    {
+        id: "check-aux-partial-total-ignored",
+        what: "a partial row may name any total, so a range claiming more lines than the file has is accepted",
+        file: "ops-coverage/check-aux.mjs",
+        find: "if (total !== real) failures.push(name + ': range names total ' + total + ', file has ' + real);",
+        replace: "if (false) failures.push(name + ': range names total ' + total + ', file has ' + real);",
+        command: ["--test","test/local/aux-manifest-rules.test.mjs","--test-name-pattern","a partial row has to name a range that fits inside the file"],
+        gate: "a partial row has to name a range that fits inside the file",
+    },
 ];
 
 /**
