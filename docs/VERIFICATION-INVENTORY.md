@@ -72,7 +72,7 @@
 | 文件 | `if` | 行数 | 本轮处置 |
 |---|---|---|---|
 | `lib/publication/ptc.js` | 100 | 905 | 见下方已知缺口 |
-| `lib/client.js` | 83 | — | 生成物，不直接变异（源在 `lib/client/`） |
+| `lib/client.js` | — | — | 生成物，不直接变异（源在 `lib/client/`）。两列都留 `—`：它的 `if (` 数随构建变，写死会每天漂 |
 | `lib/publication/replacements.js` | 79 | 668 | **已补 2 条**：fail-open 与 admission |
 | `lib/bash-ipc.js` | 61 | 805 | 待评估 |
 | `lib/ptc/batching-guidance.js` | 58 | 692 | 待评估 |

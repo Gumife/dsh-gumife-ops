@@ -161,7 +161,10 @@ test('every judgement count is what the file actually contains', () => {
     const wrong = rows
         .map((row) => ({
             ...row,
-            actual: (fs.readFileSync(path.join(ROOT, row.file), 'utf8').match(/if\s*\(/gu) ?? []).length,
+            // The same definition the document publishes, so `grep -o 'if (' | wc -l` reproduces
+            // this gate's answer. The looser /if\s*\(/ counted `if(` too, and on the generated
+            // bundle that difference was two judgements nobody could see (2026-12-28).
+            actual: (fs.readFileSync(path.join(ROOT, row.file), 'utf8').match(/if \(/gu) ?? []).length,
         }))
         .filter((row) => row.claimed !== row.actual)
         .map((row) => row.file + ': says ' + row.claimed + ', has ' + row.actual);
