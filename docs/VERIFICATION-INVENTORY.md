@@ -168,3 +168,9 @@ node -e "import('./lib/client/row-form.js')"
 | 文件 | 判定 | 为什么不能单测 |
 |---|---|---|
 | `scripts/release.mjs` | 56 | `--dry-run` 在早退前已 spawn `bin/native-runtime.mjs check --staged` 校验 166 MB payload 收据，属于集成动作；pre-push 每次都跑它，单测再跑一遍只是重复昂贵子进程 |
+
+### 第六类：必须真实宿主注册表（2026-12-28 补）
+
+| 文件 | 判定 | 为什么不能单测 |
+|---|---|---|
+| `lib/presets/ops-ptc/register.js` | 106 | 注册路径 `activate` 先 `await settlePendingRestore(registry)`；用桩注册表（含 `register`/`current`/`update`/`snapshot`）调用时，**既不注册也不警告**——实测 50 ms 内无任何输出，说明它停在这步等某个协议完成。要让测试前进，就得复刻宿主注册表的“结算”协议，成本高于被保护行为本身 |

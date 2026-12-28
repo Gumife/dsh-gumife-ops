@@ -17,7 +17,6 @@ const MIN_REASON = 16;
 
 /** Dense, uncovered, and coverable: each entry is a task, and the reason says why it still is one. */
 const DEBT = Object.freeze([
-    { file: 'lib/presets/ops-ptc/register.js', why: 'Registers the PTC preset, so a wrong decision changes which tools the model is offered with no error.' },
 ]);
 
 const debtFiles = () => DEBT.map((entry) => entry.file);

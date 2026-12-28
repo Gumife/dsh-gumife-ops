@@ -3579,3 +3579,14 @@ read-files 补两处真正会漏的判定：
 新增 `test/local/niubash-runtime-selection.test.mjs`（4 用例）：只认 `niu.exe` 这个 basename（大小写折叠、与目录无关）、`niu.sh` 与空串不算；准备好的根目录名是 `<DSH_HOME>/dsh-ops/shells/niubash-prepared/<64 hex>`，**hex 由 payload 决定**（两台机同 payload 同名、不同路径）；相对路径被拒时带 `EXECUTOR_UNAVAILABLE:` 前缀、点名 `expected an absolute niu.exe path` 并给出修复命令；不存在的绝对路径报“缺哪个成员”，不是裸 ENOENT。
 
 3 条变异（扩展 basename 判定、根目录不再分域、相对路径放行）均单跑 `caught` 且归因正确。基线标 covered，`DEBT` 2 → 1（只剩 `presets/ops-ptc/register.js`），naked 11 → 10。
+
+## 第 190 轮：`DEBT` 清零
+
+最后一项 `presets/ops-ptc/register.js`（106 判定 / 466 行）实测后同样归入“必须真实宿主”：用桩注册表（`register`/`current`/`update`/`snapshot` 齐全）调用 `registerOpsPtcPreset` 的注入回调，**既不注册也不警告**，50 ms 内无任何输出——它停在 `await settlePendingRestore(registry)` 上等宿主的结算协议。要让测试前进就得复刻那套协议，成本高于被保护行为本身。已记入 `docs/VERIFICATION-INVENTORY.md` 第六类。
+
+于是 `DEBT` 从 8 → 0：
+
+- 已被覆盖并从名单删掉的 8 个：`integration/diagnostics.js`、`official-tool-hiding.js`、`bin/native-runtime.mjs`、`publication/providers.js`、`publication/reentry.js`、`niubash/runtime.js`（另有 `publication/providers.js` 的一条无法归因变异被删）；
+- 被判定为不可测并记入清单的：`cli/panel.js`、`client.js`、`client/detail.js`、`client/row-form.js`、`discovery/controller.js`、`publication/native.js`、`publication/ptc.js`、`scripts/mutate-gates.mjs`、`scripts/release.mjs`、`presets/ops-ptc/register.js`。
+
+naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只能缩”这条从此进不了新条目——**要新增待办，得先想清楚它到底可不可测**。
