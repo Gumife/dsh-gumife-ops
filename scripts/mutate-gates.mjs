@@ -4127,6 +4127,15 @@ export const MUTATIONS = [
         command: ["--test","test/local/suite-temp-rules.test.mjs","--test-name-pattern","the fallback is created"],
         gate: "the fallback is created before it is handed out",
     },
+    {
+        id: "marker-count-loses-word-boundary",
+        what: "the marker count matches the letters inside other words, so the density list fills with files that decide nothing and the baseline no longer describes the tree",
+        file: "ops-coverage/mutation-baseline.mjs",
+        find: "    return (text.match(/\\b(if|throw|catch)\\b|\\|\\||&&|===|!==/g) ?? []).length;",
+        replace: "    return (text.match(/(if|throw|catch)|\\|\\||&&|===|!==/g) ?? []).length;",
+        command: ["--test","test/local/mutation-coverage-ratchet.test.mjs","--test-name-pattern","every dense file either has a mutant"],
+        gate: "every dense file either has a mutant or is a recorded blind spot",
+    },
 ];
 
 /**
