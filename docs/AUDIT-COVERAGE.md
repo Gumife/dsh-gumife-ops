@@ -4056,3 +4056,18 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 **为什么这条值得**：新增第五道门禁时，改两处很自然，漏掉那第三处不会报任何错——因为每个列表**内部**是自洽的。这与前几轮「两份实现分叉」同源，但更隐蔽：不是两份代码不一致，而是三份名单各自都正确。
 
 新增 `test/local/ledger-gate-list.test.mjs`（1 用例，纯文本解析，1.7 ms）。**反证**：把 `check-aux` 从 `pre-commit` 名单里删掉 → 红，报 `the pre-commit hook runs a different set than the files on disk`；还原后绿。
+
+## 第 205 轮：stamp 的 key 少了两样东西
+
+**为什么查它**：`verify-suite.mjs` 用一份 stamp 缓存跳过「没改过的树」，而门与 CI 都依赖它。缓存最危险的地方不是慢，是**在结果已经不同的时候仍然说绿**。它的 key 原本只覆盖 `bin/lib/scripts/test/native` 的路径、大小、mtime。
+
+两样决定结果的东西不在其中：
+
+| 遗漏 | 后果 |
+|---|---|
+| `package.json` / `package-lock.json` | 升级依赖或改一个 script 入口后，仍复用旧结果——而依赖升级正是最该重跑的时刻 |
+| 运行时版本 | 换 Node 大版本后复用旧结果。CI 每次全新 checkout 不受影响，本机升级会假绿一次 |
+
+已把两者纳入 key：manifest 文件按 size/mtime 进 rows，`runtime <process.version>` 作为一行；文件不存在时不参与（没有 lock 文件的仓库 key 形状不变）。
+
+**反证**：删掉 manifest 列表 → 新用例红（9 pass / 1 fail）；删掉 runtime 那行 → 同样红；两处都还原后 10 pass。两条各配一条变异（`stamp-ignores-manifest`、`stamp-ignores-runtime`）。

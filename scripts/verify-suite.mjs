@@ -23,6 +23,13 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TREES = ["bin", "lib", "scripts", "test", "native"];
 /** Build output and dependencies are not inputs; native/target holds the stamp itself. */
 const SKIP = new Set(["node_modules", "target", ".git"]);
+/**
+ * Files outside those trees that still decide how the gates run. They were not part of the key
+ * before 2026-12-28, so bumping a dependency or editing a script entry reused the previous
+ * result -- which is exactly the moment a cached green is least trustworthy. An absent file is
+ * not an input, so a repository without a lock file keeps the same key shape.
+ */
+const MANIFEST_FILES = ["package.json", "package-lock.json"];
 const STAMP = join(ROOT, "native", "target", "verify-suite.stamp.json");
 const FAILURE_LOG = join(ROOT, "native", "target", "test-failure.log");
 /**
@@ -65,13 +72,24 @@ function walk(dir, out) {
     }
 }
 
-/** The key of the current tree: any edit, rename, add or delete changes it. */
-export function treeKey(root = ROOT) {
+/** The key of the current tree: any edit, rename, add or delete changes it, and so does a different runtime. */
+export function treeKey(root = ROOT, { nodeVersion = process.version } = {}) {
     const rows = [];
     for (const tree of TREES) {
         const dir = join(root, tree);
         if (existsSync(dir))
             walk(dir, rows);
+    }
+    // The same tests on a different runtime are not the same result.
+    rows.push("runtime " + nodeVersion);
+    for (const name of MANIFEST_FILES) {
+        try {
+            const stat = statSync(join(root, name));
+            rows.push(name + " " + String(stat.size) + " " + String(stat.mtimeMs));
+        }
+        catch {
+            // An absent manifest is not an input.
+        }
     }
     rows.sort();
     const hash = createHash("sha256");

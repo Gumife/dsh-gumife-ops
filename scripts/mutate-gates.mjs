@@ -3839,6 +3839,24 @@ export const MUTATIONS = [
         command: ["--test","test/local/workspace-hook.test.mjs","--test-name-pattern","a directory at the hook path is not an installed hook"],
         gate: "a directory at the hook path is not an installed hook",
     },
+    {
+        id: "stamp-ignores-manifest",
+        what: "the stamp key ignores package.json, so a dependency bump reuses the previous green",
+        file: "scripts/verify-suite.mjs",
+        find: "const MANIFEST_FILES = [\"package.json\", \"package-lock.json\"];",
+        replace: "const MANIFEST_FILES = [];",
+        command: ["--test","test/local/verify-suite.test.mjs","--test-name-pattern","a changed manifest is a changed tree"],
+        gate: "a changed manifest is a changed tree, and so is a different runtime",
+    },
+    {
+        id: "stamp-ignores-runtime",
+        what: "the stamp key ignores the runtime version, so upgrading node reuses a result produced by the old one",
+        file: "scripts/verify-suite.mjs",
+        find: "    rows.push(\"runtime \" + nodeVersion);",
+        replace: "",
+        command: ["--test","test/local/verify-suite.test.mjs","--test-name-pattern","a changed manifest is a changed tree"],
+        gate: "a changed manifest is a changed tree, and so is a different runtime",
+    },
 ];
 
 /**

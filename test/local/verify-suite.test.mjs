@@ -30,6 +30,34 @@ function quietly(fn) {
 const passing = (calls, name) => ({ name, run: () => { calls.push(name); return 0; } });
 const failing = (calls, name) => ({ name, run: () => { calls.push(name); return 1; } });
 
+// The stamp keyed on bin/lib/scripts/test/native alone, so bumping a dependency or editing a
+// script entry reused the previous result -- and a cached green at exactly that moment is the one
+// nobody questions (2026-12-28).
+test("a changed manifest is a changed tree, and so is a different runtime", () => {
+    const { root } = fixture();
+    try {
+        rmSync(join(root, "package.json"), { force: true });
+        rmSync(join(root, "package-lock.json"), { force: true });
+        const before = treeKey(root).key;
+        const manifest = join(root, "package.json");
+        writeFileSync(manifest, JSON.stringify({ name: "probe", version: "1.0.0" }));
+        utimesSync(manifest, new Date(Date.now() + 2000), new Date(Date.now() + 2000));
+        const withManifest = treeKey(root).key;
+        assert.notEqual(withManifest, before, "a dependency manifest is part of the key");
+        writeFileSync(manifest, JSON.stringify({ name: "probe", version: "2.0.0" }));
+        utimesSync(manifest, new Date(Date.now() + 4000), new Date(Date.now() + 4000));
+        assert.notEqual(treeKey(root).key, withManifest, "editing the manifest changes the key");
+        assert.notEqual(
+            treeKey(root, { nodeVersion: "v0.0.0" }).key,
+            treeKey(root).key,
+            "the same tests on a different runtime are not the same result",
+        );
+    }
+    finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+});
+
 test("the tree key follows content, additions and removals", () => {
     const { root } = fixture();
     try {
