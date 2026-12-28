@@ -1358,7 +1358,7 @@ export interface OpsSdk {
   path?: string;
   /** 1-based line or 16-byte hex row; default 1. Legacy 0 also reads the first unit. */
   offset?: number;
-  /** 1-10000 inclusive. Default 200. */
+  /** 1-10000 inclusive. Default fills the output budget; pass a smaller limit for a shorter page. */
   limit?: number;
   /** Text encoding; only utf-8 is supported. */
   encoding?: "utf-8";
@@ -2123,7 +2123,7 @@ export interface OpsSdk {
     path: string;
     /** Line >=1; default 1. */
     offset?: number;
-    /** 1-10000 inclusive. Default 200. */
+    /** 1-10000 inclusive. Default fills the output budget; pass a smaller limit for a shorter page. */
     limit?: number;
   }[];
 }) => Promise<{

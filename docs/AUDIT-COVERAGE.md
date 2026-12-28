@@ -4597,3 +4597,24 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 **已撤回**（`git revert`）：`resident.js` 回到 274 行，新增的 3 例删除。
 
 **这一轮真正的教训**：反证只能证明「我的测试依赖我的改动」，不能证明「我的改动是对的」。少问了一句——**既有测试里有没有已经表达相反意图的断言**。一个行为若早已有守卫，那么它更可能是想清楚了的结果，而不是遗漏；动手前应先搜测试，再搜代码。
+
+## 第 231 轮：分页的第一页不再是 200 行，而是由输出预算决定
+
+**为什么做**：真实用量（`~/.dsh/dsh-ops/usage.jsonl`，445 条，2026-12-26 至 12-28）显示 `inspect_local_file` 195 次里 61% 返回 `partial`。`partial` 的语义是「完成且有下一页」（`lib/kernel/tool-usage.js:225`），不是失败——但为什么要翻那么多页，值得量一次。
+
+**基线（口径：`lib/` + `docs/` 共 433 个 `.js`/`.mjs`/`.md`，页大小按首次读到的 `nextOffset` 累加）**：
+
+| 上限 | 1 页 | 2 页 | 3 页 | ≥4 页 | 总页数 |
+|---|---|---|---|---|---|
+| 旧：固定 200 行 | 340（79%） | 66 | 14 | 13 | 599 |
+| 新：输出预算主导 | 406（94%） | 22 | 2 | 3 | 491 |
+
+真正的原因是**行数上限先触发，而字节预算几乎没用上**：实测 `inspect_local_file` 的 `outChars` p50=7138、p90=19166、max=31956，没有一个达到 32768 的预算上限——字节预算平均只被用掉 22%。
+
+**改了什么**：`native/crates/ops-files/src/file.rs` 与 `file_many.rs` 里 `limit` 的 serde 默认从 `two_hundred`（固定 200）改为 `output_budget_rows`（10000 行的安全上限），让 worker 的输出预算决定一页装到哪；`truncated_by` 本来就区分 `row-limit` 与 `output-budget`，调用方仍能看出撞的是哪道天花板。`lib/capabilities/file.js` 与 `lib/ptc/sdk.d.ts` 的描述同步改为「Default fills the output budget; pass a smaller limit for a shorter page.」
+
+**估算可信度**：页数由「每行 JSON 编码后的字节」累加到预算决定。用这个模型算出的页数与实测逐个吻合（`lib/client.js` 5/5、`lib/publication/ptc.js` 3/3、`lib/kernel/tool-usage.js` 2/2），因此全量表不是估计值。
+
+**代价与边界**：长行文件受益有限——`lib/client.js` 98 KB / 1513 行，一页只装约 230 行，仍需 5 页；字节预算是硬上限，这是选择「预算主导」的必然结果，不是回归。旧行为里 200 行的确定性也没消失：调用方传 `limit: 200` 得到的仍是 200 行。
+
+**装了什么**：`runtime/win32-x64/dsh-ops-worker.exe` 重建为 sha256 `93d517d0…`，`provenance.json` 的 `sha256`/`staged_at`/`note` 同步；脚本在 receipt 与产物不一致时会拒绝覆盖（`build-native-worker.sh:100` 的那道保护），这次正是它先拦下了旧 receipt。

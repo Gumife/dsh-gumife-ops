@@ -11,7 +11,7 @@ struct ReadRange {
     path: String,
     #[serde(default = "one")]
     offset: usize,
-    #[serde(default = "two_hundred")]
+    #[serde(default = "output_budget_rows")]
     limit: usize,
 }
 const NEXT_ACTION: &str = "Resume remaining files from nextIndex. Follow each file's nextOffset for more lines; for truncatedInLine use that file's hex inspection guidance.";

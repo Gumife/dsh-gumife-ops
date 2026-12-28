@@ -40,7 +40,7 @@ Read bounded UTF-8 text lines or a hex view from path relative to the DSH sessio
 | --- | --- | --- | --- |
 | `path` | string | 否 | File path; relative to session cwd. |
 | `offset` | integer | 否 | 1-based line or 16-byte hex row; default 1. Legacy 0 also reads the first unit. |
-| `limit` | integer | 否 | 1-10000 inclusive. Default 200. |
+| `limit` | integer | 否 | 1-10000 inclusive. Default fills the output budget; pass a smaller limit for a shorter page. |
 | `encoding` | string (utf-8) | 否 | Text encoding; only utf-8 is supported. |
 | `view` | string (text \| hex) | 否 | Text lines (default) or 16-byte hex rows. |
 

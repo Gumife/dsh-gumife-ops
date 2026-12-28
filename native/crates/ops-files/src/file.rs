@@ -31,7 +31,7 @@ struct InspectArgs {
     path: String,
     #[serde(default = "one")]
     offset: usize,
-    #[serde(default = "two_hundred")]
+    #[serde(default = "output_budget_rows")]
     limit: usize,
     #[serde(default = "utf8")]
     encoding: String,
@@ -41,8 +41,15 @@ struct InspectArgs {
 fn one() -> usize {
     1
 }
-fn two_hundred() -> usize {
-    200
+/// Rows to read when the caller names no `limit`.
+///
+/// 200 rows left the 32 KB output budget almost entirely unused: measured calls filled 7 KB at the
+/// median and none reached the cap, so every file over 200 lines was split for no gain. The row cap
+/// still applies -- this is a large value, not `usize::MAX` -- and the worker's output budget cuts
+/// the page, which is the limit the caller can actually reason about. A caller that wants a short
+/// page passes a small `limit`; the default no longer decides that for everyone.
+fn output_budget_rows() -> usize {
+    10_000
 }
 fn one_hundred() -> usize {
     100
