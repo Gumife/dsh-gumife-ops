@@ -95,7 +95,7 @@ As of: 2026-12-27T20:20
 
 ## Next
 
-- 变异覆盖：`lib/` 里多数文件仍是零变异。**总数与目标文件数只写在下方数字块**（`mutations` / `mutated_files`）——这里原先手写的「61 个、21%」已经落后两个文件，正是「别在别处复写数字」那条规矩的现成反例。按判定密度排，最该补的是 `publication/ptc.js`、`client.js`（生成物）、`discovery/controller.js`、`disk/measure.js`、`panel/collect.js`、`panel/fold.js`；前两个已判结构性不可测，其余按后果挑。`cli/niubash-payload.js` 的回收器那半已覆盖（第 132 轮）；它的 tar 读取与清单校验只能经一枚与清单 SHA 相符的归档到达，而清单把归档的 SHA 与字节数钉在源码里，本机无法构造这样的归档——这一半属于**不可达**，不是没测。
+- 变异覆盖：`lib/` 里多数 `.js` 仍是零变异。**哪些算「该补」不在这里手写**——判据是 `ops-coverage/mutation-baseline.mjs` 的 `markerCount`（`if`/`throw`/`catch`/`||`/`&&`/`===`/`!==` 的出现数）达到 50，`node ops-coverage/mutation-baseline.mjs` 直接给出差集，以它输出为准（当前 `lib` 8 个、`scripts` 2 个，全部已有归属：`DEBT` 已清零，其余在 `docs/VERIFICATION-INVENTORY.md` 点名并写明障碍）。**总数与目标文件数只写在下方数字块**（`mutations` / `mutated_files`）。这一段原先手写过两版名单，两版都已过时：先是「61 个、21%」落后两个文件，后来写的「最该补的是 `disk/measure.js`、`panel/collect.js`、`panel/fold.js`」在写下当天就失效——那三个文件现在都在变异表里，而当时真正的候选是按这套 `markerCount` 算出来的另外几个。`cli/niubash-payload.js` 的回收器那半已覆盖（第 132 轮）；它的 tar 读取与清单校验只能经一枚与清单 SHA 相符的归档到达，而清单把归档的 SHA 与字节数钉在源码里，本机无法构造这样的归档——这一半属于**不可达**，不是没测。
 - 已判结构性不可测：`publication/ptc.js`、`discovery/controller.js`（判据在 `docs/VERIFICATION-INVENTORY.md`）。
 - 0.4 运行时：套件已在 0.4.0-rc.1 全绿（1402 项）；面板 remote 未验，需人眼看 UI。
 
