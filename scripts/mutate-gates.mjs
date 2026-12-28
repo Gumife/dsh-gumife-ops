@@ -3033,7 +3033,7 @@ export const MUTATIONS = [
         file: "lib/ptc/tool-index.js",
         find: "if (ids.has(id))",
         replace: "if (false)",
-        command: ['--test', "test/local/tool-index.test.mjs"],
+        command: ['--test', "test/local/tool-index.test.mjs", '--test-name-pattern', "a duplicate id is refused"],
         gate: "a duplicate id is refused",
     },
     {
@@ -3042,7 +3042,7 @@ export const MUTATIONS = [
         file: "lib/ptc/tool-index.js",
         find: "if (!printable(description, 96))",
         replace: "if (false)",
-        command: ['--test', "test/local/tool-index.test.mjs"],
+        command: ['--test', "test/local/tool-index.test.mjs", '--test-name-pattern', "unprintable or overlong text is refused"],
         gate: "unprintable or overlong text is refused",
     },
     {
@@ -3060,7 +3060,7 @@ export const MUTATIONS = [
         file: "lib/ptc/tool-index.js",
         find: "if (!link.isFile() || link.size > MAX_FILE_BYTES)",
         replace: "if (!link.isFile())",
-        command: ['--test', "test/local/tool-index.test.mjs"],
+        command: ['--test', "test/local/tool-index.test.mjs", '--test-name-pattern', "an oversized or non-file document is refused"],
         gate: "an oversized or non-file document is refused",
     },
     {
