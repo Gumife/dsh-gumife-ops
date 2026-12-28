@@ -3336,6 +3336,23 @@ read-files 补两处真正会漏的判定：
 
 其中"写不进 owner 时把锁留下"这条**没进表**：它的锚点 `fs.rmdirSync(lock);` 在文件里出现两次（临界区释放与 operator 恢复各一次），而 `countAnchor` 会归一化空白，于是计数为 2、`mutation-anchors` 直接拦下。我事先用"数 12 个空格"的方式数到 1，是假象——**空白归一化让"缩进不同"不再是区分依据**。
 
+
+## 第 178 轮：结果生命周期只被间接信任过
+
+`lib/kernel/result-lifecycle.js`（50 判定 / 223 行）此前只在 `session-cleanup-concurrency` 里被间接覆盖，三个对外承诺本身没有断言：**一个身份只能有一个活会话**、**清理先于遗忘**、**取消的调用不得进入 worker**。
+
+新增 `test/local/result-lifecycle-session.test.mjs`（96 行 / 6 用例），用 `{ root: {} }` 当 ctx（`rootOf` 接受旧式 `ctx.root`），覆盖：
+
+- 同一对象拿同一 nonce；同 id 的**另一个对象**必须被拒（`Another live session owns this identity`），这正是“重开的会话不得继承别人授权”的落点；
+- `expireResultSession(..., false)` 只关不标过期——关闭期间报 `is closing`，屏障结束后同一对象可重开；默认参数才是“过期且永久”；
+- 清理在遗忘之前跑；抛错的清理把原因写进运维消息（`EBUSY` → `(eperm)`）；
+- 宽会话按 `CLEANUP_CONCURRENCY` 分批，不一次性 fork 全部 purge；
+- 已取消的调用不进 worker（并有正向对照证明同一夹具能进去）；运行中断会传到工作持有的 signal。
+
+### 变异
+
+6 条：过期会话可重开 / 关闭中的会话接受新工作 / 处置不标过期 / 关闭标志被清掉 / 只清首批 / 取消仍进 worker。
+
 ### 全量结果（2026-12-28）
 
 `caught 371, survived 0, harness-error 0, skipped 0`，输出中无 `unlabeled` 行，`late 23 of 371`（本轮 6 条不在 `late` 里，即每条的首个失败行就是被点名的那条）。
