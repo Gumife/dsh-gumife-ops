@@ -82,7 +82,9 @@ jobs:
           }
           exit $code
       # The gates are only worth their output if each one can fail. This breaks the product
-      # on purpose 117 times and requires the named suite to go red for every one. A survivor
+      # on purpose once per entry in `scripts/mutate-gates.mjs` and requires the named suite to go
+      # red for every one -- the count is deliberately not written here: it said 117 while the table
+      # already held 418, and nothing would have noticed. A survivor
       # means an assertion that cannot report, which is exactly how outcome-guidance.test.mjs
       # counted a failure after its own exit and looked green for weeks. It runs here rather
       # than in a job of its own because it needs the same staged payload, and it refuses a

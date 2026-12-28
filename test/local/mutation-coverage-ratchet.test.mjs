@@ -30,6 +30,16 @@ test('the baseline records the scopes and thresholds it was built with', () => {
     assert.ok(Object.keys(baseline.files).length > 0, 'an empty baseline would mean the ratchet has never been run');
 });
 
+
+test('the CI step names no fixed count of mutations', () => {
+    // The step's own prose said "on purpose 117 times" long after the table reached 418: a count
+    // written into a comment is read by nobody and checked by nothing, so it drifts freely. The
+    // step must describe the rule (one break per entry) rather than a number that ages.
+    const ci = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
+    const named = ci.match(/\b\d+ (?:times|mutations)\b/gu) ?? [];
+    assert.deepEqual(named, [], 'a hardcoded count drifts; name the rule instead: ' + named.join(', '));
+});
+
 test('every scope the ratchet knows about is a directory that exists', () => {
     const gone = Object.keys(SCOPES).filter((scope) => !fs.existsSync(path.join(ROOT, scope)));
     assert.deepEqual(gone, [], 'a renamed directory would drop its files out of the ledger silently');
