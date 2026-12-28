@@ -3664,3 +3664,21 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 3. **`String.replace` 把 `$` 当替换模式**：复现时用字符串 replace 施加变异，`replace` 里含 `$&` 之类会被解释成模式，变异未必真的落到文件里。
 
 **判据**：复现单条变异只能用 `node scripts/mutate-gates.mjs --only <id>`。自己拼 env、拼 argv、拼替换，等于每次都在重新实现一遍变异器，而它的三个坑刚好都藏在细节里。
+
+## 第 195 轮：让每条变异只跑它自己那条检查
+
+**为什么做**：全量是每次提交的固定成本，此前一轮要六到十分钟（记录值，非本轮实测），而其中绝大部分时间花在“把整个测试文件跑完”上。缩窄（`--test-name-pattern`）让每条变异只跑被它标注的那个用例，于是归因从“同文件里它也可能失败”变成“就是这条检查”，速度与证据同时变好。
+
+做法：对 `command` 形如 `['--test', <file>]` 且 gate 能在该文件里唯一命中的条目统一加 pattern——368 条；另有 21 条早已缩窄、18 条命令不是 `--test`（`check()` 风格脚本）、11 条 gate 不是测试名（prose 归因），保持原样。
+
+**实测对照**：`caught 418, survived 0, harness-error 0, skipped 0`，`late` 与 `unlabeled` 两行都不出现，**137 秒**。
+
+### 缩窄暴露的一个真坑：gate 以 `-` 开头
+
+`help-flag-rejected` 的 gate 是 `--help prints the usage block and succeeds`（这是个测试标题）。缩窄后它变成 `(unlabeled) exit 9`：node 把 `--test-name-pattern` 的值 `--help …` 当成**另一个选项**来解析，直接报错退出 9。
+
+修法：把转义后的值包成 `(?:…)`。它既让值不再以 `-` 开头，也不改变“子串匹配”的语义。修完后该条归因是 `✖ --help prints the usage block and succeeds`，两条断言钉住这个形状（`(?:needs \(M6\))`、以及“以 `-` 开头必须被包起来”）。
+
+### 一个操作教训
+
+这次提交第一次被 pre-commit 的 `check-aux` 拦下：我给 `asPattern` 加了三行注释、给测试加了断言，两处行数都变了，而台账记的是行数。`fix-ledgers --apply` + 更新 `docs/STATE.md` 的 `aux_lines` 之后才通过。**改被台账跟踪的文件后，先跑 `check-aux` 而不是先提交**，能省一次来回。
