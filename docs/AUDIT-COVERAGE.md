@@ -3852,3 +3852,22 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 **找到的分叉在文案，不在判据**：仓库那份注释仍写着 `a single failure still costs exactly one of the twelve`，而门实际 11 项（5 个已挂载插件 + 3 个 credits 判定 + doctor + hook + repository gates）。上一轮我改掉了 `verify.ps1` 里同一句话，漏了仓库这一份。现已改为不写数字，并把“仓库版是权威、内联版是兜底、对照日期 2026-12-28”写在 `verify.ps1` 的对应段落里。
 
 **顺带暴露的机制事实**：改这行注释让该文件从 74 行变 75 行，门当场报 `ledger says 74 lines, file has 75`，连带 `the brief reports the facts it is trusted for` 与数字块一起红。也就是说，**注释和代码在台账面前同权**——这既是最容易踩的坑，也是台账真正起作用的地方。
+
+## 第 203 轮：hook 的两份实现分叉在一处判据
+
+**为什么做**：`hook` 这一项同样有两份实现——仓库内 `checkHookInstalled()`（可测、可变异）与 `verify.ps1` 的内联副本（只在没有 node 时使用）。上一轮做完了 credits 的逐项对照，这一轮补 hook。
+
+对照结果（2026-12-28）：
+
+| 判据 | 仓库版（改前） | 内联版 | 一致 |
+|---|---|---|---|
+| hook 是否存在 | `existsSync(hook)` —— 存在即可 | `Test-Path -PathType Leaf` —— 必须是文件 | **否** |
+| `core.hooksPath` 是否等于 `.githooks` | `execFileSync` 失败读作 `''`，不等于即失败 | `git config --get` 失败得 `$null`，不等于即失败 | 是 |
+
+分叉的后果：如果 `.githooks/pre-push` 是一个**目录**，内联版报 `pre-push hook is missing`，仓库版却判为合格——同一台机器装不装 node 会得出相反结论，而 git 从不把目录当作 hook 执行，**宽松的那一侧是错的**。
+
+已把仓库版改成要求是文件（`statSync().isFile()`），与内联版对齐；补用例「a directory at the hook path is not an installed hook」，并加一条同名变异。
+
+**反证**：把判据改回“存在即算”，新用例立刻红（`4 pass / 1 fail`）；还原后 `5 pass`。
+
+**一条更一般的判据**：两份实现里若一边宽一边严，判“等价”是不够的，要问**哪一边是对的**。这里答案是 git 的行为，而不是哪份代码更早存在。

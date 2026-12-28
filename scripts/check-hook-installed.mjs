@@ -8,12 +8,15 @@
  * no node; that copy runs only when node is absent.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const HOOK_RELATIVE = '.githooks/pre-push';
 export const HOOKS_PATH = '.githooks';
+
+/** A hook has to be a file: git never runs a directory that sits at that path. */
+const isFile = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
 
 /** What git config --get core.hooksPath answers, with "not a repository" reading as empty. */
 function configuredHooksPath(repo) {
@@ -29,7 +32,7 @@ function configuredHooksPath(repo) {
 export function checkHookInstalled(repo, options = {}) {
     const root = resolve(repo);
     const hook = join(root, options.hookRelative ?? HOOK_RELATIVE);
-    if (!existsSync(hook))
+    if (!isFile(hook))
         return { ok: false, message: 'pre-push hook is missing: ' + hook };
     const expected = options.hooksPath ?? HOOKS_PATH;
     const actual = configuredHooksPath(root);

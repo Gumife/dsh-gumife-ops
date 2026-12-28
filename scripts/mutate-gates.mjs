@@ -3830,6 +3830,15 @@ export const MUTATIONS = [
         command: ["--test","test/local/live-links.test.mjs","--test-name-pattern","a copied directory is refused: a copy stops tracking the source"],
         gate: "a copied directory is refused: a copy stops tracking the source",
     },
+    {
+        id: "hook-directory-counts-as-installed",
+        what: "a directory at the hook path reads as installed, so git silently never runs the hook",
+        file: "scripts/check-hook-installed.mjs",
+        find: "const isFile = (path) => { try { return statSync(path).isFile(); } catch { return false; } };",
+        replace: "const isFile = (path) => { try { statSync(path); return true; } catch { return false; } };",
+        command: ["--test","test/local/workspace-hook.test.mjs","--test-name-pattern","a directory at the hook path is not an installed hook"],
+        gate: "a directory at the hook path is not an installed hook",
+    },
 ];
 
 /**

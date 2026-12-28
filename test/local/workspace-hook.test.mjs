@@ -65,3 +65,17 @@ test('an unset hooks path is inert too, and reads as empty rather than as absent
     }
     finally { rmSync(dir, { recursive: true, force: true }); }
 });
+// verify.ps1 has always required the hook to be a file (-PathType Leaf) while this copy only
+// asked whether the path existed: a directory named pre-push satisfied one and not the other, so
+// the same machine answered differently depending on whether node was on PATH (2026-12-28).
+test('a directory at the hook path is not an installed hook', () => {
+    const dir = repo();
+    try {
+        mkdirSync(join(dir, '.githooks', 'pre-push'), { recursive: true });
+        execFileSync('git', ['-C', dir, 'config', 'core.hooksPath', HOOKS_PATH], { stdio: 'ignore' });
+        const out = checkHookInstalled(dir);
+        assert.equal(out.ok, false, 'git never runs a directory as a hook');
+        assert.match(out.message, /pre-push hook is missing: /u);
+    }
+    finally { rmSync(dir, { recursive: true, force: true }); }
+});
