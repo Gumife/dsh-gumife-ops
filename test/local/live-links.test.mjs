@@ -40,6 +40,14 @@ function tree(t, { deps = {}, link = null, source = true, sourcePackage = true, 
         fs.symlinkSync(other, moduleDir, LINK_TYPE);
     }
     else if (link === 'copy') fs.mkdirSync(moduleDir, { recursive: true });
+    if (link === 'correct' || link === 'wrong') {
+        // The fixture has to be a link before any verdict about links can be judged. This failed
+        // on a loaded suite and passed alone on this machine (2026-12-28, cause unknown), so the
+        // error names which half went wrong instead of blaming the code under test.
+        const made = fs.lstatSync(moduleDir, { throwIfNoEntry: false });
+        if (made === null || !made.isSymbolicLink())
+            throw new Error('the fixture is not a link: ' + JSON.stringify({ moduleDir, sourceDir, tmpdir: os.tmpdir(), isDirectory: made?.isDirectory() ?? null }));
+    }
     return { workspace, profile };
 }
 
