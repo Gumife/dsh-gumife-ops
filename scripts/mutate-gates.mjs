@@ -3853,9 +3853,11 @@ function gitClean() {
     return result.stdout.trim() === '';
 }
 
-function failureLines(output) {
+export function failureLines(output) {
     const lines = output.split('\n').map((row) => row.trim()).filter((row) => row !== '');
-    const hard = lines.filter((row) => /^(✖|not ok|FAIL )/u.test(row));
+    // `✖ failing tests:` is node's summary of the names it already printed above, not a check:
+    // counting it as a failure line let the summary stand in for the first failure.
+    const hard = lines.filter((row) => /^(✖(?! failing tests:)|not ok|FAIL )/u.test(row));
     if (hard.length)
         return hard;
     // A gate that prints a sentence instead of a test name: keep the sentence, drop the passes.
@@ -3866,6 +3868,35 @@ function firstFailureLine(output) {
     // One definition of "the line that failed": the detail and the label must not disagree, and a
     // runner that prints its own FAIL label (not node:test's ✖) has to reach the report too.
     return failureLines(output)[0];
+}
+
+/**
+ * The verdict for one run. Split out of main because this is the thing the script exists to
+ * produce, and it had no test: `late` was computed from it for months while the rule lived only
+ * inside the loop. `labeled` says the named gate text appears among the failing lines; `first` is
+ * the line a reader sees first, and a labelled catch that is not that line is `late`.
+ */
+export function judgeRun({ gate, status, output, wanted }) {
+    const failing = failureLines(output);
+    const first = failing[0];
+    if (status === 0)
+        return { outcome: 'survived', detail: 'the gate passed on broken input', labeled: true, first };
+    if (wanted !== undefined && status !== wanted) {
+        // Some gates exit 2 for "I cannot check this here", which is not a catch: a machine
+        // without the thing being checked would otherwise report a red it never made.
+        return {
+            outcome: 'harness-error',
+            detail: 'the gate exited ' + status + ' instead of ' + wanted + ' (refused to check?)',
+            labeled: true, first,
+        };
+    }
+    const named = typeof gate === 'string' ? failing.find((row) => row.includes(gate)) : undefined;
+    const detail = named ?? first ?? 'exit ' + status;
+    // The label must name the line that failed, not merely text the run printed: `node --test`
+    // lists every test name, so a whole-output search also matches passes.
+    const labeled = typeof gate !== 'string' || gate.trim() === ''
+        || failing.some((line) => line.includes(gate)) || detail.includes(gate);
+    return { outcome: 'caught', detail: labeled ? detail : '(unlabeled) ' + detail, labeled, first };
 }
 
 async function main() {
@@ -3935,34 +3966,12 @@ async function main() {
             }
             if (next !== null) {
                 writeFileSync(file, next);
-                const gate = runCommand(item.command);
-                const wanted = item.exit;
-                if (gate.status === 0) {
-                    detail = 'the gate passed on broken input';
-                }
-                else if (wanted !== undefined && gate.status !== wanted) {
-                    // Some gates use exit 2 for "I cannot check this here", which is not a catch:
-                    // a machine without the thing being checked would otherwise report a red it
-                    // never made. Such an entry names the exit its refusal uses.
-                    outcome = 'harness-error';
-                    detail = 'the gate exited ' + gate.status + ' instead of ' + wanted + ' (refused to check?)';
-                }
-                else {
-                    outcome = 'caught';
-                    // Quote the failing line that names the gate when there is one: a mutation can break
-                    // several checks, and the first of them is not always the one the entry claims.
-                    const failing = failureLines(gate.output);
-                    first = firstFailureLine(gate.output);
-                    detail = (typeof item.gate === 'string' ? failing.find((row) => row.includes(item.gate)) : undefined)
-                        ?? first ?? 'exit ' + gate.status;
-                    // The label must name the line that failed, not merely text that the run printed:
-                    // `node --test` lists every test name, so a whole-output search also matches passes.
-                    labeled = typeof item.gate !== 'string' || item.gate.trim() === ''
-                        || failureLines(gate.output).some((line) => line.includes(item.gate))
-                        || (detail ?? '').includes(item.gate);
-                    if (!labeled)
-                        detail = '(unlabeled) ' + detail;
-                }
+                const run = runCommand(item.command);
+                const verdict = judgeRun({ gate: item.gate, status: run.status, output: run.output, wanted: item.exit });
+                outcome = verdict.outcome;
+                detail = verdict.detail;
+                labeled = verdict.labeled;
+                first = verdict.first;
             }
         }
         finally {
