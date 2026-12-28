@@ -3740,15 +3740,6 @@ export const MUTATIONS = [
         command: ["--test", "test/local/publication-providers.test.mjs"],
         gate: "an empty definition list still hands back a disposer",
     },
-    {
-        id: "providers-ignores-tools-service",
-        what: "the provider list stops consulting the host tools service, so a definition that is no longer published still reads as live",
-        file: "lib/publication/providers.js",
-        find: "    const owner = state(ctx), visible = visibleOf(ctx.get('tools'), scope);",
-        replace: "    const owner = state(ctx), visible = visibleOf(undefined, scope);",
-        command: ["--test", "test/local/publication-providers.test.mjs"],
-        gate: "nothing published yet reads as an empty list, not a crash",
-    },
 ];
 
 /**

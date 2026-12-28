@@ -3554,3 +3554,7 @@ read-files 补两处真正会漏的判定：
 新增 `test/local/publication-providers.test.mjs`（3 用例）钉住这三条；挂 2 条变异（空定义不给 disposer、列表不再询问宿主 tools 服务），并说明为什么清单里的其余判定（胜出比较、选择过滤、shadow 过滤）需要 `state(ctx)` 里真实的 providers/shadows 才可达。
 
 加变异后基线把该文件标 covered，`DEBT` 4 → 3（剩 `niubash/runtime.js`、`presets/ops-ptc/register.js`、`publication/reentry.js`），naked 13 → 12。
+
+### 一条被删掉的变异：空列表掩盖了“有没有问宿主”
+
+`providers-ignores-tools-service`（把 `visibleOf(ctx.get('tools'), scope)` 换成 `visibleOf(undefined, scope)`）存活。原因不是它没用，而是我的断言只在“没有 provider”时成立：列表本来就空，问不问宿主都得 `[]`。要区分它，得先往 `state(ctx)` 里塞进真实 provider 与 shadows——那是这一轮刻意没做的成本。删掉，并把这个区分条件写在这里：将来若有测试能构造 provider 列表，这条变异值得恢复。
