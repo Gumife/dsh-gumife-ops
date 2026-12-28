@@ -4136,6 +4136,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/mutation-coverage-ratchet.test.mjs","--test-name-pattern","every dense file either has a mutant"],
         gate: "every dense file either has a mutant or is a recorded blind spot",
     },
+    {
+        id: "preset-drift-missing-unchecked",
+        what: "a host that ships no preset reads as unrecorded or a match instead of missing, so a blind check looks like a verdict",
+        file: "lib/presets/preset-sync.js",
+        find: "    if (liveSha === null || liveSha === undefined)",
+        replace: "    if (liveSha === null)",
+        command: ["--test","test/local/preset-drift.test.mjs","--test-name-pattern","sync, drift, missing and unrecorded"],
+        gate: "sync, drift, missing and unrecorded are the only verdicts",
+    },
+    {
+        id: "preset-drift-body-edit-hidden",
+        what: "a hand-edited body under an intact header reads as in sync, which is the exact failure derivedDrift exists for",
+        file: "lib/presets/preset-sync.js",
+        find: "    if (presetText === composePresetFile(body, live, upstreamVersion))",
+        replace: "    if (true)",
+        command: ["--test","test/local/preset-drift.test.mjs","--test-name-pattern","a hand-edited body is not a match"],
+        gate: "a hand-edited body is not a match even when the header is intact",
+    },
+    {
+        id: "preset-host-root-first-candidate",
+        what: "the first discovery candidate is taken whether or not it holds the source, so a machine without the host reads as present",
+        file: "lib/presets/preset-sync.js",
+        find: "        if (existsSync(join(root, ...PRESET_SOURCE.split('/'))))",
+        replace: "        if (true)",
+        command: ["--test","test/local/preset-host-root.test.mjs","--test-name-pattern","the host root is the first candidate"],
+        gate: "F58 the host root is the first candidate that actually holds the source file",
+    },
 ];
 
 /**

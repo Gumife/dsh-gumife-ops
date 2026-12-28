@@ -4416,3 +4416,19 @@ if (cursor < len && sorted[cursor][0] <= start && sorted[cursor][1] > start)   /
 这轮先补成本最低的一处：`ops-coverage/mutation-baseline.mjs` 的 `markerCount`——**有测试、零变异**。它是「哪些文件算密」的唯一入口（阈值 50），一旦口径变了，整张待补名单就跟着变。变异去掉词边界（`\b`），让 `if` 匹配进 `notify` 之类的词里；`every dense file either has a mutant or is a recorded blind spot` 当场变红。
 
 **一条操作教训**：跑变异器期间不能在**仓库内**写任何临时文件。我这轮把扫描脚本写成 `.scratch-s.mjs` 放在仓库根，变异器读到的树是脏的，于是直接退出、日志只有一行 `the working tree is dirty`——看起来像「跑完了没输出」。临时文件一律放在仓库外的 `.scratch/`。
+
+## 第 224 轮：预置漂移的两个判定
+
+**为什么做**：上一轮盘点出 19 个零变异文件，其中 `check-preset-drift.mjs`（12 个判定）从没评估过。读下来发现它的判定几乎都在 `lib/presets/preset-sync.js` 里（233 行、15 个判定、**3 个测试文件已引用、零变异**）——脚本本身只是参数解析与退出码的外壳。
+
+所以这轮不给脚本加测试，而是给那个已经有测试的模块加变异：**测试已经写好了，缺的只是证明这些测试会失败**。
+
+| 变异 | 破坏的行为 |
+|---|---|
+| `preset-drift-missing-unchecked` | 宿主里没有预置时（`undefined`）不再报 `missing`，一次盲检被读成 verdict |
+| `preset-drift-body-edit-hidden` | 头部的 sha 完好、正文被手改时读成 `match`——这正是 `derivedDrift` 存在的理由（2026-12-24 真发生过） |
+| `preset-host-root-first-candidate` | 发现候选里第一个被无条件采纳，没有宿主的机器读成有宿主 |
+
+三条单跑全部 `caught`，各归因到对应用例（`sync, drift, missing and unrecorded are the only verdicts`、`a hand-edited body is not a match even when the header is intact`、`F58 the host root is the first candidate…`）。
+
+**又踩了一次同一个坑，值得写死**：给 **node** 的路径不能写 MSYS 的 `/e/...`，它在 Windows 上会解析成当前盘根的 `\e\...`，读文件直接失败；而 `rm` 照跑，于是整段没有输出、看起来像“插入了”。这次的第一版就这么静默失败了（`grep` 三个 id 全为 0）。**bash 命令里用 `/e/`，传给 node 的路径一律 `E:/`。**
