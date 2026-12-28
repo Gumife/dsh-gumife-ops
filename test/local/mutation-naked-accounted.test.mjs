@@ -167,3 +167,20 @@ test('every judgement count is what the file actually contains', () => {
         .map((row) => row.file + ': says ' + row.claimed + ', has ' + row.actual);
     assert.deepEqual(wrong, [], 'recount and update the table: ' + wrong.join('; '));
 });
+
+// The line column was computed with `split('\n')`, which counts the trailing empty string as a row,
+// so five rows were uniformly one too high while the sixth had really drifted by twelve. A column
+// that is one off everywhere looks like a rounding convention and gets believed (2026-12-28).
+test('the density table counts lines the way wc -l does', () => {
+    const inventory = fs.readFileSync(path.join(ROOT, 'docs', 'VERIFICATION-INVENTORY.md'), 'utf8');
+    const rows = [...inventory.matchAll(/^\| `((?:lib|bin|scripts)\/[^`]+)` \| \d+ \| ([^|]+?) \|/gmu)]
+        .map((match) => ({ file: match[1], claimed: match[2].trim() }))
+        // A generated file's length changes with every build, so it is written as a dash.
+        .filter((row) => /^\d+$/u.test(row.claimed));
+    assert.ok(rows.length >= 4, 'the density table still carries line counts, saw ' + rows.length);
+    const wrong = rows
+        .map((row) => ({ ...row, actual: fs.readFileSync(path.join(ROOT, row.file), 'utf8').split('\n').length - 1 }))
+        .filter((row) => Number(row.claimed) !== row.actual)
+        .map((row) => row.file + ': says ' + row.claimed + ', wc -l gives ' + row.actual);
+    assert.deepEqual(wrong, [], 'recount with wc -l: ' + wrong.join('; '));
+});

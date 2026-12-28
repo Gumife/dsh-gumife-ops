@@ -71,12 +71,14 @@
 
 | 文件 | `if` | 行数 | 本轮处置 |
 |---|---|---|---|
-| `lib/publication/ptc.js` | 100 | 906 | 见下方已知缺口 |
-| `lib/client.js` | 83 | 1,501 | 生成物，不直接变异（源在 `lib/client/`） |
-| `lib/publication/replacements.js` | 79 | 669 | **已补 2 条**：fail-open 与 admission |
-| `lib/bash-ipc.js` | 61 | 806 | 待评估 |
-| `lib/ptc/batching-guidance.js` | 58 | 693 | 待评估 |
-| `lib/cli/provision-shells.js` | 57 | 782 | 待评估 |
+| `lib/publication/ptc.js` | 100 | 905 | 见下方已知缺口 |
+| `lib/client.js` | 83 | — | 生成物，不直接变异（源在 `lib/client/`） |
+| `lib/publication/replacements.js` | 79 | 668 | **已补 2 条**：fail-open 与 admission |
+| `lib/bash-ipc.js` | 61 | 805 | 待评估 |
+| `lib/ptc/batching-guidance.js` | 58 | 692 | 待评估 |
+| `lib/cli/provision-shells.js` | 57 | 781 | 待评估 |
+
+**行数 = `wc -l`**（换行符个数）。此列此前按 `split('\n')` 计，把末尾空行也算了一行，于是 5 行整齐地多 1；`lib/client.js` 多 12，因为它是生成物、被重新构建过，所以留 `—` 而不是写一个每天都会变的数。两列都由 `test/local/mutation-naked-accounted.test.mjs` 按同一算法重算（2026-12-28）。
 
 ### 已知缺口：`publication/ptc.js` 的 load_sdk 准入
 
