@@ -3522,3 +3522,13 @@ read-files 补两处真正会漏的判定：
 省下夹具成本的关键是 `retired()` 的判据：`DSH_OPS_LEGACY_ROWS=1` 时它对普通对象返回 false，于是假根只需 `inject` 计数与 `logger.warn` 两件东西，就能观察“装没装钩子”。
 
 加 2 条变异后基线把该文件标为 covered，`DEBT` 8 → 6（本轮又与上一轮各缩一项）。
+
+## 第 186 轮：一个便宜的入口契约，一个被判定为集成动作的脚本
+
+`bin/native-runtime.mjs`（70 判定 / 115 行）大部分逻辑需要 166 MB payload，但**参数契约在读取 payload 之前就生效**：未知动词、以及把 `--staged` 用在 `stage` 上，两者都按名字拒绝。这是从命令行唯一能弄错的部分，此前没有测试。
+
+新增 `test/local/native-runtime-args.test.mjs`（2 用例，两次 spawn 共约 230 ms）：`bogus` 退出非零且报 `Expected stage or check`；`stage --staged` 退出非零、报 `--staged only applies to check`，并说明 `stage always names its targets`。
+
+`scripts/release.mjs`（56 判定）走的是相反结论：它的 `--dry-run` 在早退**之前**就 spawn `native-runtime.mjs check --staged` 去校验 166 MB 收据，属于集成动作，pre-push 每次都跑；单测再跑一遍只是重复昂贵子进程。已记入 `docs/VERIFICATION-INVENTORY.md` 第四类并从 `DEBT` 移出。
+
+`DEBT` 6 → 4（剩 `publication/providers.js`、`publication/reentry.js`、`presets/ops-ptc/register.js`、`niubash/runtime.js`），naked 14 → 13。

@@ -3722,6 +3722,24 @@ export const MUTATIONS = [
         command: ["--test", "test/local/official-tool-hiding.test.mjs"],
         gate: "an empty selection installs no hooks even on a live row",
     },
+    {
+        id: "native-runtime-unknown-verb-accepted",
+        what: "an unknown verb is no longer refused by name, so a mistyped command falls through to a default that does something else",
+        file: "bin/native-runtime.mjs",
+        find: "if (command !== 'stage' && command !== 'check') throw Error('Expected stage or check')",
+        replace: "if (false) throw Error('Expected stage or check')",
+        command: ["--test", "test/local/native-runtime-args.test.mjs"],
+        gate: "an unknown verb is refused by name, before any payload is read",
+    },
+    {
+        id: "native-runtime-scope-flag-ignored",
+        what: "a scope flag on the wrong verb is accepted, so the caller believes it narrowed the target and it did not",
+        file: "bin/native-runtime.mjs",
+        find: "if (values.staged && command !== 'check') throw Error('--staged only applies to check; stage always names its targets')",
+        replace: "if (values.staged) throw Error('--staged is not usable here')",
+        command: ["--test", "test/local/native-runtime-args.test.mjs"],
+        gate: "a scope flag on the wrong verb is refused instead of ignored",
+    },
 ];
 
 /**

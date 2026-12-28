@@ -20,8 +20,6 @@ const DEBT = Object.freeze([
     'lib/presets/ops-ptc/register.js',
     'lib/publication/providers.js',
     'lib/publication/reentry.js',
-    'scripts/release.mjs',
-    'bin/native-runtime.mjs',
 ]);
 
 function nakedFiles() {

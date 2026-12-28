@@ -162,3 +162,9 @@ node -e "import('./lib/client/row-form.js')"
 | `lib/cli/panel.js` | 80 | HTTP 路由与 `reportPath` 全在私有的 `createPanelServer` 里，唯一导出 `commandPanel` 结尾 `await new Promise(() => {})` 永不返回；要测只能导出内部函数，那会改动公开面预算 |
 
 **这两条连同前面的 JSX 两类，构成一个重要判据：判定密度不是待办清单。** 按密度排序的“待补文件”里，排在前面的往往是入口私有、依赖 react、或需要真实子进程的文件——它们不是没人测，是**在这个仓的成本结构下不该用单测测**。挑目标时要先问三件事：导出面够不够、依赖装不装得上、跑一次是否产生真实副作用；三问有一问答不上，就该进这张表而不是进待办。
+
+### 第四类：入口自己就是集成动作
+
+| 文件 | 判定 | 为什么不能单测 |
+|---|---|---|
+| `scripts/release.mjs` | 56 | `--dry-run` 在早退前已 spawn `bin/native-runtime.mjs check --staged` 校验 166 MB payload 收据，属于集成动作；pre-push 每次都跑它，单测再跑一遍只是重复昂贵子进程 |

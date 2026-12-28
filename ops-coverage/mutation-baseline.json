@@ -18,8 +18,7 @@
     "lib/publication/providers.js": 51,
     "lib/publication/ptc.js": 312,
     "lib/publication/reentry.js": 86,
-    "scripts/mutate-gates.mjs": 1028,
-    "scripts/release.mjs": 56,
-    "bin/native-runtime.mjs": 70
+    "scripts/mutate-gates.mjs": 1041,
+    "scripts/release.mjs": 56
   }
 }
