@@ -113,7 +113,10 @@ function withHome(run) {
     try { run(home); }
     finally {
         if (before === undefined) delete process.env.DSH_HOME; else process.env.DSH_HOME = before;
-        fs.rmSync(home, { recursive: true, force: true });
+        // Same reason as the live-links fixture: a link that is reported missing cannot be
+        // inspected after the fact if it is deleted on the way out.
+        if (process.env.DSH_OPS_KEEP_FIXTURES === '1') console.error('kept fixture: ' + home);
+        else fs.rmSync(home, { recursive: true, force: true });
     }
 }
 

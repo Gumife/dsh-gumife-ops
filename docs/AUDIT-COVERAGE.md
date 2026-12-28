@@ -4229,3 +4229,18 @@ if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly(readFai
 - `tool-index.test.mjs` 的链接用例：`symlinkSync` 之后先断言它确实是链接，再断言守卫会拒绝。
 
 这样下次红时，消息直接说明是哪一半——**改变的是可观测性，不是判据**。
+
+## 第 215 轮：让失败现场留得下来
+
+**为什么做**：上一轮查明那两个 junction 用例是偶发失败，但每次失败都走 `t.after` / `finally` 把临时目录删掉——**等于每次都在销毁证据**。没有现场，就只能反复重跑猜运气。
+
+加了环境开关 `DSH_OPS_KEEP_FIXTURES=1`：
+
+| 文件 | 行为 |
+|---|---|
+| `live-links.test.mjs` | `t.after` 在开关下改为 `t.diagnostic('kept fixture: ' + base)`，目录保留 |
+| `tool-index.test.mjs` | `withHome` 的 `finally` 在开关下打印路径，目录保留 |
+
+实测：开关下跑 `live-links` 后 TEMP 里 `dsh-live-links-*` 从 0 变 7，诊断行逐条打印；清理后归 0；不带开关时 29/29 仍绿、目录仍被清。
+
+**为什么不是「失败才保留」**：`node:test` 没有稳定的「本用例已失败」查询；靠 try/catch 或退出码推断，误判时要么漏留现场、要么每轮留一堆垃圾。开关由人显式打开，代价多一步，收益是零误判。

@@ -22,7 +22,17 @@ const PLUGIN = { name: 'dsh-memory', source: 'dsh-memory' };
 
 function tree(t, { deps = {}, link = null, source = true, sourcePackage = true, profileJson = null } = {}) {
     const base = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-live-links-'));
-    t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+    // A fixture that outlives a failure is the only way to inspect a reparse point afterwards.
+    // These same junctions have been reported as "not a link" on a loaded suite and as links when
+    // run alone (2026-12-28, cause unknown); set DSH_OPS_KEEP_FIXTURES=1 and the directory stays.
+    const keep = process.env.DSH_OPS_KEEP_FIXTURES === '1';
+    t.after(() => {
+        if (keep === true) {
+            t.diagnostic('kept fixture: ' + base);
+            return;
+        }
+        fs.rmSync(base, { recursive: true, force: true });
+    });
     const workspace = path.join(base, 'ws');
     const profile = path.join(base, 'profile');
     const sourceDir = path.join(workspace, PLUGIN.source);
