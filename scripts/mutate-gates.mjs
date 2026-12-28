@@ -33,7 +33,7 @@ export const MUTATIONS = [
         file: 'lib/projections/native/render.js',
         find: "retry=${advice.retry}${observed ? `; ${observed}` : ''}.",
         replace: 'retry=${advice.retry}; ${observed}.',
-        command: ['--test', 'test/local/error-notice-shape.test.mjs'],
+        command: ['--test', 'test/local/error-notice-shape.test.mjs', '--test-name-pattern', "an error with no phase and no reason ends the notice cleanly"],
         gate: "an error with no phase and no reason ends the notice cleanly"
     },
     {
@@ -42,7 +42,7 @@ export const MUTATIONS = [
         file: 'lib/execution/files.js',
         find: "from './boundary.js'",
         replace: "from './boundary-gone.js'",
-        command: ['--test', 'test/local/import-resolution.test.mjs'],
+        command: ['--test', 'test/local/import-resolution.test.mjs', '--test-name-pattern', "every relative import and require resolves"],
         gate: 'every relative import and require resolves',
     },
     {
@@ -68,7 +68,7 @@ export const MUTATIONS = [
         file: 'test/fixtures/golden/stat-file.json',
         find: '"lineCount": 3',
         replace: '"lineCount": 4',
-        command: ['--test', 'test/local/golden-surfaces.test.mjs'],
+        command: ['--test', 'test/local/golden-surfaces.test.mjs', '--test-name-pattern', "golden samples match the worker surface"],
         gate: 'golden samples match the worker surface',
         skipOn: "process.platform !== 'win32'",
     },
@@ -78,7 +78,7 @@ export const MUTATIONS = [
         file: 'lib/cli/resident.js',
         find: 'const channels = snapshot?.channels;',
         replace: 'const channels = snapshot.channels;',
-        command: ['--test', 'test/local/state-shape-invariants.test.mjs'],
+        command: ['--test', 'test/local/state-shape-invariants.test.mjs', '--test-name-pattern', "a resident snapshot of any JSON shape renders a report, not a stack trace"],
         gate: 'a resident snapshot of any JSON shape renders a report, not a stack trace',
     },
     {
@@ -87,7 +87,7 @@ export const MUTATIONS = [
         file: 'lib/cli/resident.js',
         find: "const mapped = channels !== null && typeof channels === 'object' && !Array.isArray(channels);",
         replace: 'const mapped = true;',
-        command: ['--test', 'test/local/resident-cli.test.mjs'],
+        command: ['--test', 'test/local/resident-cli.test.mjs', '--test-name-pattern', "a channels field that is not a map names no channels"],
         gate: 'a channels field that is not a map names no channels',
     },
     {
@@ -96,7 +96,7 @@ export const MUTATIONS = [
         file: 'lib/cli/shape.js',
         find: "return Number.isFinite(value) ? String(value) : 'unknown';",
         replace: 'return String(value ?? 0);',
-        command: ['--test', 'test/local/resident-cli.test.mjs'],
+        command: ['--test', 'test/local/resident-cli.test.mjs', '--test-name-pattern', "a counter that is not a number is unknown, not zero"],
         gate: 'a counter that is not a number is unknown, not zero',
     },
     {
@@ -105,7 +105,7 @@ export const MUTATIONS = [
         file: 'lib/cli/smoke.js',
         find: 'if (!Array.isArray(record.steps))',
         replace: 'if (false)',
-        command: ['--test', 'test/local/smoke-cli.test.mjs'],
+        command: ['--test', 'test/local/smoke-cli.test.mjs', '--test-name-pattern', "a record whose steps is not a list is reported instead of crashing"],
         gate: 'a record whose steps is not a list is reported instead of crashing',
     },
     {
@@ -114,7 +114,7 @@ export const MUTATIONS = [
         file: 'bin/dsh-ops.mjs',
         find: "argument === '--help' || argument === '-h'",
         replace: "argument === '--help-disabled' || argument === '-h-disabled'",
-        command: ['--test', 'test/local/cli-help.test.mjs'],
+        command: ['--test', 'test/local/cli-help.test.mjs', '--test-name-pattern', "--help prints the usage block and succeeds"],
         gate: '--help prints the usage block and succeeds',
     },
     {
@@ -123,7 +123,7 @@ export const MUTATIONS = [
         file: 'lib/execution/spill.js',
         find: 'return tokens > SPILL_THRESHOLD_TOKENS;',
         replace: 'return JSON.stringify(value).length > SPILL_THRESHOLD_CHARS;',
-        command: ['--test', 'test/local/read-spill.test.mjs'],
+        command: ['--test', 'test/local/read-spill.test.mjs', '--test-name-pattern', "a non-ASCII receipt is measured as tokens, not as characters"],
         gate: 'a non-ASCII receipt is measured as tokens, not as characters',
     },
     {
@@ -132,7 +132,7 @@ export const MUTATIONS = [
         file: 'lib/execution/host-smoke.js',
         find: '            if (typeof handle.kill === \"function\") {',
         replace: '            if (false) {',
-        command: ['--test', 'test/local/host-smoke.test.mjs'],
+        command: ['--test', 'test/local/host-smoke.test.mjs', '--test-name-pattern', "that is recorded"],
         gate: 'that is recorded',
     },
     {
@@ -141,7 +141,7 @@ export const MUTATIONS = [
         file: 'lib/execution/files.js',
         find: '    if (from.toLowerCase() === to.toLowerCase())',
         replace: '    if (true)',
-        command: ['--test', 'test/local/move-cross-volume.test.mjs'],
+        command: ['--test', 'test/local/move-cross-volume.test.mjs', '--test-name-pattern', "two volumes name both roots"],
         gate: 'two volumes name both roots',
     },
     {
@@ -150,7 +150,7 @@ export const MUTATIONS = [
         file: 'lib/shells/tool.js',
         find: "    if (typeof command !== 'string' || command === '')",
         replace: '    if (true)',
-        command: ['--test', 'test/local/rm-empty-operand.test.mjs'],
+        command: ['--test', 'test/local/rm-empty-operand.test.mjs', '--test-name-pattern', "empty operand is refused"],
         gate: 'empty operand is refused',
     },
     {
@@ -159,7 +159,7 @@ export const MUTATIONS = [
         file: 'lib/cli/resident.js',
         find: '    if (options.stale === true)',
         replace: '    if (false)',
-        command: ['--test', 'test/local/resident-stale-snapshot.test.mjs'],
+        command: ['--test', 'test/local/resident-stale-snapshot.test.mjs', '--test-name-pattern', "marked stale"],
         gate: 'marked stale',
     },
     {
@@ -168,7 +168,7 @@ export const MUTATIONS = [
         file: 'lib/rust.js',
         find: "            tried.push(`${candidate.source}: ${candidate.file} (missing)`);\n            // An explicitly chosen toolchain that is not there is the operator's error, not an\n            // invitation to build with whatever cargo happens to exist next on the list: this\n            // module exists to report the exact toolchain that produced the binary.\n            if (candidate.source === CARGO_ENV)",
         replace: "            tried.push(`${candidate.source}: ${candidate.file} (missing)`);\n            if (false)",
-        command: ['--test', 'test/local/rust-discovery.test.mjs'],
+        command: ['--test', 'test/local/rust-discovery.test.mjs', '--test-name-pattern', "fails instead of falling back"],
         gate: 'fails instead of falling back',
     },
     {
@@ -177,7 +177,7 @@ export const MUTATIONS = [
         file: 'lib/shells/json-digest.js',
         find: '    const prepared = new Map();',
         replace: '    const prepared = new WeakMap();',
-        command: ['--test', 'test/local/json-digest.test.mjs'],
+        command: ['--test', 'test/local/json-digest.test.mjs', '--test-name-pattern', "whatever the token is"],
         gate: 'whatever the token is',
     },
     {
@@ -186,7 +186,7 @@ export const MUTATIONS = [
         file: 'lib/cli/bash-runtime.js',
         find: '    if (options.json === true) {',
         replace: '    if (false) {',
-        command: ['--test', 'test/local/spill-report-cli.test.mjs'],
+        command: ['--test', 'test/local/spill-report-cli.test.mjs', '--test-name-pattern', "degraded, not as an empty ledger"],
         gate: 'degraded, not as an empty ledger',
     },
     {
@@ -195,7 +195,7 @@ export const MUTATIONS = [
         file: 'lib/workspace-preparation.js',
         find: '        return Promise.reject(new Error(`the workspace root ${policy.workspaceRoot} cannot be resolved (${code}); no ACL preparation was attempted`));',
         replace: '        throw new Error(`the workspace root ${policy.workspaceRoot} cannot be resolved (${code}); no ACL preparation was attempted`);',
-        command: ['--test', 'test/local/workspace-preparation.test.mjs'],
+        command: ['--test', 'test/local/workspace-preparation.test.mjs', '--test-name-pattern', "rejects instead of throwing"],
         gate: 'rejects instead of throwing',
     },
     {
@@ -204,7 +204,7 @@ export const MUTATIONS = [
         file: 'lib/shells/spill-ledger.js',
         find: "if (typeof input.path !== 'string' || input.path === '' || !path.isAbsolute(input.path))",
         replace: "if (typeof input.path !== 'string' || input.path === '')",
-        command: ['--test', 'test/local/spill-ledger.test.mjs'],
+        command: ['--test', 'test/local/spill-ledger.test.mjs', '--test-name-pattern', "not an absolute path is ignored"],
         gate: 'not an absolute path is ignored',
     },
     {
@@ -213,7 +213,7 @@ export const MUTATIONS = [
         file: 'lib/shells/spill-retention.js',
         find: "const expired = options.retentionMs === null ? [] : sorted.filter(item => item.mtimeMs < cutoff);",
         replace: "const expired = options.retentionMs === null ? [] : sorted.filter(item => item.mtimeMs <= cutoff);",
-        command: ['--test', 'test/local/spill-retention-sweep.test.mjs'],
+        command: ['--test', 'test/local/spill-retention-sweep.test.mjs', '--test-name-pattern', "exactly the window old is kept"],
         gate: 'exactly the window old is kept',
     },
     {
@@ -222,7 +222,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/tool-usage.js',
         find: '        const failed = !partial && (row.failed === true || !completedRow);',
         replace: '        const failed = row.failed === true || (!partial && !completedRow);',
-        command: ['--test', 'test/local/usage-partial-completion.test.mjs'],
+        command: ['--test', 'test/local/usage-partial-completion.test.mjs', '--test-name-pattern', "read back as partial"],
         gate: 'read back as partial',
     },
     {
@@ -231,7 +231,7 @@ export const MUTATIONS = [
         file: 'bin/dsh-ops.mjs',
         find: "      if (values.json === true) {",
         replace: '      if (false) {',
-        command: ['--test', 'test/local/cli-json-flag.test.mjs'],
+        command: ['--test', 'test/local/cli-json-flag.test.mjs', '--test-name-pattern', "uninstall refuses --json"],
         gate: 'uninstall refuses --json',
     },
     {
@@ -240,7 +240,7 @@ export const MUTATIONS = [
         file: 'lib/cli/uninstall.js',
         find: '        for (const file of files.entries) {',
         replace: '        for (const file of []) {',
-        command: ['--test', 'test/local/uninstall-temp-artefacts.test.mjs'],
+        command: ['--test', 'test/local/uninstall-temp-artefacts.test.mjs', '--test-name-pattern', "are counted, and decoys are not"],
         gate: 'are counted, and decoys are not',
     },
     {
@@ -249,7 +249,7 @@ export const MUTATIONS = [
         file: 'lib/shells/persistent-bash.js',
         find: '    const whole = last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;',
         replace: '    const whole = cut;',
-        command: ['--test', 'test/local/bash-frame-masking.test.mjs'],
+        command: ['--test', 'test/local/bash-frame-masking.test.mjs', '--test-name-pattern', "never inside one"],
         gate: 'never inside one',
     },
     {
@@ -258,7 +258,7 @@ export const MUTATIONS = [
         file: 'lib/shells/persistent-bash.js',
         find: "        .replace(URL_USERINFO, '$1<masked>@')\n        .replace(AUTH_HEADER, '$1<masked>')\n        .replace(SECRET_FLAG, '$1<masked>')\n",
         replace: '',
-        command: ['--test', 'test/local/bash-frame-masking.test.mjs'],
+        command: ['--test', 'test/local/bash-frame-masking.test.mjs', '--test-name-pattern', "every credential shape in a command is masked"],
         gate: 'every credential shape in a command is masked',
     },
     {
@@ -267,7 +267,7 @@ export const MUTATIONS = [
         file: 'lib/shells/persistent-bash.js',
         find: '            traceFrame(seed, answer, Date.now() - startedAt);',
         replace: '            void seed;',
-        command: ['--test', 'test/local/bash-frame-trace.test.mjs'],
+        command: ['--test', 'test/local/bash-frame-trace.test.mjs', '--test-name-pattern', "nothing is recorded until tracing is asked for, and then one line per frame"],
         gate: 'nothing is recorded until tracing is asked for, and then one line per frame',
     },
     {
@@ -276,7 +276,7 @@ export const MUTATIONS = [
         file: 'lib/shells/persistent-bash.js',
         find: 'const keyOf = () => pathKey + "|" + identityOf(binary);',
         replace: 'const keyOf = () => pathKey;',
-        command: ['--test', 'test/local/persistent-bash-binary-identity.test.mjs'],
+        command: ['--test', 'test/local/persistent-bash-binary-identity.test.mjs', '--test-name-pattern', "the same binary file keeps one parent, a changed file starts a new one"],
         gate: 'the same binary file keeps one parent, a changed file starts a new one',
     },
     {
@@ -285,7 +285,7 @@ export const MUTATIONS = [
         file: 'lib/cli/cache-reclaim.js',
         find: 'const expired = age >= SPILL_RETENTION_MS;',
         replace: 'const expired = true;',
-        command: ['--test', 'test/local/spill-reclaim.test.mjs'],
+        command: ['--test', 'test/local/spill-reclaim.test.mjs', '--test-name-pattern', "only a spill past the retention age is reclaimable"],
         gate: 'only a spill past the retention age is reclaimable',
     },
     {
@@ -294,7 +294,7 @@ export const MUTATIONS = [
         file: 'lib/execution/spill.js',
         find: 'const directory = spillDir(sessionId);',
         replace: 'const directory = sessionTempDir(sessionId);',
-        command: ['--test', 'test/local/read-spill.test.mjs'],
+        command: ['--test', 'test/local/read-spill.test.mjs', '--test-name-pattern', "the full value is written once and the receipt keeps a preview"],
         gate: 'the full value is written once and the receipt keeps a preview',
     },
     {
@@ -303,7 +303,7 @@ export const MUTATIONS = [
         file: 'lib/cli/doctor.js',
         find: "export const DOCTOR_SCHEMA = 'dsh-ops/doctor@1';",
         replace: "export const DOCTOR_SCHEMA = 'dsh-ops/doctor@1';\nexport const UNUSED_PROBE = 1;",
-        command: ['--test', 'test/local/public-surface.test.mjs'],
+        command: ['--test', 'test/local/public-surface.test.mjs', '--test-name-pattern', "the lib export surface stays inside its budget"],
         gate: 'the lib export surface stays inside its budget',
     },
     {
@@ -312,7 +312,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/tool-usage.js',
         find: 'const failed = !partial && (row.failed === true || !completedRow);',
         replace: 'const failed = false;',
-        command: ['--test', 'test/local/usage-three-states.test.mjs'],
+        command: ['--test', 'test/local/usage-three-states.test.mjs', '--test-name-pattern', "a paged call is not a failure"],
         gate: 'a paged call is not a failure',
     },
     {
@@ -330,7 +330,7 @@ export const MUTATIONS = [
         file: 'lib/execution/capability-cache.js',
         find: 'bash: entry.bash === true ? true : entry.bash === false ? false : undefined',
         replace: 'bash: entry.bash === true',
-        command: ['--test', 'test/local/capability-cache.test.mjs'],
+        command: ['--test', 'test/local/capability-cache.test.mjs', '--test-name-pattern', "an entry written before a channel existed is re-asked, not read as no"],
         gate: 'an entry written before a channel existed is re-asked, not read as no',
     },
     {
@@ -339,7 +339,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/result-storage.js',
         find: "ctx.logger?.warn?.('dsh-ops: the session result cache grant changed; this call runs without a result cache');",
         replace: "throw new Error('Session cache grant changed');",
-        command: ['--test', 'test/local/result-grant-change.test.mjs'],
+        command: ['--test', 'test/local/result-grant-change.test.mjs', '--test-name-pattern', "a grant that names a different cache root yields no cache instead of throwing"],
         gate: 'a grant that names a different cache root yields no cache instead of throwing',
     },
     {
@@ -348,7 +348,7 @@ export const MUTATIONS = [
         file: 'lib/execution/monitored.js',
         find: "if (!['running', 'stopping'].includes(view?.status))",
         replace: 'if (true)',
-        command: ['--test', 'test/local/batch-job-retention.test.mjs'],
+        command: ['--test', 'test/local/batch-job-retention.test.mjs', '--test-name-pattern', "a batch still running after the bounded wait keeps its record"],
         gate: 'a batch still running after the bounded wait keeps its record',
     },
     {
@@ -357,7 +357,7 @@ export const MUTATIONS = [
         file: 'lib/consumer/identity.js',
         find: "if (entry && entry.meta?.error !== true && typeof entry.value === 'string' && entry.value !== '')",
         replace: 'if (false)',
-        command: ['--test', 'test/local/preset-identity-sources.test.mjs'],
+        command: ['--test', 'test/local/preset-identity-sources.test.mjs', '--test-name-pattern', "a registry that cannot compose falls through to the recorded selection, not the projection"],
         gate: 'a registry that cannot compose falls through to the recorded selection, not the projection',
     },
     {
@@ -375,7 +375,7 @@ export const MUTATIONS = [
         file: 'lib/consumer/identity.js',
         find: '        recordPresetSource(process.env, session.id, source);',
         replace: '        void session.id;',
-        command: ['--test', 'test/local/preset-identity-sources.test.mjs'],
+        command: ['--test', 'test/local/preset-identity-sources.test.mjs', '--test-name-pattern', "the answer is recorded where doctor can read it"],
         gate: 'the answer is recorded where doctor can read it',
     },
     {
@@ -384,7 +384,7 @@ export const MUTATIONS = [
         file: 'lib/publication/deferred.js',
         find: "    return frame === undefined ? text : frame + ' | ' + text;",
         replace: '    return text;',
-        command: ['--test', 'test/local/deferred-teardown.test.mjs'],
+        command: ['--test', 'test/local/deferred-teardown.test.mjs', '--test-name-pattern', "a note names the frame that threw, in front of the message"],
         gate: 'a note names the frame that threw, in front of the message',
     },
     {
@@ -393,7 +393,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/tool-usage.js',
         find: '    return { ...(code === undefined ? {} : { code }), ...(phase === undefined ? {} : { phase }) };',
         replace: '    return {};',
-        command: ['--test', 'test/local/usage-three-states.test.mjs'],
+        command: ['--test', 'test/local/usage-three-states.test.mjs', '--test-name-pattern', "a failed call records the code and phase it died with"],
         gate: 'a failed call records the code and phase it died with',
     },
     {
@@ -402,7 +402,7 @@ export const MUTATIONS = [
         file: 'lib/cli/doctor.js',
         find: "    if (typeof source !== 'string' || source === '' || !Number.isFinite(newest[1]?.at))",
         replace: '    if (false)',
-        command: ['--test', 'test/local/doctor-state-shapes.test.mjs'],
+        command: ['--test', 'test/local/doctor-state-shapes.test.mjs', '--test-name-pattern', "a preset record with no usable source is reported as damage, not as an answer"],
         gate: 'a preset record with no usable source is reported as damage, not as an answer',
     },
     {
@@ -411,7 +411,7 @@ export const MUTATIONS = [
         file: 'lib/cli/doctor.js',
         find: '        if (!Number.isFinite(frames) || !Number.isFinite(fallbacks)) {',
         replace: '        if (false) {',
-        command: ['--test', 'test/local/doctor-state-shapes.test.mjs'],
+        command: ['--test', 'test/local/doctor-state-shapes.test.mjs', '--test-name-pattern', "a resident snapshot with no readable frame count never prints NaN"],
         gate: 'a resident snapshot with no readable frame count never prints NaN',
     },
     {
@@ -420,7 +420,7 @@ export const MUTATIONS = [
         file: 'lib/execution/resident-health.js',
         find: "    return join(dshHome(env), 'dsh-ops', 'resident-health.json');",
         replace: "    return join(dshHome({}), 'dsh-ops', 'resident-health.json');",
-        command: ['--test', 'test/local/resident-health.test.mjs'],
+        command: ['--test', 'test/local/resident-health.test.mjs', '--test-name-pattern', "a test run never writes the operator state directory"],
         gate: 'a test run never writes the operator state directory',
     },
     {
@@ -429,7 +429,7 @@ export const MUTATIONS = [
         file: 'lib/execution/capability-cache.js',
         find: "    return join(stateDirectory(env), 'capabilities.json');",
         replace: "    return join(stateDirectory({}), 'capabilities.json');",
-        command: ['--test', 'test/local/capability-cache.test.mjs'],
+        command: ['--test', 'test/local/capability-cache.test.mjs', '--test-name-pattern', "a run with its own DSH_HOME keeps its capability verdict to itself"],
         gate: 'a run with its own DSH_HOME keeps its capability verdict to itself',
     },
     {
@@ -438,7 +438,7 @@ export const MUTATIONS = [
         file: 'lib/execution/spawn-trace.js',
         find: "    return env.DSH_OPS_SPAWN_TRACE_MARKER || join(stateDirectory(env), 'spawn-trace.on');",
         replace: "    return env.DSH_OPS_SPAWN_TRACE_MARKER || join(stateDirectory({}), 'spawn-trace.on');",
-        command: ['--test', 'test/local/spawn-trace.test.mjs'],
+        command: ['--test', 'test/local/spawn-trace.test.mjs', '--test-name-pattern', "a run with its own DSH_HOME keeps its trace paths to itself"],
         gate: 'a run with its own DSH_HOME keeps its trace paths to itself',
     },
     {
@@ -447,7 +447,7 @@ export const MUTATIONS = [
         file: 'lib/capabilities/file.js',
         find: 'glob filters files as in the grep tool.',
         replace: 'glob filters files as in ops_grep.',
-        command: ['--test', 'test/local/capability-descriptions.test.mjs'],
+        command: ['--test', 'test/local/capability-descriptions.test.mjs', '--test-name-pattern', "no description names another tool by a mode-specific alias"],
         gate: 'no description names another tool by a mode-specific alias',
     },
     {
@@ -456,7 +456,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/outcome.js',
         find: "String(data.detailsRef ?? '').startsWith('ref://')",
         replace: 'true',
-        command: ['--test', 'test/local/outcome-guidance.test.mjs'],
+        command: ['--test', 'test/local/outcome-guidance.test.mjs', '--test-name-pattern', "batch partial with an id this call cannot page says so"],
         gate: 'batch partial with an id this call cannot page says so',
     },
     {
@@ -465,7 +465,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/outcome.js',
         find: "if (!HOISTING_TOOLS.has(tool) || data.path !== undefined || !Array.isArray(data.items) || data.items.length < 2)",
         replace: "if (!HOISTING_TOOLS.has(tool) || !Array.isArray(data.items) || data.items.length < 2)",
-        command: ['--test', 'test/local/item-path-hoist.test.mjs'],
+        command: ['--test', 'test/local/item-path-hoist.test.mjs', '--test-name-pattern', "a one-line page and an envelope that already has a path are left alone"],
         gate: 'a one-line page and an envelope that already has a path are left alone',
     },
     {
@@ -474,7 +474,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/outcome.js',
         find: "if (!HOISTING_TOOLS.has(tool) || data.path !== undefined || !Array.isArray(data.items) || data.items.length < 2)",
         replace: "if (!HOISTING_TOOLS.has(tool) || data.path !== undefined || !Array.isArray(data.items) || data.items.length < 1)",
-        command: ['--test', 'test/local/item-path-hoist.test.mjs'],
+        command: ['--test', 'test/local/item-path-hoist.test.mjs', '--test-name-pattern', "a one-line page and an envelope that already has a path are left alone"],
         gate: 'a one-line page and an envelope that already has a path are left alone',
     },
     {
@@ -483,7 +483,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/outcome.js',
         find: "if (!data.items.every((item) => record(item)?.path === shared))",
         replace: "if (false)",
-        command: ['--test', 'test/local/item-path-hoist.test.mjs'],
+        command: ['--test', 'test/local/item-path-hoist.test.mjs', '--test-name-pattern', "a page whose rows disagree keeps every per-row path"],
         gate: 'a page whose rows disagree keeps every per-row path',
     },
     {
@@ -492,7 +492,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/outcome.js',
         find: "groups[at].matches.push(rest);",
         replace: "groups[at].matches.unshift(rest);",
-        command: ['--test', 'test/local/item-path-hoist.test.mjs'],
+        command: ['--test', 'test/local/item-path-hoist.test.mjs', '--test-name-pattern', "a grep page spread over files groups its matches under one path per file"],
         gate: 'a grep page spread over files groups its matches under one path per file',
     },
     {
@@ -501,7 +501,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/outcome.js',
         find: "const { path: _path, ...rest } = item;",
         replace: "const rest = item;",
-        command: ['--test', 'test/local/item-path-hoist.test.mjs'],
+        command: ['--test', 'test/local/item-path-hoist.test.mjs', '--test-name-pattern', "a grep page spread over files groups its matches under one path per file"],
         gate: 'a grep page spread over files groups its matches under one path per file',
     },
     {
@@ -510,7 +510,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/outcome.js',
         find: "if (!rows.every((item) => record(item) && typeof item.path === 'string' && Number.isSafeInteger(item.line)))",
         replace: "if (!rows.every((item) => record(item) && typeof item.path === 'string'))",
-        command: ['--test', 'test/local/item-path-hoist.test.mjs'],
+        command: ['--test', 'test/local/item-path-hoist.test.mjs', '--test-name-pattern', "a count-mode grep page (path + count rows) is left flat"],
         gate: 'a count-mode grep page (path + count rows) is left flat',
     },
     {
@@ -519,7 +519,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/outcome.js',
         find: "if (!HOISTING_TOOLS.has(tool) || data.path !== undefined || !Array.isArray(data.items) || data.items.length < 2)",
         replace: "if (!HOISTING_TOOLS.has(tool) || data.path !== undefined || data.items.length < 2)",
-        command: ['--test', 'test/local/item-path-hoist.test.mjs'],
+        command: ['--test', 'test/local/item-path-hoist.test.mjs', '--test-name-pattern', "a page without items streams through unchanged"],
         gate: 'a page without items streams through unchanged',
     },
     {
@@ -537,7 +537,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/outcome.js',
         find: "if (!entry.items.every((line) => record(line)?.path === path))",
         replace: "if (false)",
-        command: ['--test', 'test/local/read-files-path-hoist.test.mjs'],
+        command: ['--test', 'test/local/read-files-path-hoist.test.mjs', '--test-name-pattern', "mixed, single-row, or mismatched paths stay as they are"],
         gate: 'mixed, single-row, or mismatched paths stay as they are',
     },
     {
@@ -546,7 +546,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/outcome.js',
         find: "items: entry.items.map(",
         replace: "items: entry.items.slice(",
-        command: ['--test', 'test/local/read-files-path-hoist.test.mjs'],
+        command: ['--test', 'test/local/read-files-path-hoist.test.mjs', '--test-name-pattern', "read_files hoists each file page path onto the file entry"],
         gate: 'read_files hoists each file page path onto the file entry',
     },
     {
@@ -555,7 +555,7 @@ export const MUTATIONS = [
         file: 'lib/shells/program-pause-guard.js',
         find: "if (ch === '$' && code[at + 1] === '{') {",
         replace: "if (false) {",
-        command: ['--test', 'test/local/program-pause.test.mjs'],
+        command: ['--test', 'test/local/program-pause.test.mjs', '--test-name-pattern', "a template interpolation is code, and a regex literal is not"],
         gate: 'a template interpolation is code, and a regex literal is not',
     },
     {
@@ -564,7 +564,7 @@ export const MUTATIONS = [
         file: 'lib/shells/program-pause-guard.js',
         find: "if (char === '/' && exprStart() && regex()) {",
         replace: "if (false) {",
-        command: ['--test', 'test/local/program-pause.test.mjs'],
+        command: ['--test', 'test/local/program-pause.test.mjs', '--test-name-pattern', "a template interpolation is code, and a regex literal is not"],
         gate: 'a template interpolation is code, and a regex literal is not',
     },
     {
@@ -573,7 +573,7 @@ export const MUTATIONS = [
         file: 'lib/shells/execution.js',
         find: "    const binary = text.includes('\\u0000');",
         replace: '    const binary = false;',
-        command: ['--test', 'test/local/bash-output-tail.test.mjs'],
+        command: ['--test', 'test/local/bash-output-tail.test.mjs', '--test-name-pattern', "a cut binary stream keeps its bytes: the flag says it was cut, the text says nothing"],
         gate: 'a cut binary stream keeps its bytes: the flag says it was cut, the text says nothing',
     },
     {
@@ -591,7 +591,7 @@ export const MUTATIONS = [
         file: 'lib/execution/spill.js',
         find: "            ? { nextIndex: PREVIEW_ITEMS, pending: Math.max(0, value.total - PREVIEW_ITEMS) }",
         replace: '            ? {}',
-        command: ['--test', 'test/local/read-spill.test.mjs'],
+        command: ['--test', 'test/local/read-spill.test.mjs', '--test-name-pattern', "a spilled file list resumes from the first file the receipt did not show"],
         gate: 'a spilled file list resumes from the first file the receipt did not show',
     },
     {
@@ -600,7 +600,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/tool-usage.js',
         find: '        const completedRow = planned || row.ok === true || row.status === \'completed\';',
         replace: '        const completedRow = row.ok === true || row.status === \'completed\';',
-        command: ['--test', 'test/local/usage-three-states.test.mjs'],
+        command: ['--test', 'test/local/usage-three-states.test.mjs', '--test-name-pattern', "a planned dry run is a completed call, not a failure"],
         gate: 'a planned dry run is a completed call, not a failure',
     },
     {
@@ -609,7 +609,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/tool-usage.js',
         find: '    const completed = status === \'completed\' || planned;',
         replace: '    const completed = status === \'completed\';',
-        command: ['--test', 'test/local/usage-three-states.test.mjs'],
+        command: ['--test', 'test/local/usage-three-states.test.mjs', '--test-name-pattern', "the verdict for one status lives in one place"],
         gate: 'the verdict for one status lives in one place',
     },
     {
@@ -618,7 +618,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/outcome.js',
         find: "        ? cause : undefined;",
         replace: "        ? cause : data.truncated === true ? 'output-budget' : undefined;",
-        command: ['--test', 'test/local/truncation-cause-honest.test.mjs'],
+        command: ['--test', 'test/local/truncation-cause-honest.test.mjs', '--test-name-pattern', "an unnamed truncation is reported without a cause"],
         gate: 'an unnamed truncation is reported without a cause',
     },
     {
@@ -627,7 +627,7 @@ export const MUTATIONS = [
         file: 'lib/cli/shape.js',
         find: "path === 'resident' ? 'resident' : path === 'parent' ? 'parent'",
         replace: "path === 'resident' ? 'resident' : path === 'parent' ? 'unused'",
-        command: ['--test', 'test/local/resident-cli.test.mjs'],
+        command: ['--test', 'test/local/resident-cli.test.mjs', '--test-name-pattern', "a parent shell is not reported as unused"],
         gate: 'a parent shell is not reported as unused',
     },
     {
@@ -636,7 +636,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/errors.js',
         find: '    TIMEOUT: settled,',
         replace: '    // TIMEOUT removed',
-        command: ['--test', 'test/local/error-codes-listed.test.mjs'],
+        command: ['--test', 'test/local/error-codes-listed.test.mjs', '--test-name-pattern', "every code the code emits is in the published contract"],
         gate: 'every code the code emits is in the published contract',
     },
     {
@@ -645,7 +645,7 @@ export const MUTATIONS = [
         file: 'lib/components/delivery-gate/index.js',
         find: "verdict({ verdict: 'fail', code: result.code, digest: seen.digest, scope: seen.scope, rounds, steered: true, durationMs: millis(result.seconds) });",
         replace: "verdict({ verdict: 'fail', code: result.code, digest: seen.digest, scope: seen.scope, rounds, steered: true });",
-        command: ['--test', 'test/local/gate-verdict-log.test.mjs'],
+        command: ['--test', 'test/local/gate-verdict-log.test.mjs', '--test-name-pattern', "a failure that is steered and one whose budget is spent are distinguishable"],
         gate: 'a failure that is steered and one whose budget is spent are distinguishable',
     },
     {
@@ -654,7 +654,7 @@ export const MUTATIONS = [
         file: 'lib/disk/status.js',
         find: '    if (skippedRows.length > 0) {',
         replace: '    if (false) {',
-        command: ['--test', 'test/local/disk-status-render.test.mjs'],
+        command: ['--test', 'test/local/disk-status-render.test.mjs', '--test-name-pattern', "entries the walk passed over are named with the reasons it recorded"],
         gate: 'entries the walk passed over are named with the reasons it recorded',
     },
     {
@@ -663,7 +663,7 @@ export const MUTATIONS = [
         file: 'lib/cli/doctor.js',
         find: 'Number(row?.skippedCount ?? 0) > 0).length',
         replace: 'false).length',
-        command: ['--test', 'test/local/doctor-disk-lower-bound.test.mjs'],
+        command: ['--test', 'test/local/doctor-disk-lower-bound.test.mjs', '--test-name-pattern', "a row that skipped entries without hitting the cap is also a lower bound"],
         gate: 'a row that skipped entries without hitting the cap is also a lower bound',
     },
     {
@@ -672,7 +672,7 @@ export const MUTATIONS = [
         file: 'lib/cli/doctor.js',
         find: "    const suffix = parts.length === 0 ? '' : ' (lower bound: ' + parts.join('; ') + ')';",
         replace: "    const suffix = '';",
-        command: ['--test', 'test/local/doctor-disk-lower-bound.test.mjs'],
+        command: ['--test', 'test/local/doctor-disk-lower-bound.test.mjs', '--test-name-pattern', "a walk that hit its cap says the numbers are a lower bound"],
         gate: 'a walk that hit its cap says the numbers are a lower bound',
     },
     {
@@ -681,7 +681,7 @@ export const MUTATIONS = [
         file: 'lib/shells/persistent-bash.js',
         find: '                recordFallback("bash", "parent-died:" + cause);',
         replace: '                recordFallback("bash", "parent-died");',
-        command: ['--test', 'test/local/persistent-bash-died.test.mjs'],
+        command: ['--test', 'test/local/persistent-bash-died.test.mjs', '--test-name-pattern', "a dead parent names its exit code, and the refusal repeats that cause"],
         gate: 'a dead parent names its exit code, and the refusal repeats that cause',
     },
     {
@@ -690,7 +690,7 @@ export const MUTATIONS = [
         file: 'lib/shells/persistent-bash.js',
         find: '                recordFallback("bash", "parent-died:" + cause);',
         replace: '                recordFallback("bash", "parent-died");',
-        command: ['--test', 'test/local/persistent-bash-death-live.test.mjs'],
+        command: ['--test', 'test/local/persistent-bash-death-live.test.mjs', '--test-name-pattern', "a parent killed mid-call is recorded with the signal that killed it"],
         gate: 'a parent killed mid-call is recorded with the signal that killed it',
     },
     {
@@ -699,7 +699,7 @@ export const MUTATIONS = [
         file: 'lib/shells/persistent-bash.js',
         find: 'onExit: (callback) => { Promise.resolve(handle.done).then((info) => callback(info?.exitCode, info?.signal), (error) => callback(undefined, undefined, error?.code)); },',
         replace: 'onExit: (callback) => { Promise.resolve(handle.done).then(() => callback(), () => callback()); },',
-        command: ['--test', 'test/local/persistent-bash-adapter.test.mjs'],
+        command: ['--test', 'test/local/persistent-bash-adapter.test.mjs', '--test-name-pattern', "the host exit status survives the adapter and names the death"],
         gate: 'the host exit status survives the adapter and names the death',
     },
     {
@@ -708,7 +708,7 @@ export const MUTATIONS = [
         file: 'lib/shells/persistent-bash.js',
         find: '                recordFallback("bash", "parent-broken:" + broken.cause);',
         replace: '                recordFallback("bash", "parent-broken");',
-        command: ['--test', 'test/local/persistent-bash-died.test.mjs'],
+        command: ['--test', 'test/local/persistent-bash-died.test.mjs', '--test-name-pattern', "a dead parent names its exit code, and the refusal repeats that cause"],
         gate: 'a dead parent names its exit code, and the refusal repeats that cause',
     },
     {
@@ -717,7 +717,7 @@ export const MUTATIONS = [
         file: 'lib/publication/deferred.js',
         find: '        ctx.tools;',
         replace: "        ctx.get('tools');",
-        command: ['--test', 'test/local/deferred-teardown.test.mjs'],
+        command: ['--test', 'test/local/deferred-teardown.test.mjs', '--test-name-pattern', "a live scope is not a teardown"],
         gate: 'a live scope is not a teardown',
     },
     {
@@ -726,7 +726,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/tool-usage.js',
         find: '        rotateIfNeeded(file);',
         replace: '        void file;',
-        command: ['--test', 'test/local/usage-rotation.test.mjs'],
+        command: ['--test', 'test/local/usage-rotation.test.mjs', '--test-name-pattern', "an oversized ledger is rotated once, and the new line lands in the fresh file"],
         gate: 'an oversized ledger is rotated once, and the new line lands in the fresh file',
     },
     {
@@ -735,7 +735,7 @@ export const MUTATIONS = [
         file: 'lib/session-shells.js',
         find: '            if (!liveEntry(entry))',
         replace: '            if (!entry.ctx)',
-        command: ['--test', 'test/local/session-shells-liveness-guard.test.mjs'],
+        command: ['--test', 'test/local/session-shells-liveness-guard.test.mjs', '--test-name-pattern', "every place that touches an entry context asks whether it is still live"],
         gate: 'every place that touches an entry context asks whether it is still live',
     },
     {
@@ -744,7 +744,7 @@ export const MUTATIONS = [
         file: 'lib/cli/doctor.js',
         find: "    return record?.reason === 'deferred-failed' && record?.action === 'teardown';",
         replace: '    return false;',
-        command: ['--test', 'test/local/doctor.test.mjs'],
+        command: ['--test', 'test/local/doctor.test.mjs', '--test-name-pattern', "a deferred failure at teardown is expected, one during a live session is not"],
         gate: 'a deferred failure at teardown is expected, one during a live session is not',
     },
     {
@@ -753,7 +753,7 @@ export const MUTATIONS = [
         file: 'lib/execution/provenance.js',
         find: 'return { ...existing, ...owned };',
         replace: 'return { ...owned };',
-        command: ['--test', 'test/local/provenance-receipt-merge.test.mjs'],
+        command: ['--test', 'test/local/provenance-receipt-merge.test.mjs', '--test-name-pattern', "a written receipt keeps its provenance"],
         gate: 'a written receipt keeps its provenance',
     },
     {
@@ -790,7 +790,7 @@ export const MUTATIONS = [
         // Anchor on the assignment, not on a number: bumping the budget used to strand this entry.
         find: 'const BUDGET = ',
         replace: 'const BUDGET = 1; // ',
-        command: ['--test', 'test/local/public-surface.test.mjs'],
+        command: ['--test', 'test/local/public-surface.test.mjs', '--test-name-pattern', "the lib export surface stays inside its budget"],
         gate: 'the lib export surface stays inside its budget',
     },    {
         id: 'call-effects',
@@ -798,7 +798,7 @@ export const MUTATIONS = [
         file: 'lib/execution/call-effects.js',
         find: "        return args?.action !== 'plan';",
         replace: "        return true;",
-        command: ['--test', 'test/local/call-effects.test.mjs'],
+        command: ['--test', 'test/local/call-effects.test.mjs', '--test-name-pattern', "a plan computes revisions and applies nothing"],
         gate: 'a plan computes revisions and applies nothing',
     },
     {
@@ -807,7 +807,7 @@ export const MUTATIONS = [
         file: 'lib/shells/constants.js',
         find: 'export const MAX_GRACE_MS = 60_000;',
         replace: 'export const MAX_GRACE_MS = 9007199254740991;',
-        command: ['--test', 'test/local/bash-budget.test.mjs'],
+        command: ['--test', 'test/local/bash-budget.test.mjs', '--test-name-pattern', "a grace period above the ceiling is refused with the number that applies"],
         gate: 'a grace period above the ceiling is refused with the number that applies',
     },
     {
@@ -816,7 +816,7 @@ export const MUTATIONS = [
         file: 'lib/adapter/dsh/tool-registry.js',
         find: "    if (tools !== undefined && tools !== null && typeof tools.getAll === 'function') {",
         replace: '    if (false) {',
-        command: ['--test', 'test/local/tool-registry-adapter.test.mjs'],
+        command: ['--test', 'test/local/tool-registry-adapter.test.mjs', '--test-name-pattern', "the 0.3 shape answers from getAll and ignores the captured set"],
         gate: 'the 0.3 shape answers from getAll and ignores the captured set',
     },
     {
@@ -825,7 +825,7 @@ export const MUTATIONS = [
         file: 'lib/cli/doctor.js',
         find: "typeof last?.note === 'string' && last.note !== ''",
         replace: 'false',
-        command: ['--test', 'test/local/doctor.test.mjs'],
+        command: ['--test', 'test/local/doctor.test.mjs', '--test-name-pattern', "only recent ledger errors count"],
         gate: 'only recent ledger errors count',
     },
     {
@@ -834,7 +834,7 @@ export const MUTATIONS = [
         file: 'lib/components/delivery-gate/index.js',
         find: "verdict({ verdict: 'skipped', reason: 'no-script' });",
         replace: "verdict({ verdict: 'unavailable', reason: 'no-script' });",
-        command: ['--test', 'test/local/gate-verdict-log.test.mjs'],
+        command: ['--test', 'test/local/gate-verdict-log.test.mjs', '--test-name-pattern', "a workspace with no acceptance script is recorded once, not every turn"],
         gate: 'a workspace with no acceptance script is recorded once, not every turn',
     },
     {
@@ -843,7 +843,7 @@ export const MUTATIONS = [
         file: 'lib/components/delivery-gate/index.js',
         find: "            && observed?.scope === 'script+git'",
         replace: '            && true',
-        command: ['--test', 'test/local/delivery-gate-digest.test.mjs'],
+        command: ['--test', 'test/local/delivery-gate-digest.test.mjs', '--test-name-pattern', "a digest that only covers the script never skips a rerun"],
         gate: 'a digest that only covers the script never skips a rerun',
     },
     {
@@ -852,7 +852,7 @@ export const MUTATIONS = [
         file: 'lib/delivery-gate/verdict-log.js',
         find: "'digest', 'scope', 'head', 'tree',",
         replace: "'digest', 'scope',",
-        command: ['--test', 'test/local/gate-tree-stamp.test.mjs'],
+        command: ['--test', 'test/local/gate-tree-stamp.test.mjs', '--test-name-pattern', "the ledger keeps the stamp and drops fields outside the shape"],
         gate: 'the ledger keeps the stamp and drops fields outside the shape',
     },
     {
@@ -861,7 +861,7 @@ export const MUTATIONS = [
         file: 'lib/cli/doctor.js',
         find: "    const source = report?.source ?? { state: 'none' };",
         replace: "    const source = { state: 'none' };",
-        command: ['--test', 'test/local/doctor-source.test.mjs'],
+        command: ['--test', 'test/local/doctor-source.test.mjs', '--test-name-pattern', "the rendered header carries the commit, or says why there is none"],
         gate: 'the rendered header carries the commit, or says why there is none',
     },
     {
@@ -870,7 +870,7 @@ export const MUTATIONS = [
         file: 'lib/delivery-gate/gate.js',
         find: "{ cwd, env: scrubbedEnv(), windowsHide: true, detached: !win }",
         replace: "{ cwd, env: process.env, windowsHide: true, detached: !win }",
-        command: ['--test', 'test/local/gate-child-env.test.mjs'],
+        command: ['--test', 'test/local/gate-child-env.test.mjs', '--test-name-pattern', "the spawned script sees the scrubbed environment, never the raw one"],
         gate: 'the spawned script sees the scrubbed environment, never the raw one',
     },
     {
@@ -879,7 +879,7 @@ export const MUTATIONS = [
         file: 'lib/execution/resident-client.js',
         find: 'if (entry.capabilities === undefined) {',
         replace: 'if (false) {',
-        command: ['--test', 'test/local/capability-cache.test.mjs'],
+        command: ['--test', 'test/local/capability-cache.test.mjs', '--test-name-pattern', "a probe that failed is not an answer, so the next process asks again"],
         gate: 'a probe that failed is not an answer, so the next process asks again',
     },
     {
@@ -888,7 +888,7 @@ export const MUTATIONS = [
         file: 'lib/delivery-gate/gate.js',
         find: "skip('spawn error: ' + String(error instanceof Error ? error.message : error));",
         replace: "finish(null);",
-        command: ['--test', 'test/local/gate-child-env.test.mjs'],
+        command: ['--test', 'test/local/gate-child-env.test.mjs', '--test-name-pattern', "an asynchronous spawn error skips the run instead of failing the workspace"],
         gate: 'an asynchronous spawn error skips the run instead of failing the workspace',
     },
     {
@@ -897,7 +897,7 @@ export const MUTATIONS = [
         file: 'lib/execution/resident.js',
         find: "state.stderr = '';",
         replace: 'void 0;',
-        command: ['--test', 'test/local/resident-worker.test.mjs'],
+        command: ['--test', 'test/local/resident-worker.test.mjs', '--test-name-pattern', "stderr belongs to one frame, not to the process history"],
         gate: 'stderr belongs to one frame, not to the process history',
     },
     {
@@ -906,7 +906,7 @@ export const MUTATIONS = [
         file: 'lib/delivery-gate/child-env.js',
         find: '|PYTHONPATH|PYTHONHOME|',
         replace: '|',
-        command: ['--test', 'test/local/gate-child-env.test.mjs'],
+        command: ['--test', 'test/local/gate-child-env.test.mjs', '--test-name-pattern', "paths that make an interpreter load unwanted code are stripped too"],
         gate: 'paths that make an interpreter load unwanted code are stripped too',
     },
     {
@@ -915,7 +915,7 @@ export const MUTATIONS = [
         file: 'lib/delivery-gate/gate.js',
         find: 'timedOut: timedOut === true,',
         replace: 'timedOut: timedOut === true || aborted === true,',
-        command: ['--test', 'test/local/gate-child-env.test.mjs'],
+        command: ['--test', 'test/local/gate-child-env.test.mjs', '--test-name-pattern', "a cancelled run settles even when the pipes never close"],
         gate: 'a cancelled run settles even when the pipes never close',
     },
     {
@@ -924,7 +924,7 @@ export const MUTATIONS = [
         file: 'lib/execution/resident-health.js',
         find: "    if (counters.instances === 0 || Date.now() - lastPersist >= PERSIST.frameMs)",
         replace: "    if (moved || Date.now() - lastPersist >= PERSIST.frameMs)",
-        command: ['--test', 'test/local/resident-health.test.mjs'],
+        command: ['--test', 'test/local/resident-health.test.mjs', '--test-name-pattern', "pool counters ride along so a burst leaves a number behind"],
         gate: 'pool counters ride along so a burst leaves a number behind',
     },
     {
@@ -942,7 +942,7 @@ export const MUTATIONS = [
         file: 'scripts/verify-suite.mjs',
         find: 'if (!force && previous?.key === computed.key) {',
         replace: 'if (!force) {',
-        command: ['--test', 'test/local/verify-suite.test.mjs'],
+        command: ['--test', 'test/local/verify-suite.test.mjs', '--test-name-pattern', "an unchanged tree skips both gates"],
         gate: 'an unchanged tree skips both gates',
     },
     {
@@ -951,7 +951,7 @@ export const MUTATIONS = [
         file: 'scripts/verify-suite.mjs',
         find: '    if (failed !== undefined)\n        return 1;',
         replace: '    if (failed !== undefined)\n        console.error("mutation: ignoring the failure");',
-        command: ['--test', 'test/local/verify-suite.test.mjs'],
+        command: ['--test', 'test/local/verify-suite.test.mjs', '--test-name-pattern', "a failing gate exits 1 and leaves the stamp alone"],
         gate: 'a failing gate exits 1 and leaves the stamp alone',
     },
     {
@@ -960,7 +960,7 @@ export const MUTATIONS = [
         file: 'docs/shell-coexistence.md',
         find: 'and the payload ignores `TMPDIR`',
         replace: 'and the payload reads `TMPDIR`',
-        command: ['--test', 'test/local/niubash-limits.test.mjs'],
+        command: ['--test', 'test/local/niubash-limits.test.mjs', '--test-name-pattern', "both shells docs state the TEMP dependency"],
         gate: 'both shells docs state the TEMP dependency',
     },
     {
@@ -969,7 +969,7 @@ export const MUTATIONS = [
         file: 'lib/execution/host-smoke.js',
         find: '    record.ok = steps.length > 0 && steps.every((entry) => entry.ok === true);',
         replace: '    record.ok = true;',
-        command: ['--test', 'test/local/host-smoke.test.mjs'],
+        command: ['--test', 'test/local/host-smoke.test.mjs', '--test-name-pattern', "a service whose spawn reads private state fails the spawn step and names the reason"],
         gate: 'a service whose spawn reads private state fails the spawn step and names the reason',
     },
     {
@@ -978,7 +978,7 @@ export const MUTATIONS = [
         file: 'lib/authority-paths.js',
         find: "    const hit = anchorCache.get(key);",
         replace: "    const hit = undefined; // the cache is skipped: every call resolves the anchor again",
-        command: ['--test', 'test/local/authority-anchor-cache.test.mjs'],
+        command: ['--test', 'test/local/authority-anchor-cache.test.mjs', '--test-name-pattern', "a repeated anchor must come from the cache, not the filesystem"],
         gate: 'a repeated anchor must come from the cache, not the filesystem',
     },
     {
@@ -987,7 +987,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/tool-usage.js',
         find: "            preparedDirs.delete(path.dirname(file));",
         replace: "            // the memo is not cleared: the retry cannot create the directory",
-        command: ['--test', 'test/local/tool-usage.test.mjs'],
+        command: ['--test', 'test/local/tool-usage.test.mjs', '--test-name-pattern', "a ledger directory removed underneath the process is recreated, not lost"],
         gate: 'a ledger directory removed underneath the process is recreated, not lost',
     },
     {
@@ -1014,7 +1014,7 @@ export const MUTATIONS = [
         file: 'lib/execution/resident.js',
         find: "            live.delete(state);\n            stats.instances = live.size;\n            announce();\n            disarmIdle(state);\n            settle(state, { kind: 'died', exitCode: state.exitCode, signal: outcome?.signal ?? null });",
         replace: "            live.delete(state)\n            stats.instances = live.size;\n            disarmIdle(state);\n            settle(state, { kind: 'died', exitCode: state.exitCode, signal: outcome?.signal ?? null });",
-        command: ['--test', 'test/local/resident-worker.test.mjs'],
+        command: ['--test', 'test/local/resident-worker.test.mjs', '--test-name-pattern', "a death with no retirement reaches the snapshot too"],
         gate: 'a death with no retirement reaches the snapshot too',
     },
     {
@@ -1023,7 +1023,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/result-storage.js',
         find: '? tools !== undefined',
         replace: '? false',
-        command: ['--test', 'test/local/result-storage-registry.test.mjs'],
+        command: ['--test', 'test/local/result-storage-registry.test.mjs', '--test-name-pattern', "a registry without schemas still yields storage, and claims every capability as a holder"],
         gate: 'a registry without schemas still yields storage, and claims every capability as a holder',
     },
     {
@@ -1032,7 +1032,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/result-cache-gc.js',
         find: 'const flat = SHARD_NAME.test(name);',
         replace: 'const flat = false;',
-        command: ['--test', 'test/local/result-cache-flat-root.test.mjs'],
+        command: ['--test', 'test/local/result-cache-flat-root.test.mjs', '--test-name-pattern', "a flat s-<nonce> root is counted, with its bytes and state"],
         gate: 'a flat s-<nonce> root is counted, with its bytes and state',
     },
     {
@@ -1041,7 +1041,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/result-cache-gc.js',
         find: "    if (process.platform !== 'win32')\n        return [];\n    let entries;",
         replace: '    return [];\n    let entries;',
-        command: ['--test', 'test/local/result-cache-flat-root.test.mjs'],
+        command: ['--test', 'test/local/result-cache-flat-root.test.mjs', '--test-name-pattern', "a cache root inside a sandbox grant directory is counted too"],
         gate: 'a cache root inside a sandbox grant directory is counted too',
     },
     {
@@ -1050,7 +1050,7 @@ export const MUTATIONS = [
         file: 'lib/execution/spill.js',
         find: 'const nextOffset = Math.min(value.nextOffset ?? delivered, delivered);',
         replace: 'const nextOffset = value.nextOffset;',
-        command: ['--test', 'test/local/read-spill.test.mjs'],
+        command: ['--test', 'test/local/read-spill.test.mjs', '--test-name-pattern', "a spilled receipt resumes where its preview ends, not past the dropped rows"],
         gate: 'a spilled receipt resumes where its preview ends, not past the dropped rows',
     },
     {
@@ -1059,7 +1059,7 @@ export const MUTATIONS = [
         file: 'lib/shells/execution.js',
         find: "const tail = read.lossy === true ? tailFromFile(read.spillPath, Buffer.byteLength(text)) : '';",
         replace: "const tail = '';",
-        command: ['--test', 'test/local/bash-output-tail.test.mjs'],
+        command: ['--test', 'test/local/bash-output-tail.test.mjs', '--test-name-pattern', "a truncated stream ends with the tail of the spill file"],
         gate: 'a truncated stream ends with the tail of the spill file',
     },
     {
@@ -1068,7 +1068,7 @@ export const MUTATIONS = [
         file: 'lib/shells/execution.js',
         find: "const shown = sanitizeStreamText(endsAtStreamEnd",
         replace: "const shown = (endsAtStreamEnd",
-        command: ['--test', 'test/local/bash-output-tail.test.mjs'],
+        command: ['--test', 'test/local/bash-output-tail.test.mjs', '--test-name-pattern', "a stream read through the collector is sanitized as well"],
         gate: 'a stream read through the collector is sanitized as well',
     },
 
@@ -1078,7 +1078,7 @@ export const MUTATIONS = [
         file: 'lib/execution/files.js',
         find: 'const observations = reads ? Promise.all(',
         replace: 'const observations = reads ? await Promise.all(',
-        command: ['--test', 'test/local/read-files-observation-overlap.test.mjs'],
+        command: ['--test', 'test/local/read-files-observation-overlap.test.mjs', '--test-name-pattern', "a batch read hides its observations behind the worker call"],
         gate: 'a batch read hides its observations behind the worker call',
     },    {
         id: 'anchor-freshness-ignored',
@@ -1086,7 +1086,7 @@ export const MUTATIONS = [
         file: 'lib/authority-paths.js',
         find: '    if (hit !== undefined && fresh !== undefined && hit.kind === fresh.kind && hit.value === fresh.value)',
         replace: '    if (hit !== undefined)',
-        command: ['--test', 'test/local/authority-anchor-cache.test.mjs'],
+        command: ['--test', 'test/local/authority-anchor-cache.test.mjs', '--test-name-pattern', "an anchor whose path now points elsewhere must be re-resolved"],
         gate: 'an anchor whose path now points elsewhere must be re-resolved',
     },
     // The arch/ rules gate every refactor and had no mutation at all: nothing checked that a
@@ -1134,7 +1134,7 @@ export const MUTATIONS = [
         file: 'scripts/check-hook-installed.mjs',
         find: 'if (actual !== expected)',
         replace: 'if (false)',
-        command: ['--test', 'test/local/workspace-hook.test.mjs'],
+        command: ['--test', 'test/local/workspace-hook.test.mjs', '--test-name-pattern', "a hook that git will not look at is inert, and the answer says which value it found"],
         gate: 'a hook that git will not look at is inert, and the answer says which value it found',
     },
     {
@@ -1143,7 +1143,7 @@ export const MUTATIONS = [
         file: 'scripts/check-credits-source.mjs',
         find: 'if (!isFile(script))',
         replace: 'if (false)',
-        command: ['--test', 'test/local/credits-source.test.mjs'],
+        command: ['--test', 'test/local/credits-source.test.mjs', '--test-name-pattern', "the script a source.json names has to be a file, not just a string"],
         gate: 'the script a source.json names has to be a file, not just a string',
     },
     {
@@ -1152,7 +1152,7 @@ export const MUTATIONS = [
         file: 'lib/cli/doctor.js',
         find: "String(item.state ?? '?').padEnd(6)",
         replace: "String(item.state === 'fail' ? 'error' : item.state ?? '?').padEnd(6)",
-        command: ['--test', 'test/local/doctor-verify-contract.test.mjs'],
+        command: ['--test', 'test/local/doctor-verify-contract.test.mjs', '--test-name-pattern', "a failing check can be named by the filter, not just counted"],
         gate: 'a failing check can be named by the filter, not just counted',
     },
     {
@@ -1170,7 +1170,7 @@ export const MUTATIONS = [
         file: 'bin/check-client.mjs',
         find: 'if (stale.length > 0) {',
         replace: 'if (false) {',
-        command: ['--test', 'test/local/client-baseline.test.mjs'],
+        command: ['--test', 'test/local/client-baseline.test.mjs', '--test-name-pattern', "a baseline entry that no longer matches anything fails the check"],
         gate: 'a baseline entry that no longer matches anything fails the check',
     },
     {
@@ -1179,7 +1179,7 @@ export const MUTATIONS = [
         file: 'lib/publication/replacements.js',
         find: 'if (probeFailed)',
         replace: 'if (false)',
-        command: ['--test', 'test/local/ptc-servability.test.mjs'],
+        command: ['--test', 'test/local/ptc-servability.test.mjs', '--test-name-pattern', "a failed probe keeps the official tool"],
         gate: 'a failed probe keeps the official tool',
     },
     {
@@ -1188,7 +1188,7 @@ export const MUTATIONS = [
         file: 'lib/publication/replacements.js',
         find: 'const hidden = candidate && published !== undefined && admitted === true;',
         replace: 'const hidden = candidate && published !== undefined;',
-        command: ['--test', 'test/local/ptc-servability.test.mjs'],
+        command: ['--test', 'test/local/ptc-servability.test.mjs', '--test-name-pattern', "a served, published name without a live admission stays official"],
         gate: 'a served, published name without a live admission stays official',
     },
     {
@@ -1197,7 +1197,7 @@ export const MUTATIONS = [
         file: 'lib/compat/alias.js',
         find: 'return [...new Set(names.map(migrateRawName))];',
         replace: 'return names.map(migrateRawName);',
-        command: ['--test', 'test/local/ptc-lazy-publication.test.mjs'],
+        command: ['--test', 'test/local/ptc-lazy-publication.test.mjs', '--test-name-pattern', "a request that names one API twice loads it once"],
         gate: 'a request that names one API twice loads it once',
     },
     {
@@ -1206,7 +1206,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/loader.js',
         find: 'input.tools.length > 5',
         replace: 'input.tools.length > 50',
-        command: ['--test', 'test/local/ptc-lazy-publication.test.mjs'],
+        command: ['--test', 'test/local/ptc-lazy-publication.test.mjs', '--test-name-pattern', "a request above the ceiling is refused with the bound in the message"],
         gate: 'a request above the ceiling is refused with the bound in the message',
     },
     {
@@ -1215,7 +1215,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/continuation.js',
         find: "if (value.tool === 'result' && args.action !== 'page')",
         replace: 'if (false)',
-        command: ['--test', 'test/local/outcome-contract.test.mjs'],
+        command: ['--test', 'test/local/outcome-contract.test.mjs', '--test-name-pattern', "C11b 结果类续传必须带 page 动作"],
         gate: 'C11b 结果类续传必须带 page 动作',
     },
     {
@@ -1224,7 +1224,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/discovery.js',
         find: "return { query: 'id:' + id, limit: 1 };",
         replace: "return { query: input.query, limit: 8 };",
-        command: ['--test', 'test/local/discovery-query.test.mjs'],
+        command: ['--test', 'test/local/discovery-query.test.mjs', '--test-name-pattern', "an id lookup folds to one exact hit, and only for an id the catalogue accepts"],
         gate: 'an id lookup folds to one exact hit, and only for an id the catalogue accepts',
     },
     {
@@ -1233,7 +1233,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/discovery.js',
         find: "|| limit < 1 || limit > 16)",
         replace: "|| limit < 1 || limit > 1600)",
-        command: ['--test', 'test/local/discovery-query.test.mjs'],
+        command: ['--test', 'test/local/discovery-query.test.mjs', '--test-name-pattern', "the limit is an integer inside the range the caller may ask for"],
         gate: 'the limit is an integer inside the range the caller may ask for',
     },
     {
@@ -1242,7 +1242,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/canonical-schema.js',
         find: "if (!entry || !('output' in entry))",
         replace: 'if (false)',
-        command: ['--test', 'test/local/canonical-schema.test.mjs'],
+        command: ['--test', 'test/local/canonical-schema.test.mjs', '--test-name-pattern', "an unknown tool has no schema, and asking for one says which tool"],
         gate: 'an unknown tool has no schema, and asking for one says which tool',
     },
     {
@@ -1251,7 +1251,7 @@ export const MUTATIONS = [
         file: 'lib/projections/ptc/canonical-schema.js',
         find: "else if (tool === 'glob')",
         replace: "else if (tool === 'glob-disabled')",
-        command: ['--test', 'test/local/canonical-schema.test.mjs'],
+        command: ['--test', 'test/local/canonical-schema.test.mjs', '--test-name-pattern', "glob publishes the two shapes it can return"],
         gate: 'glob publishes the two shapes it can return',
     },
     {
@@ -1260,7 +1260,7 @@ export const MUTATIONS = [
         file: 'lib/policy.js',
         find: 'if (names.has(publicToolName(raw)))',
         replace: 'if (true)',
-        command: ['--test', 'test/local/policy-render.test.mjs'],
+        command: ['--test', 'test/local/policy-render.test.mjs', '--test-name-pattern', "a tool that is not published is never advertised"],
         gate: 'a tool that is not published is never advertised',
     },
     {
@@ -1269,7 +1269,7 @@ export const MUTATIONS = [
         file: 'lib/policy.js',
         find: 'if (!hasFiles && !hasBash && !hasPwsh && !hasDiscovery)',
         replace: 'if (false)',
-        command: ['--test', 'test/local/policy-render.test.mjs'],
+        command: ['--test', 'test/local/policy-render.test.mjs', '--test-name-pattern', "nothing published renders nothing at all"],
         gate: 'nothing published renders nothing at all',
     },
     {
@@ -1278,7 +1278,7 @@ export const MUTATIONS = [
         file: 'lib/policy.js',
         find: 'if (!shellComponent)',
         replace: 'if (false)',
-        command: ['--test', 'test/local/policy-render.test.mjs'],
+        command: ['--test', 'test/local/policy-render.test.mjs', '--test-name-pattern', "a missing shell component does not leave pwsh in the guidance"],
         gate: 'a missing shell component does not leave pwsh in the guidance',
     },
     {
@@ -1287,7 +1287,7 @@ export const MUTATIONS = [
         file: 'lib/bash-ipc.js',
         find: '...inheritedPath.split(path.delimiter).filter(Boolean)].join(path.delimiter);',
         replace: '].join(path.delimiter);',
-        command: ['--test', 'test/local/private-path-order.test.mjs'],
+        command: ['--test', 'test/local/private-path-order.test.mjs', '--test-name-pattern', "the inherited PATH survives, minus its empty entries"],
         gate: 'the inherited PATH survives, minus its empty entries',
     },
     {
@@ -1296,7 +1296,7 @@ export const MUTATIONS = [
         file: 'lib/publication/registrar.js',
         find: 'if (record === undefined || record.epoch !== viewMemoEpoch) {',
         replace: 'if (record === undefined) {',
-        command: ['--test', 'test/local/publication-view-memo.test.mjs'],
+        command: ['--test', 'test/local/publication-view-memo.test.mjs', '--test-name-pattern', "resetViewMemo forces a rebuild"],
         gate: 'resetViewMemo forces a rebuild',
     },
     {
@@ -1305,7 +1305,7 @@ export const MUTATIONS = [
         file: 'lib/publication/registrar.js',
         find: 'const key = originalTools(tools);',
         replace: 'const key = tools;',
-        command: ['--test', 'test/local/publication-view-memo.test.mjs'],
+        command: ['--test', 'test/local/publication-view-memo.test.mjs', '--test-name-pattern', "proxies of one service share the memo"],
         gate: 'proxies of one service share the memo',
     },
     {
@@ -1314,7 +1314,7 @@ export const MUTATIONS = [
         file: 'lib/publication/registrar.js',
         find: 'record.root ??= toolDefinitions(tools);',
         replace: 'record.root = toolDefinitions(tools);',
-        command: ['--test', 'test/local/publication-view-memo.test.mjs'],
+        command: ['--test', 'test/local/publication-view-memo.test.mjs', '--test-name-pattern', "the root view is cached per epoch"],
         gate: 'the root view is cached per epoch',
     },
     {
@@ -1332,7 +1332,7 @@ export const MUTATIONS = [
         file: 'lib/execution/jobs.js',
         find: '...(policy.additionalWritableRoots ?? []), temp]',
         replace: 'temp]',
-        command: ['--test', 'test/local/execution-root-mode.test.mjs'],
+        command: ['--test', 'test/local/execution-root-mode.test.mjs', '--test-name-pattern', "an explicit additional writable root counts as held when it exists (M6)"],
         gate: 'an explicit additional writable root counts as held when it exists (M6)',
     },
     {
@@ -1350,7 +1350,7 @@ export const MUTATIONS = [
         file: 'lib/cli/provision-shells.js',
         find: 'env.HTTPS_PROXY ?? env.https_proxy ?? env.HTTP_PROXY ?? env.http_proxy',
         replace: 'env.HTTP_PROXY ?? env.http_proxy',
-        command: ['--test', 'test/local/proxy-env.test.mjs'],
+        command: ['--test', 'test/local/proxy-env.test.mjs', '--test-name-pattern', "the proxy precedence puts HTTPS above HTTP, and upper case above lower"],
         gate: 'the proxy precedence puts HTTPS above HTTP, and upper case above lower',
     },
     {
@@ -1359,7 +1359,7 @@ export const MUTATIONS = [
         file: 'lib/cli/provision-shells.js',
         find: "value.trim() !== ''",
         replace: 'true',
-        command: ['--test', 'test/local/proxy-env.test.mjs'],
+        command: ['--test', 'test/local/proxy-env.test.mjs', '--test-name-pattern', "a blank or whitespace variable is not a proxy"],
         gate: 'a blank or whitespace variable is not a proxy',
     },
     {
@@ -1368,7 +1368,7 @@ export const MUTATIONS = [
         file: 'lib/ptc/batching-guidance.js',
         find: 'sites.every(match => TERMINAL_TOOL.test',
         replace: 'sites.some(match => TERMINAL_TOOL.test',
-        command: ['--test', 'test/local/batching-guidance.test.mjs'],
+        command: ['--test', 'test/local/batching-guidance.test.mjs', '--test-name-pattern', "pairing the loader with a resident call still counts as batching"],
         gate: 'pairing the loader with a resident call still counts as batching',
     },
     {
@@ -1377,7 +1377,7 @@ export const MUTATIONS = [
         file: 'lib/ptc/batching-guidance.js',
         find: 'BYPASS.test(readable.bare) || shellForFiles',
         replace: 'BYPASS.test(readable.bare)',
-        command: ['--test', 'test/local/batching-regex.test.mjs'],
+        command: ['--test', 'test/local/batching-regex.test.mjs', '--test-name-pattern', "a shell command that moves files is a bypass, whoever ran it"],
         gate: 'a shell command that moves files is a bypass, whoever ran it',
     },
     {
@@ -1386,7 +1386,7 @@ export const MUTATIONS = [
         file: 'lib/ptc/batching-guidance.js',
         find: "readable.bare.slice(match.index, match.index + 5) === 'tools'",
         replace: 'true',
-        command: ['--test', 'test/local/batching-regex.test.mjs'],
+        command: ['--test', 'test/local/batching-regex.test.mjs', '--test-name-pattern', "a dispatch named inside a string is text, not a call site"],
         gate: 'a dispatch named inside a string is text, not a call site',
     },
     {
@@ -1395,7 +1395,7 @@ export const MUTATIONS = [
         file: '.githooks/pre-commit',
         find: "(\\.probe|\\.scratch)",
         replace: "(.probe-disabled|.scratch-disabled)",
-        command: ['--test', 'test/local/pre-commit-hook.test.mjs'],
+        command: ['--test', 'test/local/pre-commit-hook.test.mjs', '--test-name-pattern', "a scratch file cannot be committed, and the refusal names it"],
         gate: 'a scratch file cannot be committed, and the refusal names it',
     },
     {
@@ -1404,7 +1404,7 @@ export const MUTATIONS = [
         file: 'lib/download-guard/detect.js',
         find: "if (args.some(arg => arg === '-O-' || arg === '--output-document=-'",
         replace: "if (false && args.some(arg => arg === '-O-' || arg === '--output-document=-'",
-        command: ['--test', 'test/local/download-detect.test.mjs'],
+        command: ['--test', 'test/local/download-detect.test.mjs', '--test-name-pattern', "the documented stdout spellings stay allowed"],
         gate: 'the documented stdout spellings stay allowed',
     },
     {
@@ -1413,7 +1413,7 @@ export const MUTATIONS = [
         file: "lib/download-guard/policy.js",
         find: "if (hit === undefined)",
         replace: "if (hit === null)",
-        command: ['--test', "test/local/download-guard-policy.test.mjs"],
+        command: ['--test', 'test/local/download-guard-policy.test.mjs', '--test-name-pattern', "a call that is not a download is allowed and says nothing"],
         gate: "a call that is not a download is allowed and says nothing",
     },
     {
@@ -1422,7 +1422,7 @@ export const MUTATIONS = [
         file: "lib/download-guard/policy.js",
         find: "if (!config.template.includes('{url}') || hit.url === undefined)",
         replace: "if (hit.url === undefined)",
-        command: ['--test', "test/local/download-guard-policy.test.mjs"],
+        command: ['--test', 'test/local/download-guard-policy.test.mjs', '--test-name-pattern', "a forwarder that cannot name what to fetch is not offered"],
         gate: "a forwarder that cannot name what to fetch is not offered",
     },
     {
@@ -1431,7 +1431,7 @@ export const MUTATIONS = [
         file: "lib/download-guard/policy.js",
         find: "if (config.template.includes('{file}') && hit.target === undefined)",
         replace: "if (false)",
-        command: ['--test', "test/local/download-guard-policy.test.mjs"],
+        command: ['--test', 'test/local/download-guard-policy.test.mjs', '--test-name-pattern', "a template that asks for the output name gets no guess when the call named none"],
         gate: "a template that asks for the output name gets no guess when the call named none",
     },
     {
@@ -1440,7 +1440,7 @@ export const MUTATIONS = [
         file: "lib/download-guard/policy.js",
         find: "const value = key === 'url' ? hit.url : hit.target;",
         replace: "const value = key === 'url' ? hit.target : hit.url;",
-        command: ['--test', "test/local/download-guard-policy.test.mjs"],
+        command: ['--test', 'test/local/download-guard-policy.test.mjs', '--test-name-pattern', "a configured forwarder refuses and names the rule, the output and the command"],
         gate: "a configured forwarder refuses and names the rule, the output and the command",
     },
     {
@@ -1449,7 +1449,7 @@ export const MUTATIONS = [
         file: "lib/download-guard/policy.js",
         find: "if (/^[A-Za-z0-9_\\-./:=@%+,]+$/.test(value))",
         replace: "if (/^[A-Za-z0-9_\\-./:=@%+, ]+$/.test(value))",
-        command: ['--test', "test/local/download-guard-policy.test.mjs"],
+        command: ['--test', 'test/local/download-guard-policy.test.mjs', '--test-name-pattern', "a URL that would split is quoted for a POSIX shell"],
         gate: "a URL that would split is quoted for a POSIX shell",
     },
     {
@@ -1458,7 +1458,7 @@ export const MUTATIONS = [
         file: "lib/download-guard/policy.js",
         find: "return `'${value.replaceAll(\"'\", \"''\")}'`;",
         replace: "return `'${value}'`;",
-        command: ['--test', "test/local/download-guard-policy.test.mjs"],
+        command: ['--test', 'test/local/download-guard-policy.test.mjs', '--test-name-pattern', "the same URL is quoted in PowerShell syntax, where a quote doubles"],
         gate: "the same URL is quoted in PowerShell syntax, where a quote doubles",
     },
     {
@@ -1467,7 +1467,7 @@ export const MUTATIONS = [
         file: "lib/download-guard/policy.js",
         find: "return `'${value.replace(/'/g, `'\\\\''`)}'`;",
         replace: "return `'${value}'`;",
-        command: ['--test', "test/local/download-guard-policy.test.mjs"],
+        command: ['--test', 'test/local/download-guard-policy.test.mjs', '--test-name-pattern', "a URL that would split is quoted for a POSIX shell"],
         gate: "a URL that would split is quoted for a POSIX shell",
     },
     {
@@ -1485,7 +1485,7 @@ export const MUTATIONS = [
         file: "lib/config.js",
         find: "const template = typeof value === 'string' ? value.trim() : '';",
         replace: "const template = typeof value === 'string' ? value : '';",
-        command: ['--test', "test/local/download-guard-template.test.mjs"],
+        command: ['--test', 'test/local/download-guard-template.test.mjs', '--test-name-pattern', "an absent or empty forwarder resolves to the inert state"],
         gate: "an absent or empty forwarder resolves to the inert state",
     },
     {
@@ -1494,7 +1494,7 @@ export const MUTATIONS = [
         file: "lib/config.js",
         find: "if (char === '\\\\' && quote !== \"'\")",
         replace: "if (char === '\\\\' && quote !== '\"')",
-        command: ['--test', "test/local/download-guard-template.test.mjs"],
+        command: ['--test', 'test/local/download-guard-template.test.mjs', '--test-name-pattern', "a backslash escapes only inside double quotes, and only there"],
         gate: "a backslash escapes only inside double quotes, and only there",
     },
     {
@@ -1503,7 +1503,7 @@ export const MUTATIONS = [
         file: "lib/config.js",
         find: "token !== '{url}' && token !== '{file}'",
         replace: "token !== '{url}'",
-        command: ['--test', "test/local/download-guard-template.test.mjs"],
+        command: ['--test', 'test/local/download-guard-template.test.mjs', '--test-name-pattern', "a template that cannot name the URL is refused"],
         gate: "a template that cannot name the URL is refused",
     },
     {
@@ -1512,7 +1512,7 @@ export const MUTATIONS = [
         file: "lib/config.js",
         find: "if (quote)",
         replace: "if (false)",
-        command: ['--test', "test/local/download-guard-template.test.mjs"],
+        command: ['--test', 'test/local/download-guard-template.test.mjs', '--test-name-pattern', "an unbalanced quote is refused even when the placeholder itself is fine"],
         gate: "an unbalanced quote is refused even when the placeholder itself is fine",
     },
     {
@@ -1521,7 +1521,7 @@ export const MUTATIONS = [
         file: "lib/config.js",
         find: "if (shell !== undefined && shell !== 'bash' && shell !== 'pwsh')",
         replace: "if (false)",
-        command: ['--test', "test/local/download-guard-template.test.mjs"],
+        command: ['--test', 'test/local/download-guard-template.test.mjs', '--test-name-pattern', "an unconfigured shell cannot be spelled as some other shell"],
         gate: "an unconfigured shell cannot be spelled as some other shell",
     },
     {
@@ -1539,7 +1539,7 @@ export const MUTATIONS = [
         file: 'lib/panel/config.js',
         find: '[A-Za-z0-9._-]{0,127}',
         replace: '[/A-Za-z0-9._-]{0,127}',
-        command: ['--test', 'test/local/panel-paths.test.mjs'],
+        command: ['--test', 'test/local/panel-paths.test.mjs', '--test-name-pattern', "a session id is a file name only when it cannot leave the directory"],
         gate: 'a session id is a file name only when it cannot leave the directory',
     },
     {
@@ -1548,7 +1548,7 @@ export const MUTATIONS = [
         file: 'lib/panel/config.js',
         find: 'if (within(root, dshHome(options.env)))',
         replace: 'if (false)',
-        command: ['--test', 'test/local/panel-paths.test.mjs'],
+        command: ['--test', 'test/local/panel-paths.test.mjs', '--test-name-pattern', "a session running inside the harness home is not captured"],
         gate: 'a session running inside the harness home is not captured',
     },
     {
@@ -1557,7 +1557,7 @@ export const MUTATIONS = [
         file: 'lib/panel/config.js',
         find: '!path.isAbsolute(cwd)',
         replace: 'false',
-        command: ['--test', 'test/local/panel-paths.test.mjs'],
+        command: ['--test', 'test/local/panel-paths.test.mjs', '--test-name-pattern', "panel paths stay under the workspace, even for a rejected id"],
         gate: 'panel paths stay under the workspace, even for a rejected id',
     },
     {
@@ -1566,7 +1566,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/result-cache-gc.js',
         find: 'if (info.isSymbolicLink())',
         replace: 'if (false)',
-        command: ['--test', 'test/local/result-cache-gc-win32-owner.test.mjs'],
+        command: ['--test', 'test/local/result-cache-gc-win32-owner.test.mjs', '--test-name-pattern', "a symlink is rejected there too"],
         gate: 'a symlink is rejected there too',
     },
     {
@@ -1575,7 +1575,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/result-cache-gc.js',
         find: "if (platform === 'win32')",
         replace: 'if (false)',
-        command: ['--test', 'test/local/result-cache-gc-win32-owner.test.mjs'],
+        command: ['--test', 'test/local/result-cache-gc-win32-owner.test.mjs', '--test-name-pattern', "a 0o777 directory is still this user"],
         gate: "a 0o777 directory is still this user",
     },
     {
@@ -1584,7 +1584,7 @@ export const MUTATIONS = [
         file: 'lib/kernel/result-cache-gc.js',
         find: "if (inspection.state === 'unknown')",
         replace: 'if (false)',
-        command: ['--test', 'test/local/result-cache-gc-unknown-entry.test.mjs'],
+        command: ['--test', 'test/local/result-cache-gc-unknown-entry.test.mjs', '--test-name-pattern', "one unrecognised entry makes the whole root unknown, and it is not removed"],
         gate: 'one unrecognised entry makes the whole root unknown, and it is not removed',
     },
     {
@@ -1611,7 +1611,7 @@ export const MUTATIONS = [
         file: 'lib/execution/wsl-paths.js',
         find: 'unc.distro.toLowerCase() === distro.toLowerCase() ? unc.file : undefined',
         replace: 'unc.file',
-        command: ['--test', 'test/local/wsl-paths.test.mjs'],
+        command: ['--test', 'test/local/wsl-paths.test.mjs', '--test-name-pattern', "a path is only translated for the distro that owns it"],
         gate: 'a path is only translated for the distro that owns it',
     },
 
@@ -1621,7 +1621,7 @@ export const MUTATIONS = [
         file: 'lib/execution/wsl-paths.js',
         find: 'if (!unwrapCursor(wrapped, identity))',
         replace: 'if (false)',
-        command: ['--test', 'test/local/wsl-paths.test.mjs'],
+        command: ['--test', 'test/local/wsl-paths.test.mjs', '--test-name-pattern', "an overlong or malformed cursor is refused rather than parsed"],
         gate: 'an overlong or malformed cursor is refused rather than parsed',
     },
     {
@@ -1630,7 +1630,7 @@ export const MUTATIONS = [
         file: 'lib/execution/wsl-worker.js',
         find: "if (env.DSH_OPS_WSL_READS !== '1')",
         replace: "if (false)",
-        command: ['--test', 'test/local/wsl-worker-guards.test.mjs'],
+        command: ['--test', 'test/local/wsl-worker-guards.test.mjs', '--test-name-pattern', "a refused call never reaches the subprocess at all"],
         gate: 'a refused call never reaches the subprocess at all',
     },
     {
@@ -1639,7 +1639,7 @@ export const MUTATIONS = [
         file: 'lib/execution/wsl-worker.js',
         find: "if (continuation !== undefined && !pinned)",
         replace: "if (false)",
-        command: ['--test', 'test/local/wsl-worker-guards.test.mjs'],
+        command: ['--test', 'test/local/wsl-worker-guards.test.mjs', '--test-name-pattern', "a refused call never reaches the subprocess at all"],
         gate: 'a refused call never reaches the subprocess at all',
     },
     {
@@ -1648,7 +1648,7 @@ export const MUTATIONS = [
         file: 'lib/execution/wsl-worker.js',
         find: "config?.binaryPath !== undefined ||",
         replace: "false ||",
-        command: ['--test', 'test/local/wsl-worker-guards.test.mjs'],
+        command: ['--test', 'test/local/wsl-worker-guards.test.mjs', '--test-name-pattern', "a refused call never reaches the subprocess at all"],
         gate: 'a refused call never reaches the subprocess at all',
     },
     {
@@ -1657,7 +1657,7 @@ export const MUTATIONS = [
         file: 'lib/execution/wsl-worker.js',
         find: "|| path.resolve(file).toLowerCase() !== packaged.toLowerCase())",
         replace: "|| false)",
-        command: ['--test', 'test/local/wsl-worker-guards.test.mjs'],
+        command: ['--test', 'test/local/wsl-worker-guards.test.mjs', '--test-name-pattern', "a refused call never reaches the subprocess at all"],
         gate: 'a refused call never reaches the subprocess at all',
     },
     {
@@ -1666,7 +1666,7 @@ export const MUTATIONS = [
         file: 'lib/execution/wsl-worker.js',
         find: "targets.some(target => wslPath(target)?.distro.toLowerCase() !== root.distro.toLowerCase())",
         replace: "false",
-        command: ['--test', 'test/local/wsl-worker-guards.test.mjs'],
+        command: ['--test', 'test/local/wsl-worker-guards.test.mjs', '--test-name-pattern', "a refused call never reaches the subprocess at all"],
         gate: 'a refused call never reaches the subprocess at all',
     },
     {
@@ -1675,7 +1675,7 @@ export const MUTATIONS = [
         file: 'lib/execution/wsl-worker.js',
         find: "!windowsDrive(value) && wslPath(value)?.distro.toLowerCase() !== root.distro.toLowerCase()",
         replace: "false",
-        command: ['--test', 'test/local/wsl-worker-guards.test.mjs'],
+        command: ['--test', 'test/local/wsl-worker-guards.test.mjs', '--test-name-pattern', "a refused call never reaches the subprocess at all"],
         gate: 'a refused call never reaches the subprocess at all',
     },
     {
@@ -1684,7 +1684,7 @@ export const MUTATIONS = [
         file: 'lib/execution/parent-smoke.js',
         find: 'record.ok = record.alive === true && record.frameOk === true;',
         replace: 'record.ok = record.alive === true || record.frameOk === true;',
-        command: ['--test', 'test/local/parent-smoke.test.mjs'],
+        command: ['--test', 'test/local/parent-smoke.test.mjs', '--test-name-pattern', "a live parent that never answers a frame is not proof"],
         gate: 'a live parent that never answers a frame is not proof',
     },
     {
@@ -1693,7 +1693,7 @@ export const MUTATIONS = [
         file: 'lib/execution/parent-smoke.js',
         find: 'handle.kill?.();',
         replace: 'void 0;',
-        command: ['--test', 'test/local/parent-smoke.test.mjs'],
+        command: ['--test', 'test/local/parent-smoke.test.mjs', '--test-name-pattern', "a live parent that never answers a frame is not proof"],
         gate: 'a live parent that never answers a frame is not proof',
     },
     {
@@ -1702,7 +1702,7 @@ export const MUTATIONS = [
         file: 'lib/execution/parent-smoke.js',
         find: 'if (!pipes.stdin || !pipes.stdout) {',
         replace: 'if (!pipes.stdout) {',
-        command: ['--test', 'test/local/parent-smoke.test.mjs'],
+        command: ['--test', 'test/local/parent-smoke.test.mjs', '--test-name-pattern', "a handle that cannot be written to says so instead of being driven"],
         gate: 'a handle that cannot be written to says so instead of being driven',
     },
     {
@@ -1711,7 +1711,7 @@ export const MUTATIONS = [
         file: "lib/execution/read-files.js",
         find: "input.path.length === 0 || input.path.includes('\\0')",
         replace: "input.path.length === 0",
-        command: ['--test', "test/local/read-files-contract.test.mjs"],
+        command: ['--test', 'test/local/read-files-contract.test.mjs', '--test-name-pattern', "a NUL byte in a path is refused before the kernel sees it"],
         gate: "a NUL byte in a path is refused before the kernel sees it",
     },
     {
@@ -1720,7 +1720,7 @@ export const MUTATIONS = [
         file: "lib/execution/read-files.js",
         find: "typeof input.path !== 'string' || input.path.length === 0 || input.path.includes('\\0')",
         replace: "typeof input.path !== 'string' || input.path.includes('\\0')",
-        command: ['--test', "test/local/read-files-contract.test.mjs"],
+        command: ['--test', 'test/local/read-files-contract.test.mjs', '--test-name-pattern', "the refusal names the position it found, not the first one"],
         gate: "the refusal names the position it found, not the first one",
     },
     {
@@ -1729,7 +1729,7 @@ export const MUTATIONS = [
         file: "lib/execution/read-files.js",
         find: "`files[${index}].path must be a non-empty path.`",
         replace: "`files[0].path must be a non-empty path.`",
-        command: ['--test', "test/local/read-files-contract.test.mjs"],
+        command: ['--test', 'test/local/read-files-contract.test.mjs', '--test-name-pattern', "the refusal names the position it found, not the first one"],
         gate: "the refusal names the position it found, not the first one",
     },
     {
@@ -1738,7 +1738,7 @@ export const MUTATIONS = [
         file: "lib/execution/batch-advice.js",
         find: "const left = a.toLowerCase(), right = b.toLowerCase();",
         replace: "const left = a, right = b;",
-        command: ['--test', "test/local/batch-overlap-advice.test.mjs"],
+        command: ['--test', 'test/local/batch-overlap-advice.test.mjs', '--test-name-pattern', "overlap is case-insensitive, like the worker preflight"],
         gate: "overlap is case-insensitive, like the worker preflight",
     },
     {
@@ -1747,7 +1747,7 @@ export const MUTATIONS = [
         file: "lib/execution/batch-advice.js",
         find: "const guardedHit = guarded.find(entry => overlaps(path, entry));",
         replace: "const guardedHit = guarded.find(() => false);",
-        command: ['--test', "test/local/batch-overlap-advice.test.mjs"],
+        command: ['--test', 'test/local/batch-overlap-advice.test.mjs', '--test-name-pattern', "a protected path is named as protected, not as a repeat"],
         gate: "a protected path is named as protected, not as a repeat",
     },
     {
@@ -1756,7 +1756,7 @@ export const MUTATIONS = [
         file: "lib/execution/batch-advice.js",
         find: "touched.push({ path, index, summary: summary(operation) });",
         replace: "touched.push({ path: '', index, summary: summary(operation) });",
-        command: ['--test', "test/local/batch-overlap-advice.test.mjs"],
+        command: ['--test', 'test/local/batch-overlap-advice.test.mjs', '--test-name-pattern', "a repeated destination is named with both operations"],
         gate: "a repeated destination is named with both operations",
     },
     {
@@ -1765,7 +1765,7 @@ export const MUTATIONS = [
         file: "lib/execution/batch-advice.js",
         find: "if (description === undefined)",
         replace: "if (false)",
-        command: ['--test', "test/local/batch-overlap-advice.test.mjs"],
+        command: ['--test', 'test/local/batch-overlap-advice.test.mjs', '--test-name-pattern', "other failures and unexplainable refusals pass through untouched"],
         gate: "other failures and unexplainable refusals pass through untouched",
     },
     {
@@ -1774,7 +1774,7 @@ export const MUTATIONS = [
         file: "lib/cli/niubash-payload.js",
         find: "if (entry.name === base)",
         replace: "if (entry.name !== base)",
-        command: ['--test', "test/local/niubash-reclaim-decisions.test.mjs"],
+        command: ['--test', 'test/local/niubash-reclaim-decisions.test.mjs', '--test-name-pattern', "a dry run reports the same decision without touching the disk"],
         gate: "a dry run reports the same decision without touching the disk",
     },
     {
@@ -1783,7 +1783,7 @@ export const MUTATIONS = [
         file: "lib/cli/niubash-payload.js",
         find: "if (dryRun)",
         replace: "if (false)",
-        command: ['--test', "test/local/niubash-reclaim-decisions.test.mjs"],
+        command: ['--test', 'test/local/niubash-reclaim-decisions.test.mjs', '--test-name-pattern', "a dry run reports the same decision without touching the disk"],
         gate: "a dry run reports the same decision without touching the disk",
     },
     {
@@ -1792,7 +1792,7 @@ export const MUTATIONS = [
         file: "lib/cli/niubash-payload.js",
         find: "const aside = full + '.reclaim-' + now.toString(36);",
         replace: "const aside = full + '.reclaim-' + now.toString(10);",
-        command: ['--test', "test/local/niubash-reclaim-decisions.test.mjs"],
+        command: ['--test', 'test/local/niubash-reclaim-decisions.test.mjs', '--test-name-pattern', "a removal moves the tree aside under the clock it was given"],
         gate: "a removal moves the tree aside under the clock it was given",
     },
     {
@@ -1801,7 +1801,7 @@ export const MUTATIONS = [
         file: "lib/cli/niubash-payload.js",
         find: "if (!verifyQuietly(staged.path)) {",
         replace: "if (false) {",
-        command: ['--test', "test/local/niubash-reclaim-decisions.test.mjs"],
+        command: ['--test', 'test/local/niubash-reclaim-decisions.test.mjs', '--test-name-pattern', "a tree that does not verify is kept, and the reason names which tree it was"],
         gate: "a tree that does not verify is kept, and the reason names which tree it was",
     },
     {
@@ -1810,7 +1810,7 @@ export const MUTATIONS = [
         file: "lib/cli/niubash-payload.js",
         find: "if (!verifyQuietly(kept.path)) {",
         replace: "if (false) {",
-        command: ['--test', "test/local/niubash-reclaim-decisions.test.mjs"],
+        command: ['--test', 'test/local/niubash-reclaim-decisions.test.mjs', '--test-name-pattern', "a tree that does not verify is kept, and the reason names which tree it was"],
         gate: "a tree that does not verify is kept, and the reason names which tree it was",
     },
     {
@@ -1819,7 +1819,7 @@ export const MUTATIONS = [
         file: "lib/cli/niubash-payload.js",
         find: "const size = treeSize(full);",
         replace: "const size = { bytes: 0 };",
-        command: ['--test', "test/local/niubash-reclaim-decisions.test.mjs"],
+        command: ['--test', 'test/local/niubash-reclaim-decisions.test.mjs', '--test-name-pattern', "a dry run reports the same decision without touching the disk"],
         gate: "a dry run reports the same decision without touching the disk",
     },
     {
@@ -1828,7 +1828,7 @@ export const MUTATIONS = [
         file: "lib/cli/niubash-payload.js",
         find: "if (!stat.isDirectory() || stat.isSymbolicLink()) {",
         replace: "if (false) {",
-        command: ['--test', "test/local/niubash-reclaim-decisions.test.mjs"],
+        command: ['--test', 'test/local/niubash-reclaim-decisions.test.mjs', '--test-name-pattern', "a sibling that is not a plain directory is kept for a human to look at"],
         gate: "a sibling that is not a plain directory is kept for a human to look at",
     },
     {
@@ -1837,7 +1837,7 @@ export const MUTATIONS = [
         file: "lib/cli/niubash-payload.js",
         find: "return [];",
         replace: "throw new Error('no parent');",
-        command: ['--test', "test/local/niubash-reclaim-decisions.test.mjs"],
+        command: ['--test', 'test/local/niubash-reclaim-decisions.test.mjs', '--test-name-pattern', "a parent directory with no siblings is simply empty, not an error"],
         gate: "a parent directory with no siblings is simply empty, not an error",
     },
     {
@@ -1846,7 +1846,7 @@ export const MUTATIONS = [
         file: "lib/panel/fold.js",
         find: "if (line.trim() === '')",
         replace: "if (false)",
-        command: ['--test', "test/local/panel-fold-fit.test.mjs"],
+        command: ['--test', 'test/local/panel-fold-fit.test.mjs', '--test-name-pattern', "a log with blank lines and a trailing newline is read, not counted as damage"],
         gate: "a log with blank lines and a trailing newline is read, not counted as damage",
     },
     {
@@ -1855,7 +1855,7 @@ export const MUTATIONS = [
         file: "lib/panel/fold.js",
         find: "if (object(parsed) && !Array.isArray(parsed))",
         replace: "if (object(parsed))",
-        command: ['--test', "test/local/panel-fold-fit.test.mjs"],
+        command: ['--test', 'test/local/panel-fold-fit.test.mjs', '--test-name-pattern', "a line that is not an object is damage, and the next line still parses"],
         gate: "a line that is not an object is damage, and the next line still parses",
     },
     {
@@ -1864,7 +1864,7 @@ export const MUTATIONS = [
         file: "lib/panel/fold.js",
         find: "if (document.trace.length >= document.conversation.length)",
         replace: "if (document.trace.length > document.conversation.length)",
-        command: ['--test', "test/local/panel-fold-fit.test.mjs"],
+        command: ['--test', 'test/local/panel-fold-fit.test.mjs', '--test-name-pattern', "at equal view sizes the trace gives way first"],
         gate: "at equal view sizes the trace gives way first",
     },
     {
@@ -1873,7 +1873,7 @@ export const MUTATIONS = [
         file: "lib/panel/fold.js",
         find: "let size = bytes(text);",
         replace: "let size = text.length;",
-        command: ['--test', "test/local/panel-fold-fit.test.mjs"],
+        command: ['--test', 'test/local/panel-fold-fit.test.mjs', '--test-name-pattern', "the cap counts bytes, so a multibyte row is trimmed earlier than its length suggests"],
         gate: "the cap counts bytes, so a multibyte row is trimmed earlier than its length suggests",
     },
     {
@@ -1882,7 +1882,7 @@ export const MUTATIONS = [
         file: "lib/panel/fold.js",
         find: "if (trimmedRows > 0) {",
         replace: "if (false) {",
-        command: ['--test', "test/local/panel-fold-fit.test.mjs"],
+        command: ['--test', 'test/local/panel-fold-fit.test.mjs', '--test-name-pattern', "the reported trim is written into the document it returns"],
         gate: "the reported trim is written into the document it returns",
     },
     {
@@ -1891,7 +1891,7 @@ export const MUTATIONS = [
         file: "lib/panel/fold.js",
         find: "document.limits.trimmed = trimmedRows > 0;",
         replace: "document.limits.trimmed = true;",
-        command: ['--test', "test/local/panel-fold-fit.test.mjs"],
+        command: ['--test', 'test/local/panel-fold-fit.test.mjs', '--test-name-pattern', "a document already under the cap is returned untouched"],
         gate: "a document already under the cap is returned untouched",
     },
     {
@@ -1909,7 +1909,7 @@ export const MUTATIONS = [
         file: "ops-coverage/mutation-baseline.json",
         find: "    \"lib/client.js\": 403,",
         replace: "",
-        command: ['--test', "test/local/mutation-coverage-ratchet.test.mjs"],
+        command: ['--test', 'test/local/mutation-coverage-ratchet.test.mjs', '--test-name-pattern', "every dense file either has a mutant or is a recorded blind spot"],
         gate: "every dense file either has a mutant or is a recorded blind spot",
     },
     {
@@ -1918,7 +1918,7 @@ export const MUTATIONS = [
         file: "ops-coverage/mutation-baseline.json",
         find: "  \"files\": {",
         replace: "  \"files\": {\n    \"lib/config.js\": 147,",
-        command: ['--test', "test/local/mutation-coverage-ratchet.test.mjs"],
+        command: ['--test', 'test/local/mutation-coverage-ratchet.test.mjs', '--test-name-pattern', "every dense file either has a mutant or is a recorded blind spot"],
         gate: "every dense file either has a mutant or is a recorded blind spot",
     },
     {
@@ -1927,7 +1927,7 @@ export const MUTATIONS = [
         file: "ops-coverage/mutation-baseline.json",
         find: "    \"lib\": 50,",
         replace: "    \"lib\": 40,",
-        command: ['--test', "test/local/mutation-coverage-ratchet.test.mjs"],
+        command: ['--test', 'test/local/mutation-coverage-ratchet.test.mjs', '--test-name-pattern', "the baseline records the scopes and thresholds it was built with"],
         gate: "the baseline records the scopes and thresholds it was built with",
     },
     {
@@ -1936,7 +1936,7 @@ export const MUTATIONS = [
         file: "ops-coverage/mutation-baseline.json",
         find: "    \"scripts\": 50,",
         replace: "",
-        command: ['--test', "test/local/mutation-coverage-ratchet.test.mjs"],
+        command: ['--test', 'test/local/mutation-coverage-ratchet.test.mjs', '--test-name-pattern', "the baseline records the scopes and thresholds it was built with"],
         gate: "the baseline records the scopes and thresholds it was built with",
     },
     {
@@ -1945,7 +1945,7 @@ export const MUTATIONS = [
         file: "ops-coverage/mutation-baseline.json",
         find: "\"scripts/mutate-gates.mjs\":",
         replace: "\"scripts/mutate-gates.old\":",
-        command: ['--test', "test/local/mutation-coverage-ratchet.test.mjs"],
+        command: ['--test', 'test/local/mutation-coverage-ratchet.test.mjs', '--test-name-pattern', "every dense file either has a mutant or is a recorded blind spot"],
         gate: "every dense file either has a mutant or is a recorded blind spot",
     },
     {
@@ -1954,7 +1954,7 @@ export const MUTATIONS = [
         file: "lib/client/row-schema.js",
         find: "draft['global.bash'] !== false",
         replace: "draft['global.bash'] === true",
-        command: ['--test', "test/local/row-schema-executor.test.mjs"],
+        command: ['--test', 'test/local/row-schema-executor.test.mjs', '--test-name-pattern', "a switch is only off when it says false, not when it says something falsy"],
         gate: "a switch is only off when it says false, not when it says something falsy",
     },
     {
@@ -1963,7 +1963,7 @@ export const MUTATIONS = [
         file: "lib/client/row-schema.js",
         find: "choice.engine === 'git' && choice.path.trim() !== baseline.path",
         replace: "choice.engine === 'git' && choice.path !== baseline.path",
-        command: ['--test', "test/local/row-schema-executor.test.mjs"],
+        command: ['--test', 'test/local/row-schema-executor.test.mjs', '--test-name-pattern', "a saved git path differs only when the path really changed"],
         gate: "a saved git path differs only when the path really changed",
     },
     {
@@ -1972,7 +1972,7 @@ export const MUTATIONS = [
         file: "lib/client/row-schema.js",
         find: "if (selection.clear)",
         replace: "if (false)",
-        command: ['--test', "test/local/row-schema-executor.test.mjs"],
+        command: ['--test', 'test/local/row-schema-executor.test.mjs', '--test-name-pattern', "clearing unsets exactly the paths that were saved, modes before presets"],
         gate: "clearing unsets exactly the paths that were saved, modes before presets",
     },
     {
@@ -1981,7 +1981,7 @@ export const MUTATIONS = [
         file: "lib/client/row-schema.js",
         find: "if (selection.file === undefined)",
         replace: "if (false)",
-        command: ['--test', "test/local/row-schema-executor.test.mjs"],
+        command: ['--test', 'test/local/row-schema-executor.test.mjs', '--test-name-pattern', "a clear without a saved path is not an operation at all"],
         gate: "a clear without a saved path is not an operation at all",
     },
     {
@@ -1990,7 +1990,7 @@ export const MUTATIONS = [
         file: "lib/client/row-schema.js",
         find: "if (savedValue === file)",
         replace: "if (false)",
-        command: ['--test', "test/local/row-schema-executor.test.mjs"],
+        command: ['--test', 'test/local/row-schema-executor.test.mjs', '--test-name-pattern', "a chosen file is written to every section that does not already name it"],
         gate: "a chosen file is written to every section that does not already name it",
     },
     {
@@ -1999,7 +1999,7 @@ export const MUTATIONS = [
         file: "lib/client/row-schema.js",
         find: "if (entry.path[0] !== 'presets' || entry.value === file)",
         replace: "if (entry.path[0] !== 'presets')",
-        command: ['--test', "test/local/row-schema-executor.test.mjs"],
+        command: ['--test', 'test/local/row-schema-executor.test.mjs', '--test-name-pattern', "a custom preset is only rewritten when it had opted into a path"],
         gate: "a custom preset is only rewritten when it had opted into a path",
     },
     {
@@ -2008,7 +2008,7 @@ export const MUTATIONS = [
         file: "lib/settings/merged.js",
         find: "const enabled = raw.enabled ?? ENABLED_BY_DEFAULT[name];",
         replace: "const enabled = raw.enabled || ENABLED_BY_DEFAULT[name];",
-        command: ['--test', "test/local/merged-precedence.test.mjs"],
+        command: ['--test', 'test/local/merged-precedence.test.mjs', '--test-name-pattern', "an explicit false wins over the default, and null means the default"],
         gate: "an explicit false wins over the default, and null means the default",
     },
     {
@@ -2017,7 +2017,7 @@ export const MUTATIONS = [
         file: "lib/settings/merged.js",
         find: "if (typeof enabled !== 'boolean')",
         replace: "if (false)",
-        command: ['--test', "test/local/merged-precedence.test.mjs"],
+        command: ['--test', 'test/local/merged-precedence.test.mjs', '--test-name-pattern', "a non-boolean enabled is refused by name"],
         gate: "a non-boolean enabled is refused by name",
     },
     {
@@ -2026,7 +2026,7 @@ export const MUTATIONS = [
         file: "lib/settings/merged.js",
         find: "if (keys.includes('config') && keys.every(key => key === 'enabled' || key === 'config' || key === 'raw')) {",
         replace: "if (keys.every(key => key === 'enabled' || key === 'config' || key === 'raw')) {",
-        command: ['--test', "test/local/merged-precedence.test.mjs"],
+        command: ['--test', 'test/local/merged-precedence.test.mjs', '--test-name-pattern', "an explicit false wins over the default, and null means the default"],
         gate: "an explicit false wins over the default, and null means the default",
     },
     {
@@ -2044,7 +2044,7 @@ export const MUTATIONS = [
         file: "lib/settings/merged.js",
         find: "value <= 0 || value > MAX_WORKER_TIMEOUT_MS",
         replace: "value < 0 || value > MAX_WORKER_TIMEOUT_MS",
-        command: ['--test', "test/local/merged-precedence.test.mjs"],
+        command: ['--test', 'test/local/merged-precedence.test.mjs', '--test-name-pattern', "a non-positive worker budget is refused"],
         gate: "a non-positive worker budget is refused",
     },
     {
@@ -2053,7 +2053,7 @@ export const MUTATIONS = [
         file: "lib/settings/merged.js",
         find: "value <= 0 || value > MAX_WORKER_TIMEOUT_MS",
         replace: "value <= 0 || value >= MAX_WORKER_TIMEOUT_MS",
-        command: ['--test', "test/local/merged-precedence.test.mjs"],
+        command: ['--test', 'test/local/merged-precedence.test.mjs', '--test-name-pattern', "the ceiling itself is accepted and one millisecond more is not"],
         gate: "the ceiling itself is accepted and one millisecond more is not",
     },
     {
@@ -2062,7 +2062,7 @@ export const MUTATIONS = [
         file: "lib/settings/merged.js",
         find: "if (RETIRED_MODES.includes(key))",
         replace: "if (false)",
-        command: ['--test', "test/local/merged-precedence.test.mjs"],
+        command: ['--test', 'test/local/merged-precedence.test.mjs', '--test-name-pattern', "a retired section is tolerated and then dropped"],
         gate: "a retired section is tolerated and then dropped",
     },
     {
@@ -2071,7 +2071,7 @@ export const MUTATIONS = [
         file: "lib/client/detail-view.js",
         find: "mode.enabled && mode.publishesBash",
         replace: "mode.enabled || mode.publishesBash",
-        command: ['--test', "test/local/row-detail-view.test.mjs"],
+        command: ['--test', 'test/local/row-detail-view.test.mjs', '--test-name-pattern', "a snapshot with no modes is missing an executor, and one with no publisher says so"],
         gate: "a snapshot with no modes is missing an executor, and one with no publisher says so",
     },
     {
@@ -2080,7 +2080,7 @@ export const MUTATIONS = [
         file: "lib/client/detail-view.js",
         find: "snapshot.modes.length > 0 && running.length === 0",
         replace: "running.length === 0",
-        command: ['--test', "test/local/row-detail-view.test.mjs"],
+        command: ['--test', 'test/local/row-detail-view.test.mjs', '--test-name-pattern', "a snapshot with no modes is missing an executor, and one with no publisher says so"],
         gate: "a snapshot with no modes is missing an executor, and one with no publisher says so",
     },
     {
@@ -2089,7 +2089,7 @@ export const MUTATIONS = [
         file: "lib/client/detail-view.js",
         find: "!uniform.available ? t('summaryMissing')",
         replace: "uniform.available ? t('summaryMissing')",
-        command: ['--test', "test/local/row-detail-view.test.mjs"],
+        command: ['--test', 'test/local/row-detail-view.test.mjs', '--test-name-pattern', "a uniform executor is rendered with its source, and an unavailable one is missing"],
         gate: "a uniform executor is rendered with its source, and an unavailable one is missing",
     },
     {
@@ -2098,7 +2098,7 @@ export const MUTATIONS = [
         file: "lib/client/detail-view.js",
         find: "uniform?.file ?? none(t)",
         replace: "uniform?.file ?? ''",
-        command: ['--test', "test/local/row-detail-view.test.mjs"],
+        command: ['--test', 'test/local/row-detail-view.test.mjs', '--test-name-pattern', "modes that disagree have no uniform answer, so each one is listed"],
         gate: "modes that disagree have no uniform answer, so each one is listed",
     },
     {
@@ -2107,7 +2107,7 @@ export const MUTATIONS = [
         file: "lib/client/detail-view.js",
         find: "snapshot.git.length === 0 ? none(t) : snapshot.git.join(', ')",
         replace: "snapshot.git.length === 0 ? snapshot.git.join(', ') : none(t)",
-        command: ['--test', "test/local/row-detail-view.test.mjs"],
+        command: ['--test', 'test/local/row-detail-view.test.mjs', '--test-name-pattern', "the fact list names git and PowerShell readiness the same way every time"],
         gate: "the fact list names git and PowerShell readiness the same way every time",
     },
     {
@@ -2116,7 +2116,7 @@ export const MUTATIONS = [
         file: "lib/client/detail-view.js",
         find: "snapshot.powerShell.version === undefined ? '' : `（${snapshot.powerShell.version}）`",
         replace: "snapshot.powerShell.version !== undefined ? '' : `（${snapshot.powerShell.version}）`",
-        command: ['--test', "test/local/row-detail-view.test.mjs"],
+        command: ['--test', 'test/local/row-detail-view.test.mjs', '--test-name-pattern', "the fact list names git and PowerShell readiness the same way every time"],
         gate: "the fact list names git and PowerShell readiness the same way every time",
     },
     {
@@ -2125,7 +2125,7 @@ export const MUTATIONS = [
         file: "lib/client/detail-view.js",
         find: "if (subject.pkg.name !== PACKAGE)",
         replace: "if (false)",
-        command: ['--test', "test/local/row-detail-view.test.mjs"],
+        command: ['--test', 'test/local/row-detail-view.test.mjs', '--test-name-pattern', "only this plugin own pages get a status section"],
         gate: "only this plugin own pages get a status section",
     },
     {
@@ -2134,7 +2134,7 @@ export const MUTATIONS = [
         file: "lib/client/detail-view.js",
         find: "if (subject.kind === 'item')",
         replace: "if (subject.kind === 'bundle')",
-        command: ['--test', "test/local/row-detail-view.test.mjs"],
+        command: ['--test', 'test/local/row-detail-view.test.mjs', '--test-name-pattern', "only this plugin own pages get a status section"],
         gate: "only this plugin own pages get a status section",
     },
     {
@@ -2143,7 +2143,7 @@ export const MUTATIONS = [
         file: "lib/disk/measure.js",
         find: "merged.bytes += part.bytes;",
         replace: "merged.bytes = part.bytes;",
-        command: ['--test', "test/local/disk-measure-merge.test.mjs"],
+        command: ['--test', 'test/local/disk-measure-merge.test.mjs', '--test-name-pattern', "every count is summed, including the ones that never shrink"],
         gate: "every count is summed, including the ones that never shrink",
     },
     {
@@ -2152,7 +2152,7 @@ export const MUTATIONS = [
         file: "lib/disk/measure.js",
         find: "merged.skippedCount += part.skippedCount;",
         replace: "merged.skippedCount = part.skippedCount;",
-        command: ['--test', "test/local/disk-measure-merge.test.mjs"],
+        command: ['--test', 'test/local/disk-measure-merge.test.mjs', '--test-name-pattern', "every count is summed, including the ones that never shrink"],
         gate: "every count is summed, including the ones that never shrink",
     },
     {
@@ -2161,7 +2161,7 @@ export const MUTATIONS = [
         file: "lib/disk/measure.js",
         find: "merged.truncated = merged.truncated || part.truncated;",
         replace: "merged.truncated = merged.truncated && part.truncated;",
-        command: ['--test', "test/local/disk-measure-merge.test.mjs"],
+        command: ['--test', 'test/local/disk-measure-merge.test.mjs', '--test-name-pattern', "one truncated part truncates the merge, and no part means no truncation"],
         gate: "one truncated part truncates the merge, and no part means no truncation",
     },
     {
@@ -2170,7 +2170,7 @@ export const MUTATIONS = [
         file: "lib/disk/measure.js",
         find: "if (merged.skipped.length < DEFAULT_SKIP_LIMIT)",
         replace: "if (true)",
-        command: ['--test', "test/local/disk-measure-merge.test.mjs"],
+        command: ['--test', 'test/local/disk-measure-merge.test.mjs', '--test-name-pattern', "the reported lists stay bounded even when one part is larger than the limit"],
         gate: "the reported lists stay bounded even when one part is larger than the limit",
     },
     {
@@ -2179,7 +2179,7 @@ export const MUTATIONS = [
         file: "lib/disk/measure.js",
         find: "if (merged.samples.length < DEFAULT_SAMPLE_LIMIT)",
         replace: "if (true)",
-        command: ['--test', "test/local/disk-measure-merge.test.mjs"],
+        command: ['--test', 'test/local/disk-measure-merge.test.mjs', '--test-name-pattern', "the reported lists stay bounded even when one part is larger than the limit"],
         gate: "the reported lists stay bounded even when one part is larger than the limit",
     },
     {
@@ -2188,7 +2188,7 @@ export const MUTATIONS = [
         file: "lib/disk/measure.js",
         find: "if (part.ageMs !== null && (merged.ageMs === null || part.ageMs > merged.ageMs))",
         replace: "if (part.ageMs !== null && (merged.ageMs === null || part.ageMs < merged.ageMs))",
-        command: ['--test', "test/local/disk-measure-merge.test.mjs"],
+        command: ['--test', 'test/local/disk-measure-merge.test.mjs', '--test-name-pattern', "the age of the merged row is the oldest part, and a zero age is a real age"],
         gate: "the age of the merged row is the oldest part, and a zero age is a real age",
     },
     {
@@ -2197,7 +2197,7 @@ export const MUTATIONS = [
         file: "lib/disk/measure.js",
         find: "merged.buckets[key] = bucket;",
         replace: "merged.buckets[key] = merged.buckets[key] ?? bucket;",
-        command: ['--test', "test/local/disk-measure-merge.test.mjs"],
+        command: ['--test', 'test/local/disk-measure-merge.test.mjs', '--test-name-pattern', "buckets are unioned, and the later part wins a shared key"],
         gate: "buckets are unioned, and the later part wins a shared key",
     },
     {
@@ -2215,7 +2215,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/ranges.js",
         find: "|| value.truncated !== false || value.failed !== 0",
         replace: "|| value.failed !== 0",
-        command: ['--test', "test/local/compact-ranges-guards.test.mjs"],
+        command: ['--test', 'test/local/compact-ranges-guards.test.mjs', '--test-name-pattern', "the outer result has to agree with the request before any range is rendered"],
         gate: "the outer result has to agree with the request before any range is rendered",
     },
     {
@@ -2224,7 +2224,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/ranges.js",
         find: "!integer(offset) || offset < 1",
         replace: "!integer(offset)",
-        command: ['--test', "test/local/compact-ranges-guards.test.mjs"],
+        command: ['--test', 'test/local/compact-ranges-guards.test.mjs', '--test-name-pattern', "a requested range whose bounds are not positive integers is not rendered"],
         gate: "a requested range whose bounds are not positive integers is not rendered",
     },
     {
@@ -2233,7 +2233,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/ranges.js",
         find: "!integer(limit) || limit < 1",
         replace: "!integer(limit)",
-        command: ['--test', "test/local/compact-ranges-guards.test.mjs"],
+        command: ['--test', 'test/local/compact-ranges-guards.test.mjs', '--test-name-pattern', "a requested range whose bounds are not positive integers is not rendered"],
         gate: "a requested range whose bounds are not positive integers is not rendered",
     },
     {
@@ -2242,7 +2242,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/ranges.js",
         find: "value.complete !== (offset - 1 + expected >= value.lineCount)",
         replace: "false",
-        command: ['--test', "test/local/compact-ranges-guards.test.mjs"],
+        command: ['--test', 'test/local/compact-ranges-guards.test.mjs', '--test-name-pattern', "the line count, the continuation and the complete flag are cross-checked against the window"],
         gate: "the line count, the continuation and the complete flag are cross-checked against the window",
     },
     {
@@ -2251,7 +2251,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/ranges.js",
         find: "item.view === 'hex'",
         replace: "item.view === 'binary'",
-        command: ['--test', "test/local/compact-ranges-guards.test.mjs"],
+        command: ['--test', 'test/local/compact-ranges-guards.test.mjs', '--test-name-pattern', "every rendered line has to be the line at its position in its own file"],
         gate: "every rendered line has to be the line at its position in its own file",
     },
     {
@@ -2260,7 +2260,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/ranges.js",
         find: "observed.length > 1 && observed.every",
         replace: "observed.length > 0 && observed.every",
-        command: ['--test', "test/local/compact-ranges-guards.test.mjs"],
+        command: ['--test', 'test/local/compact-ranges-guards.test.mjs', '--test-name-pattern', "a fully evidenced range renders a header, the numbered lines and the revision footer"],
         gate: "a fully evidenced range renders a header, the numbered lines and the revision footer",
     },
     {
@@ -2269,7 +2269,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/ranges.js",
         find: "item.total === 0 ? '(empty file)' : '(no lines in this range)'",
         replace: "item.total === 0 ? '(no lines in this range)' : '(empty file)'",
-        command: ['--test', "test/local/compact-ranges-guards.test.mjs"],
+        command: ['--test', 'test/local/compact-ranges-guards.test.mjs', '--test-name-pattern', "an empty file and an empty window are told apart"],
         gate: "an empty file and an empty window are told apart",
     },
     {
@@ -2278,7 +2278,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/read-observation.js",
         find: "if (!['completed', 'partial'].includes(String(value.status)) || value.pending !== 0 || value.failed !== 0",
         replace: "if (!['completed', 'partial'].includes(String(value.status))",
-        command: ['--test', "test/local/native-read-evidence.test.mjs"],
+        command: ['--test', 'test/local/native-read-evidence.test.mjs', '--test-name-pattern', "a batch read is evidence only when every sibling is, and the counters agree"],
         gate: "a batch read is evidence only when every sibling is, and the counters agree",
     },
     {
@@ -2287,7 +2287,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/read-observation.js",
         find: "|| !Array.isArray(value.items) || !value.items.length || value.nextIndex !== value.items.length",
         replace: "|| !Array.isArray(value.items) || !value.items.length || value.nextIndex > value.items.length",
-        command: ['--test', "test/local/native-read-evidence.test.mjs"],
+        command: ['--test', 'test/local/native-read-evidence.test.mjs', '--test-name-pattern', "a batch read is evidence only when every sibling is, and the counters agree"],
         gate: "a batch read is evidence only when every sibling is, and the counters agree",
     },
     {
@@ -2296,7 +2296,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/read-observation.js",
         find: "exec.arguments.files.length !== value.items.length)",
         replace: "exec.arguments.files.length < value.items.length)",
-        command: ['--test', "test/local/native-read-evidence.test.mjs"],
+        command: ['--test', 'test/local/native-read-evidence.test.mjs', '--test-name-pattern', "a batch read is evidence only when every sibling is, and the counters agree"],
         gate: "a batch read is evidence only when every sibling is, and the counters agree",
     },
     {
@@ -2305,7 +2305,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/read-observation.js",
         find: "if (files.some(item => item === undefined))",
         replace: "if (false)",
-        command: ['--test', "test/local/native-read-evidence.test.mjs"],
+        command: ['--test', 'test/local/native-read-evidence.test.mjs', '--test-name-pattern', "a batch read is evidence only when every sibling is, and the counters agree"],
         gate: "a batch read is evidence only when every sibling is, and the counters agree",
     },
     {
@@ -2314,7 +2314,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/read-observation.js",
         find: "|| block.text.includes('TruncatedBy: output-budget')",
         replace: "|| false",
-        command: ['--test', "test/local/native-read-evidence.test.mjs"],
+        command: ['--test', 'test/local/native-read-evidence.test.mjs', '--test-name-pattern', "output the host cut for budget is refused even when the renderer produced it"],
         gate: "output the host cut for budget is refused even when the renderer produced it",
     },
     {
@@ -2323,7 +2323,7 @@ export const MUTATIONS = [
         file: "lib/consumer/options.js",
         find: "if (!keys.includes(key))",
         replace: "if (false)",
-        command: ['--test', "test/local/integration-options.test.mjs"],
+        command: ['--test', 'test/local/integration-options.test.mjs', '--test-name-pattern', "an unknown key is named instead of ignored"],
         gate: "an unknown key is named instead of ignored",
     },
     {
@@ -2332,7 +2332,7 @@ export const MUTATIONS = [
         file: "lib/consumer/options.js",
         find: "{0,127}$/u.test(input.preset))",
         replace: "{0,128}$/u.test(input.preset))",
-        command: ['--test', "test/local/integration-options.test.mjs"],
+        command: ['--test', 'test/local/integration-options.test.mjs', '--test-name-pattern', "the preset id is checked before anything is resolved"],
         gate: "the preset id is checked before anything is resolved",
     },
     {
@@ -2341,7 +2341,7 @@ export const MUTATIONS = [
         file: "lib/consumer/options.js",
         find: "const hidePwsh = boolean('hidePwsh', false) && shell;",
         replace: "const hidePwsh = boolean('hidePwsh', false) || shell;",
-        command: ['--test', "test/local/integration-options.test.mjs"],
+        command: ['--test', 'test/local/integration-options.test.mjs', '--test-name-pattern', "hiding pwsh without publishing a shell is retained as intent, not as truth"],
         gate: "hiding pwsh without publishing a shell is retained as intent, not as truth",
     },
     {
@@ -2350,7 +2350,7 @@ export const MUTATIONS = [
         file: "lib/consumer/options.js",
         find: "if (input.residentNames !== undefined && presentation === 'ptc')",
         replace: "if (input.residentNames !== undefined)",
-        command: ['--test', "test/local/integration-options.test.mjs"],
+        command: ['--test', 'test/local/integration-options.test.mjs', '--test-name-pattern', "the resident list is validated, migrated and deduplicated"],
         gate: "the resident list is validated, migrated and deduplicated",
     },
     {
@@ -2359,7 +2359,7 @@ export const MUTATIONS = [
         file: "lib/consumer/options.js",
         find: "if (presentation === 'ptc' && !files)",
         replace: "if (false)",
-        command: ['--test', "test/local/integration-options.test.mjs"],
+        command: ['--test', 'test/local/integration-options.test.mjs', '--test-name-pattern', "a PTC row cannot keep options that only the Native face uses"],
         gate: "a PTC row cannot keep options that only the Native face uses",
     },
     {
@@ -2368,7 +2368,7 @@ export const MUTATIONS = [
         file: "lib/consumer/options.js",
         find: "|| name.startsWith('ops_') || name === 'run_code'",
         replace: "|| name === 'run_code'",
-        command: ['--test', "test/local/integration-options.test.mjs"],
+        command: ['--test', 'test/local/integration-options.test.mjs', '--test-name-pattern', "an external tool name is refused when it is reserved or malformed"],
         gate: "an external tool name is refused when it is reserved or malformed",
     },
     {
@@ -2377,7 +2377,7 @@ export const MUTATIONS = [
         file: "lib/consumer/options.js",
         find: "if (externalAlwaysLoaded.some(name => !externalTools.includes(name) || externalDisabled.includes(name)))",
         replace: "if (externalAlwaysLoaded.some(name => !externalTools.includes(name)))",
-        command: ['--test', "test/local/integration-options.test.mjs"],
+        command: ['--test', 'test/local/integration-options.test.mjs', '--test-name-pattern', "an always-loaded external tool must be allowed and not disabled"],
         gate: "an always-loaded external tool must be allowed and not disabled",
     },
     {
@@ -2386,7 +2386,7 @@ export const MUTATIONS = [
         file: "lib/consumer/options.js",
         find: "const allowedTools = input.allowedTools ?? (enabled ? undefined : []);",
         replace: "const allowedTools = input.allowedTools;",
-        command: ['--test', "test/local/integration-options.test.mjs"],
+        command: ['--test', 'test/local/integration-options.test.mjs', '--test-name-pattern', "a row that publishes no discovery gets an empty allowlist, not undefined"],
         gate: "a row that publishes no discovery gets an empty allowlist, not undefined",
     },    {
         id: "pending-gone-reported-unverified",
@@ -2394,7 +2394,7 @@ export const MUTATIONS = [
         file: "lib/cli/pending-scratch.js",
         find: "item.decision = 'gone';",
         replace: "item.decision = 'unverified';",
-        command: ['--test', "test/local/pending-sweep-plan.test.mjs"],
+        command: ['--test', 'test/local/pending-sweep-plan.test.mjs', '--test-name-pattern', "a record whose directory is gone is dropped by a sweep, not kept as unverified"],
         gate: "a record whose directory is gone is dropped by a sweep, not kept as unverified",
     },
     {
@@ -2403,7 +2403,7 @@ export const MUTATIONS = [
         file: "lib/cli/pending-scratch.js",
         find: "if (canonical(record.scratch) !== record.scratch)",
         replace: "if (false)",
-        command: ['--test', "test/local/pending-sweep-plan.test.mjs"],
+        command: ['--test', 'test/local/pending-sweep-plan.test.mjs', '--test-name-pattern', "a path that is not already canonical is unverified even when it resolves here"],
         gate: "a path that is not already canonical is unverified even when it resolves here",
     },
     {
@@ -2412,7 +2412,7 @@ export const MUTATIONS = [
         file: "lib/cli/pending-scratch.js",
         find: "else if (path.dirname(record.scratch) !== tmpRoot)",
         replace: "else if (false)",
-        command: ['--test', "test/local/pending-sweep-plan.test.mjs"],
+        command: ['--test', 'test/local/pending-sweep-plan.test.mjs', '--test-name-pattern', "a path deeper than one segment under the temporary root is unverified"],
         gate: "a path deeper than one segment under the temporary root is unverified",
     },
     {
@@ -2421,7 +2421,7 @@ export const MUTATIONS = [
         file: "lib/cli/pending-scratch.js",
         find: "else if (!PENDING_SCRATCH_NAME.test(path.basename(record.scratch)))",
         replace: "else if (false)",
-        command: ['--test', "test/local/pending-sweep-plan.test.mjs"],
+        command: ['--test', 'test/local/pending-sweep-plan.test.mjs', '--test-name-pattern', "a directory this module did not name is unverified"],
         gate: "a directory this module did not name is unverified",
     },
     {
@@ -2430,7 +2430,7 @@ export const MUTATIONS = [
         file: "lib/cli/pending-scratch.js",
         find: "else if (!stat.isDirectory() || stat.isSymbolicLink())",
         replace: "else if (false)",
-        command: ['--test', "test/local/pending-sweep-plan.test.mjs"],
+        command: ['--test', 'test/local/pending-sweep-plan.test.mjs', '--test-name-pattern', "a regular file and a link wear the name without earning the delete"],
         gate: "a regular file and a link wear the name without earning the delete",
     },
     {
@@ -2439,7 +2439,7 @@ export const MUTATIONS = [
         file: "lib/cli/pending-scratch.js",
         find: "index < keepCount",
         replace: "index <= keepCount",
-        command: ['--test', "test/local/pending-sweep-plan.test.mjs"],
+        command: ['--test', 'test/local/pending-sweep-plan.test.mjs', '--test-name-pattern', "the count budget reclaims the oldest, newest first"],
         gate: "the count budget reclaims the oldest, newest first",
     },
     {
@@ -2457,7 +2457,7 @@ export const MUTATIONS = [
         file: "lib/cli/pending-scratch.js",
         find: "if (!validRecord(value)) {",
         replace: "if (false) {",
-        command: ['--test', "test/local/pending-sweep-plan.test.mjs"],
+        command: ['--test', 'test/local/pending-sweep-plan.test.mjs', '--test-name-pattern', "a record that cannot authorize anything is named, never interpreted"],
         gate: "a record that cannot authorize anything is named, never interpreted",
     },
     {
@@ -2466,7 +2466,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/read-dedup.js",
         find: "if (!harmless.has(exec.name)) {",
         replace: "if (false) {",
-        command: ['--test', "test/local/read-dedup-state.test.mjs"],
+        command: ['--test', 'test/local/read-dedup-state.test.mjs', '--test-name-pattern', "a mutating call in between drops the evidence"],
         gate: "a mutating call in between drops the evidence",
     },
     {
@@ -2475,7 +2475,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/read-dedup.js",
         find: "if (event.type === 'sandbox/mode') {",
         replace: "if (false) {",
-        command: ['--test', "test/local/read-dedup-state.test.mjs"],
+        command: ['--test', 'test/local/read-dedup-state.test.mjs', '--test-name-pattern', "a sandbox mode change drops the evidence"],
         gate: "a sandbox mode change drops the evidence",
     },
     {
@@ -2484,7 +2484,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/read-dedup.js",
         find: "if (previous?.session === agent.session && previous.generation === value)",
         replace: "if (previous?.session === agent.session && previous.generation !== value)",
-        command: ['--test', "test/local/read-dedup-state.test.mjs"],
+        command: ['--test', 'test/local/read-dedup-state.test.mjs', '--test-name-pattern', "a repeated read of an unchanged file is answered with a notice"],
         gate: "a repeated read of an unchanged file is answered with a notice",
     },
     {
@@ -2493,7 +2493,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/read-dedup.js",
         find: "if (state.records.some(entry => entry.callId === exec.callId)) {",
         replace: "if (false) {",
-        command: ['--test', "test/local/read-dedup-state.test.mjs"],
+        command: ['--test', 'test/local/read-dedup-state.test.mjs', '--test-name-pattern', "reusing a call id drops the evidence instead of trusting it twice"],
         gate: "reusing a call id drops the evidence instead of trusting it twice",
     },
     {
@@ -2502,7 +2502,7 @@ export const MUTATIONS = [
         file: "lib/projections/native/read-dedup.js",
         find: "exec.callId.length > 256",
         replace: "exec.callId.length > 0",
-        command: ['--test', "test/local/read-dedup-state.test.mjs"],
+        command: ['--test', 'test/local/read-dedup-state.test.mjs', '--test-name-pattern', "a repeated read of an unchanged file is answered with a notice"],
         gate: "a repeated read of an unchanged file is answered with a notice",
     },
     {
@@ -2511,7 +2511,7 @@ export const MUTATIONS = [
         file: "lib/review/snapshot.js",
         find: "        || pr.filesTruncated || pr.issuesTruncated || pr.issues.some(issue => issue.truncated)",
         replace: "        || pr.issues.some(issue => issue.truncated)",
-        command: ['--test', "test/local/review-snapshot.test.mjs"],
+        command: ['--test', 'test/local/review-snapshot.test.mjs', '--test-name-pattern', "the packet says partial for every reason that bounds the evidence, and completed only when none does"],
         gate: "the packet says partial for every reason that bounds the evidence, and completed only when none does",
     },
     {
@@ -2520,7 +2520,7 @@ export const MUTATIONS = [
         file: "lib/review/snapshot.js",
         find: "pr.githubMerge.matchesRequestedBase || pr.githubMerge.mergeable === null",
         replace: "false",
-        command: ['--test', "test/local/review-snapshot.test.mjs"],
+        command: ['--test', 'test/local/review-snapshot.test.mjs', '--test-name-pattern', "the packet says partial for every reason that bounds the evidence, and completed only when none does"],
         gate: "the packet says partial for every reason that bounds the evidence, and completed only when none does",
     },
     {
@@ -2529,7 +2529,7 @@ export const MUTATIONS = [
         file: "lib/review/snapshot.js",
         find: "                mergeable: pr.mergeable === 'MERGEABLE' ? true : pr.mergeable === 'CONFLICTING' ? false : null,",
         replace: "                mergeable: pr.mergeable === 'MERGEABLE' ? true : null,",
-        command: ['--test', "test/local/review-snapshot.test.mjs"],
+        command: ['--test', 'test/local/review-snapshot.test.mjs', '--test-name-pattern', "the packet says partial for every reason that bounds the evidence, and completed only when none does"],
         gate: "the packet says partial for every reason that bounds the evidence, and completed only when none does",
     },
     {
@@ -2538,7 +2538,7 @@ export const MUTATIONS = [
         file: "lib/review/snapshot.js",
         find: "                matchesRequestedBase: Boolean(baseSha && sha(pr.baseRefOid) === baseSha),",
         replace: "                matchesRequestedBase: Boolean(sha(pr.baseRefOid) === baseSha),",
-        command: ['--test', "test/local/review-snapshot.test.mjs"],
+        command: ['--test', 'test/local/review-snapshot.test.mjs', '--test-name-pattern', "mergeability keeps three states, and only a verified base may be matched"],
         gate: "mergeability keeps three states, and only a verified base may be matched",
     },
     {
@@ -2547,7 +2547,7 @@ export const MUTATIONS = [
         file: "lib/review/snapshot.js",
         find: "            if (pr.number !== number || !sha(pr.headRefOid))",
         replace: "            if (!sha(pr.headRefOid))",
-        command: ['--test', "test/local/review-snapshot.test.mjs"],
+        command: ['--test', 'test/local/review-snapshot.test.mjs', '--test-name-pattern', "an answer for another PR, or without a usable head SHA, is unknown rather than reused"],
         gate: "an answer for another PR, or without a usable head SHA, is unknown rather than reused",
     },
     {
@@ -2556,7 +2556,7 @@ export const MUTATIONS = [
         file: "lib/review/snapshot.js",
         find: "    if (Buffer.byteLength(output) > 64 * 1024) {",
         replace: "    if (Buffer.byteLength(output) > 640 * 1024) {",
-        command: ['--test', "test/local/review-snapshot.test.mjs"],
+        command: ['--test', 'test/local/review-snapshot.test.mjs', '--test-name-pattern', "a packet over 64 KiB is bounded and marked, never silently shipped whole"],
         gate: "a packet over 64 KiB is bounded and marked, never silently shipped whole",
     },
     {
@@ -2565,7 +2565,7 @@ export const MUTATIONS = [
         file: "lib/review/snapshot.js",
         find: "            const latest = runs.sort((a, b) => text(b.created_at).localeCompare(text(a.created_at)))[0];",
         replace: "            const latest = runs.sort((a, b) => text(b.created_at).localeCompare(text(a.created_at))).at(-1);",
-        command: ['--test', "test/local/review-snapshot.test.mjs"],
+        command: ['--test', 'test/local/review-snapshot.test.mjs', '--test-name-pattern', "the packet says partial for every reason that bounds the evidence, and completed only when none does"],
         gate: "the packet says partial for every reason that bounds the evidence, and completed only when none does",
     },
     {
@@ -2574,7 +2574,7 @@ export const MUTATIONS = [
         file: "lib/shells/manager.js",
         find: "if (yes && !dryRun)",
         replace: "if (yes)",
-        command: ['--test', "test/local/shell-manager-selection.test.mjs"],
+        command: ['--test', 'test/local/shell-manager-selection.test.mjs', '--test-name-pattern', "a removal nobody confirmed is a preview, and the payload stays"],
         gate: "a removal nobody confirmed is a preview, and the payload stays",
     },
     {
@@ -2583,7 +2583,7 @@ export const MUTATIONS = [
         file: "lib/shells/manager.js",
         find: "action: yes && !dryRun ? 'removed' : 'preview'",
         replace: "action: 'removed'",
-        command: ['--test', "test/local/shell-manager-selection.test.mjs"],
+        command: ['--test', 'test/local/shell-manager-selection.test.mjs', '--test-name-pattern', "a removal nobody confirmed is a preview, and the payload stays"],
         gate: "a removal nobody confirmed is a preview, and the payload stays",
     },
     {
@@ -2592,7 +2592,7 @@ export const MUTATIONS = [
         file: "lib/shells/manager.js",
         find: "if (!path.isAbsolute(candidate))",
         replace: "if (false)",
-        command: ['--test', "test/local/shell-manager-selection.test.mjs"],
+        command: ['--test', 'test/local/shell-manager-selection.test.mjs', '--test-name-pattern', "a relative path and a missing absolute path are told apart"],
         gate: "a relative path and a missing absolute path are told apart",
     },
     {
@@ -2601,7 +2601,7 @@ export const MUTATIONS = [
         file: "lib/shells/manager.js",
         find: "if (!isSpawnableFile(absolute))",
         replace: "if (false)",
-        command: ['--test', "test/local/shell-manager-selection.test.mjs"],
+        command: ['--test', 'test/local/shell-manager-selection.test.mjs', '--test-name-pattern', "a relative path and a missing absolute path are told apart"],
         gate: "a relative path and a missing absolute path are told apart",
     },
     {
@@ -2610,7 +2610,7 @@ export const MUTATIONS = [
         file: "lib/shells/manager.js",
         find: "if (file === undefined)",
         replace: "if (false)",
-        command: ['--test', "test/local/shell-manager-selection.test.mjs"],
+        command: ['--test', 'test/local/shell-manager-selection.test.mjs', '--test-name-pattern', "no executable means no engine, and a niu payload is named as one"],
         gate: "no executable means no engine, and a niu payload is named as one",
     },
     {
@@ -2619,7 +2619,7 @@ export const MUTATIONS = [
         file: "lib/panel/collect.js",
         find: "if (state.openFailed || state.capped)",
         replace: "if (state.openFailed)",
-        command: ['--test', "test/local/panel-cap-resume.test.mjs"],
+        command: ['--test', 'test/local/panel-cap-resume.test.mjs', '--test-name-pattern', "a log that was already sealed is never reopened for appending"],
         gate: "a log that was already sealed is never reopened for appending",
     },
     {
@@ -2628,7 +2628,7 @@ export const MUTATIONS = [
         file: "lib/panel/collect.js",
         find: "state.size = prior.size;",
         replace: "state.size = 0;",
-        command: ['--test', "test/local/panel-cap-resume.test.mjs"],
+        command: ['--test', 'test/local/panel-cap-resume.test.mjs', '--test-name-pattern', "a resumed log close to the ceiling seals on the next event instead of growing past it"],
         gate: "a resumed log close to the ceiling seals on the next event instead of growing past it",
     },
     {
@@ -2637,7 +2637,7 @@ export const MUTATIONS = [
         file: "lib/panel/collect.js",
         find: "state.capped = prior.capped;",
         replace: "state.capped = false;",
-        command: ['--test', "test/local/panel-cap-resume.test.mjs"],
+        command: ['--test', 'test/local/panel-cap-resume.test.mjs', '--test-name-pattern', "a log that was already sealed is never reopened for appending"],
         gate: "a log that was already sealed is never reopened for appending",
     },
     {
@@ -2646,7 +2646,7 @@ export const MUTATIONS = [
         file: "lib/cli/pending-scratch.js",
         find: "result.bytes += item.measuredBytes;",
         replace: "result.bytes = item.measuredBytes;",
-        command: ['--test', "test/local/pending-sweep-failures.test.mjs"],
+        command: ['--test', 'test/local/pending-sweep-failures.test.mjs', '--test-name-pattern', "the reported byte total counts only what was actually freed"],
         gate: "the reported byte total counts only what was actually freed",
     },
     {
@@ -2655,7 +2655,7 @@ export const MUTATIONS = [
         file: "lib/cli/pending-scratch.js",
         find: "const aside = item.scratch + '.reclaim-' + now.toString(36);",
         replace: "const aside = item.scratch + '.reclaim-' + now.toString(10);",
-        command: ['--test', "test/local/pending-sweep-failures.test.mjs"],
+        command: ['--test', 'test/local/pending-sweep-failures.test.mjs', '--test-name-pattern', "a refused remove rewrites the record onto the aside name, so the next sweep can retry"],
         gate: "a refused remove rewrites the record onto the aside name, so the next sweep can retry",
     },
     {
@@ -2664,7 +2664,7 @@ export const MUTATIONS = [
         file: "lib/cli/pending-scratch.js",
         find: "scratch: aside,",
         replace: "scratch: item.scratch,",
-        command: ['--test', "test/local/pending-sweep-failures.test.mjs"],
+        command: ['--test', 'test/local/pending-sweep-failures.test.mjs', '--test-name-pattern', "a refused remove rewrites the record onto the aside name, so the next sweep can retry"],
         gate: "a refused remove rewrites the record onto the aside name, so the next sweep can retry",
     },
     {
@@ -2673,7 +2673,7 @@ export const MUTATIONS = [
         file: "lib/cli/pending-scratch.js",
         find: "result.unverified.push(item.scratch);",
         replace: "result.kept.push(item.scratch);",
-        command: ['--test', "test/local/pending-sweep-failures.test.mjs"],
+        command: ['--test', 'test/local/pending-sweep-failures.test.mjs', '--test-name-pattern', "an unverified record is reported with its reason and never deleted"],
         gate: "an unverified record is reported with its reason and never deleted",
     },
     {
@@ -2682,7 +2682,7 @@ export const MUTATIONS = [
         file: "test/local/mutation-gate-text.test.mjs",
         find: "const MIN_LENGTH = 10;",
         replace: "const MIN_LENGTH = 0;",
-        command: ['--test', "test/local/mutation-gate-text.test.mjs"],
+        command: ['--test', 'test/local/mutation-gate-text.test.mjs', '--test-name-pattern', "the rule accepts a label that names a real sentence and rejects the rest"],
         gate: "the rule accepts a label that names a real sentence and rejects the rest",
     },
     {
@@ -2691,7 +2691,7 @@ export const MUTATIONS = [
         file: "test/local/mutation-gate-text.test.mjs",
         find: "    .filter((file) => !file.endsWith(path.join(...SELF.split('/'))));",
         replace: "    .filter(() => true);",
-        command: ['--test', "test/local/mutation-gate-text.test.mjs"],
+        command: ['--test', 'test/local/mutation-gate-text.test.mjs', '--test-name-pattern', "the corpus is the code under mutation, without the table that names the labels"],
         gate: "the corpus is the code under mutation, without the table that names the labels",
     },
     {
@@ -2709,7 +2709,7 @@ export const MUTATIONS = [
         file: "scripts/dsh-04-preflight.mjs",
         find: "if (order < 0 || (lowerStrict && order === 0)) return false;",
         replace: "if (order < 0) return false;",
-        command: ['--test', "test/local/dsh-04-preflight.test.mjs"],
+        command: ['--test', 'test/local/dsh-04-preflight.test.mjs', '--test-name-pattern', "a bound means what its operator says: > excludes, <= includes"],
         gate: "a bound means what its operator says: > excludes, <= includes",
     },
     {
@@ -2718,7 +2718,7 @@ export const MUTATIONS = [
         file: "scripts/dsh-04-preflight.mjs",
         find: "if (order > 0 || (upperStrict && order === 0)) return false;",
         replace: "if (order >= 0) return false;",
-        command: ['--test', "test/local/dsh-04-preflight.test.mjs"],
+        command: ['--test', 'test/local/dsh-04-preflight.test.mjs', '--test-name-pattern', "a bound means what its operator says: > excludes, <= includes"],
         gate: "a bound means what its operator says: > excludes, <= includes",
     },
     {
@@ -2727,7 +2727,7 @@ export const MUTATIONS = [
         file: "scripts/dsh-04-preflight.mjs",
         find: "lowerStrict = m[1] === '>';",
         replace: "lowerStrict = false;",
-        command: ['--test', "test/local/dsh-04-preflight.test.mjs"],
+        command: ['--test', 'test/local/dsh-04-preflight.test.mjs', '--test-name-pattern', "a bound means what its operator says: > excludes, <= includes"],
         gate: "a bound means what its operator says: > excludes, <= includes",
     },
     {
@@ -2736,7 +2736,7 @@ export const MUTATIONS = [
         file: "scripts/dsh-04-preflight.mjs",
         find: "upperStrict = m[1] === '<';",
         replace: "upperStrict = false;",
-        command: ['--test', "test/local/dsh-04-preflight.test.mjs"],
+        command: ['--test', 'test/local/dsh-04-preflight.test.mjs', '--test-name-pattern', "a bound means what its operator says: > excludes, <= includes"],
         gate: "a bound means what its operator says: > excludes, <= includes",
     },
     {
@@ -2745,7 +2745,7 @@ export const MUTATIONS = [
         file: "scripts/dsh-04-preflight.mjs",
         find: "return range.split('||').some((alternative) => {",
         replace: "return range.split('||').every((alternative) => {",
-        command: ['--test', "test/local/dsh-04-preflight.test.mjs"],
+        command: ['--test', 'test/local/dsh-04-preflight.test.mjs', '--test-name-pattern', "alternatives are tried one by one, and an unreadable range or version is an error"],
         gate: "alternatives are tried one by one, and an unreadable range or version is an error",
     },
     {
@@ -2754,7 +2754,7 @@ export const MUTATIONS = [
         file: "scripts/dsh-04-preflight.mjs",
         find: "if (a.pre === undefined) return 1;",
         replace: "if (a.pre === undefined) return -1;",
-        command: ['--test', "test/local/dsh-04-preflight.test.mjs"],
+        command: ['--test', 'test/local/dsh-04-preflight.test.mjs', '--test-name-pattern', "the range comparator puts a release above its own prereleases"],
         gate: "the range comparator puts a release above its own prereleases",
     },
     {
@@ -2763,7 +2763,7 @@ export const MUTATIONS = [
         file: "lib/ptc/shell-file-work.js",
         find: "if (!tokens || /[`$]/u.test(command))",
         replace: "if (!tokens)",
-        command: ['--test', "test/local/ptc-shell-file-work.test.mjs"],
+        command: ['--test', 'test/local/ptc-shell-file-work.test.mjs', '--test-name-pattern', "commands that only touch stdio or dynamic syntax are not"],
         gate: "commands that only touch stdio or dynamic syntax are not",
     },
     {
@@ -2772,7 +2772,7 @@ export const MUTATIONS = [
         file: "lib/ptc/shell-file-work.js",
         find: "'mv', 'rm', 'mkdir'",
         replace: "'mv', 'mkdir'",
-        command: ['--test', "test/local/ptc-shell-file-work.test.mjs"],
+        command: ['--test', 'test/local/ptc-shell-file-work.test.mjs', '--test-name-pattern', "commands that name a file are file work"],
         gate: "commands that name a file are file work",
     },
     {
@@ -2781,7 +2781,7 @@ export const MUTATIONS = [
         file: "lib/ptc/shell-file-work.js",
         find: "if (arg === '-f' || arg === '--file')",
         replace: "if (false)",
-        command: ['--test', "test/local/ptc-shell-file-work.test.mjs"],
+        command: ['--test', 'test/local/ptc-shell-file-work.test.mjs', '--test-name-pattern', "commands that name a file are file work"],
         gate: "commands that name a file are file work",
     },
     {
@@ -2790,7 +2790,7 @@ export const MUTATIONS = [
         file: "lib/ptc/shell-file-work.js",
         find: "if (token === '<<' || token === '<<<')",
         replace: "if (false)",
-        command: ['--test', "test/local/ptc-shell-file-work.test.mjs"],
+        command: ['--test', 'test/local/ptc-shell-file-work.test.mjs', '--test-name-pattern', "redirection into or out of a file is file work, a here-document is not"],
         gate: "redirection into or out of a file is file work, a here-document is not",
     },
     {
@@ -2799,7 +2799,7 @@ export const MUTATIONS = [
         file: "lib/ptc/shell-file-work.js",
         find: "|| (name === 'rg' && !piped);",
         replace: "|| (name === 'rg');",
-        command: ['--test', "test/local/ptc-shell-file-work.test.mjs"],
+        command: ['--test', 'test/local/ptc-shell-file-work.test.mjs', '--test-name-pattern', "a pipeline into a filter is not a file read by that filter"],
         gate: "a pipeline into a filter is not a file read by that filter",
     },
     {
@@ -2817,7 +2817,7 @@ export const MUTATIONS = [
         file: "lib/panel/types.js",
         find: "|| value.seq < 0",
         replace: "|| value.seq < -1",
-        command: ['--test', "test/local/panel-fold-event-validator.test.mjs"],
+        command: ['--test', 'test/local/panel-fold-event-validator.test.mjs', '--test-name-pattern', "the identity fields are refused when they cannot identify anything"],
         gate: "the identity fields are refused when they cannot identify anything",
     },
     {
@@ -2826,7 +2826,7 @@ export const MUTATIONS = [
         file: "lib/panel/types.js",
         find: "|| !finite(value.time) || value.time < 0 || value.time > 8_640_000_000_000_000)",
         replace: "|| !finite(value.time) || value.time > 8_640_000_000_000_000)",
-        command: ['--test', "test/local/panel-fold-event-validator.test.mjs"],
+        command: ['--test', 'test/local/panel-fold-event-validator.test.mjs', '--test-name-pattern', "the identity fields are refused when they cannot identify anything"],
         gate: "the identity fields are refused when they cannot identify anything",
     },
     {
@@ -2835,7 +2835,7 @@ export const MUTATIONS = [
         file: "lib/panel/types.js",
         find: "const optionalString = (value) => value === undefined || typeof value === 'string';",
         replace: "const optionalString = () => true;",
-        command: ['--test', "test/local/panel-fold-event-validator.test.mjs"],
+        command: ['--test', 'test/local/panel-fold-event-validator.test.mjs', '--test-name-pattern', "an optional string field is a string or absent, never a number"],
         gate: "an optional string field is a string or absent, never a number",
     },
     {
@@ -2844,7 +2844,7 @@ export const MUTATIONS = [
         file: "lib/panel/types.js",
         find: "(value.chars == null || finite(value.chars)) && (value.droppedChars == null || finite(value.droppedChars));",
         replace: "true;",
-        command: ['--test', "test/local/panel-fold-event-validator.test.mjs"],
+        command: ['--test', 'test/local/panel-fold-event-validator.test.mjs', '--test-name-pattern', "a text block carries text, chars and droppedChars or nothing at all"],
         gate: "a text block carries text, chars and droppedChars or nothing at all",
     },
     {
@@ -2853,7 +2853,7 @@ export const MUTATIONS = [
         file: "lib/panel/types.js",
         find: "if (value.usage[key] !== undefined && !finite(value.usage[key]))",
         replace: "if (false)",
-        command: ['--test', "test/local/panel-fold-event-validator.test.mjs"],
+        command: ['--test', 'test/local/panel-fold-event-validator.test.mjs', '--test-name-pattern', "token totals are numbers or absent, and the bucket list holds strings"],
         gate: "token totals are numbers or absent, and the bucket list holds strings",
     },
     {
@@ -2862,7 +2862,7 @@ export const MUTATIONS = [
         file: "lib/panel/types.js",
         find: "if (value.toolCalls !== undefined && !Array.isArray(value.toolCalls))",
         replace: "if (false)",
-        command: ['--test', "test/local/panel-fold-event-validator.test.mjs"],
+        command: ['--test', 'test/local/panel-fold-event-validator.test.mjs', '--test-name-pattern', "token totals are numbers or absent, and the bucket list holds strings"],
         gate: "token totals are numbers or absent, and the bucket list holds strings",
     },
     {
@@ -2871,7 +2871,7 @@ export const MUTATIONS = [
         file: "lib/panel/types.js",
         find: "!value.usageBuckets.every(item => typeof item === 'string')",
         replace: "!value.usageBuckets.every(() => true)",
-        command: ['--test', "test/local/panel-fold-event-validator.test.mjs"],
+        command: ['--test', 'test/local/panel-fold-event-validator.test.mjs', '--test-name-pattern', "token totals are numbers or absent, and the bucket list holds strings"],
         gate: "token totals are numbers or absent, and the bucket list holds strings",
     },
     {
@@ -2880,7 +2880,7 @@ export const MUTATIONS = [
         file: "lib/tui/result.js",
         find: "if (!JSON_TOOLS.has(tool) || !record(data))",
         replace: "if (!record(data))",
-        command: ['--test', "test/local/tui-result-outcome.test.mjs"],
+        command: ['--test', 'test/local/tui-result-outcome.test.mjs', '--test-name-pattern', "a tool outside the JSON set, or data that is not a record, proves nothing"],
         gate: "a tool outside the JSON set, or data that is not a record, proves nothing",
     },
     {
@@ -2889,7 +2889,7 @@ export const MUTATIONS = [
         file: "lib/tui/result.js",
         find: "const meta = !nested && record(data.meta) ? data.meta[OUTCOME_META] : undefined;",
         replace: "const meta = record(data.meta) ? data.meta[OUTCOME_META] : undefined;",
-        command: ['--test', "test/local/tui-result-outcome.test.mjs"],
+        command: ['--test', 'test/local/tui-result-outcome.test.mjs', '--test-name-pattern', "host presentation metadata wins over the parsed envelope"],
         gate: "host presentation metadata wins over the parsed envelope",
     },
     {
@@ -2898,7 +2898,7 @@ export const MUTATIONS = [
         file: "lib/tui/result.js",
         find: "if (!Array.isArray(content) || content.length !== 1 || !record(content[0]) || content[0].type !== 'text')",
         replace: "if (!Array.isArray(content) || content.length < 1)",
-        command: ['--test', "test/local/tui-result-outcome.test.mjs"],
+        command: ['--test', 'test/local/tui-result-outcome.test.mjs', '--test-name-pattern', "only one text block holding JSON is an envelope"],
         gate: "only one text block holding JSON is an envelope",
     },
     {
@@ -2907,7 +2907,7 @@ export const MUTATIONS = [
         file: "lib/tui/result.js",
         find: "if (integer(value[key]))",
         replace: "if (value[key] !== undefined)",
-        command: ['--test', "test/local/tui-result-outcome.test.mjs"],
+        command: ['--test', 'test/local/tui-result-outcome.test.mjs', '--test-name-pattern', "a summary keeps only the counts and flags it can trust"],
         gate: "a summary keeps only the counts and flags it can trust",
     },
     {
@@ -2916,7 +2916,7 @@ export const MUTATIONS = [
         file: "lib/tui/result.js",
         find: "if (typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(code))",
         replace: "if (typeof code === 'string')",
-        command: ['--test', "test/local/tui-result-outcome.test.mjs"],
+        command: ['--test', 'test/local/tui-result-outcome.test.mjs', '--test-name-pattern', "a summary keeps only the counts and flags it can trust"],
         gate: "a summary keeps only the counts and flags it can trust",
     },
     {
@@ -2925,7 +2925,7 @@ export const MUTATIONS = [
         file: "lib/tui/result.js",
         find: "outcome: hostFailed && (outcome === 'completed' || outcome === 'planned') ? 'unconfirmed' : outcome",
         replace: "outcome: hostFailed && (outcome === 'completed') ? 'unconfirmed' : outcome",
-        command: ['--test', "test/local/tui-result-outcome.test.mjs"],
+        command: ['--test', 'test/local/tui-result-outcome.test.mjs', '--test-name-pattern', "a host-side failure demotes a verdict it cannot support"],
         gate: "a host-side failure demotes a verdict it cannot support",
     },
     {
@@ -2943,7 +2943,7 @@ export const MUTATIONS = [
         file: "lib/discovery/providers.js",
         find: "void Promise.resolve(result).catch(() => { /* fail closed below */ });",
         replace: "void Promise.resolve(result);",
-        command: ['--test', "test/local/discovery-providers-guard.test.mjs"],
+        command: ['--test', 'test/local/discovery-providers-guard.test.mjs', '--test-name-pattern', "an asynchronous answer is not support, and its rejection is consumed"],
         gate: "an asynchronous answer is not support, and its rejection is consumed",
     },
     {
@@ -2952,7 +2952,7 @@ export const MUTATIONS = [
         file: "lib/discovery/providers.js",
         find: "return false;",
         replace: "return true;",
-        command: ['--test', "test/local/discovery-providers-guard.test.mjs"],
+        command: ['--test', 'test/local/discovery-providers-guard.test.mjs', '--test-name-pattern', "a hook that throws is a refusal, not a crash"],
         gate: "a hook that throws is a refusal, not a crash",
     },
     {
@@ -2961,7 +2961,7 @@ export const MUTATIONS = [
         file: "lib/discovery/providers.js",
         find: "definition.name.startsWith('ops_')",
         replace: "definition.name.startsWith('ops_x')",
-        command: ['--test', "test/local/discovery-providers-guard.test.mjs"],
+        command: ['--test', 'test/local/discovery-providers-guard.test.mjs', '--test-name-pattern', "a capability must have its own non-reserved name"],
         gate: "a capability must have its own non-reserved name",
     },
     {
@@ -2970,7 +2970,7 @@ export const MUTATIONS = [
         file: "lib/discovery/providers.js",
         find: "if (capability.discoverable !== undefined && typeof capability.discoverable !== 'function')",
         replace: "if (false)",
-        command: ['--test', "test/local/discovery-providers-guard.test.mjs"],
+        command: ['--test', 'test/local/discovery-providers-guard.test.mjs', '--test-name-pattern', "the optional hooks are typed when present"],
         gate: "the optional hooks are typed when present",
     },
     {
@@ -2979,7 +2979,7 @@ export const MUTATIONS = [
         file: "lib/discovery/providers.js",
         find: "!['resident', 'on-demand'].includes(capability.disclosure)",
         replace: "capability.disclosure === 'never'",
-        command: ['--test', "test/local/discovery-providers-guard.test.mjs"],
+        command: ['--test', 'test/local/discovery-providers-guard.test.mjs', '--test-name-pattern', "the optional hooks are typed when present"],
         gate: "the optional hooks are typed when present",
     },
     {
@@ -2988,7 +2988,7 @@ export const MUTATIONS = [
         file: "lib/ptc/config.js",
         find: "const migrated = migrateRawNames(value);",
         replace: "const migrated = [...value];",
-        command: ['--test', "test/local/ptc-config-contract.test.mjs"],
+        command: ['--test', 'test/local/ptc-config-contract.test.mjs', '--test-name-pattern', "a legacy raw name is migrated before the catalog check, so an old profile still loads"],
         gate: "a legacy raw name is migrated before the catalog check, so an old profile still loads",
     },
     {
@@ -2997,7 +2997,7 @@ export const MUTATIONS = [
         file: "lib/ptc/config.js",
         find: "|| indexFile.trim() !== indexFile",
         replace: "|| false",
-        command: ['--test', "test/local/ptc-config-contract.test.mjs"],
+        command: ['--test', 'test/local/ptc-config-contract.test.mjs', '--test-name-pattern', "the index path must be exactly the path it names, and a zero budget means no budget"],
         gate: "the index path must be exactly the path it names, and a zero budget means no budget",
     },
     {
@@ -3006,7 +3006,7 @@ export const MUTATIONS = [
         file: "lib/ptc/config.js",
         find: "maxLoadedChars: typeof maxLoadedChars === 'number' && maxLoadedChars > 0 ? maxLoadedChars : undefined,",
         replace: "maxLoadedChars,",
-        command: ['--test', "test/local/ptc-config-contract.test.mjs"],
+        command: ['--test', 'test/local/ptc-config-contract.test.mjs', '--test-name-pattern', "the index path must be exactly the path it names, and a zero budget means no budget"],
         gate: "the index path must be exactly the path it names, and a zero budget means no budget",
     },
     {
@@ -3015,7 +3015,7 @@ export const MUTATIONS = [
         file: "lib/ptc/config.js",
         find: "required: input.required ?? false,",
         replace: "required: input.required,",
-        command: ['--test', "test/local/ptc-config-contract.test.mjs"],
+        command: ['--test', 'test/local/ptc-config-contract.test.mjs', '--test-name-pattern', "the two flags that are optional in the row resolve to their documented defaults"],
         gate: "the two flags that are optional in the row resolve to their documented defaults",
     },
     {
@@ -3024,7 +3024,7 @@ export const MUTATIONS = [
         file: "lib/ptc/tool-index.js",
         find: "if (raw.tools.length > MAX_ENTRIES)",
         replace: "if (raw.tools.length > MAX_ENTRIES - 1)",
-        command: ['--test', "test/local/tool-index.test.mjs"],
+        command: ['--test', 'test/local/tool-index.test.mjs', '--test-name-pattern', "the entry cap is enforced before the map runs"],
         gate: "the entry cap is enforced before the map runs",
     },
     {
@@ -3051,7 +3051,7 @@ export const MUTATIONS = [
         file: "lib/ptc/tool-index.js",
         find: "if (link.isSymbolicLink())",
         replace: "if (false)",
-        command: ['--test', "test/local/tool-index.test.mjs"],
+        command: ['--test', 'test/local/tool-index.test.mjs', '--test-name-pattern', "a linked document is refused as a link, not as a bad file"],
         gate: "a linked document is refused as a link, not as a bad file",
     },
     {
@@ -3069,7 +3069,7 @@ export const MUTATIONS = [
         file: "lib/publication/publication-ledger.js",
         find: '        const raw = typeof env[name] === \'string\' ? env[name].trim() : undefined;',
         replace: '        const raw = typeof env[name] === \'string\' ? env[name] : undefined;',
-        command: ["--test", "test/local/publication-ledger.test.mjs"],
+        command: ['--test', 'test/local/publication-ledger.test.mjs', '--test-name-pattern', "a padded sink path is trimmed, and a session id that is not a string is not printed"],
         gate: "a padded sink path is trimmed, and a session id that is not a string is not printed"
     },
     {
@@ -3078,7 +3078,7 @@ export const MUTATIONS = [
         file: "lib/publication/publication-ledger.js",
         find: '    if (raw === \'0\' || raw === \'false\')',
         replace: '    if (raw === \'0\')',
-        command: ["--test", "test/local/publication-ledger.test.mjs"],
+        command: ['--test', 'test/local/publication-ledger.test.mjs', '--test-name-pattern', "0 switches the sink off and a path redirects it, under either switch name"],
         gate: "0 switches the sink off and a path redirects it, under either switch name"
     },
     {
@@ -3087,7 +3087,7 @@ export const MUTATIONS = [
         file: "lib/publication/publication-ledger.js",
         find: '        return typeof id === \'string\' ? id : undefined;',
         replace: '        return id === undefined ? undefined : String(id);',
-        command: ["--test", "test/local/publication-ledger.test.mjs"],
+        command: ['--test', 'test/local/publication-ledger.test.mjs', '--test-name-pattern', "a padded sink path is trimmed, and a session id that is not a string is not printed"],
         gate: "a padded sink path is trimmed, and a session id that is not a string is not printed"
     },
     {
@@ -3096,7 +3096,7 @@ export const MUTATIONS = [
         file: "lib/publication/publication-ledger.js",
         find: '    if (fields.durationMs !== undefined && !(Number.isFinite(fields.durationMs) && fields.durationMs >= 0))',
         replace: '    if (fields.durationMs !== undefined && !Number.isFinite(fields.durationMs))',
-        command: ["--test", "test/local/publication-ledger.test.mjs"],
+        command: ['--test', 'test/local/publication-ledger.test.mjs', '--test-name-pattern', "a slow pass is written with its duration, and a duration must be a number"],
         gate: "a slow pass is written with its duration, and a duration must be a number"
     },
     {
@@ -3105,7 +3105,7 @@ export const MUTATIONS = [
         file: "lib/publication/publication-ledger.js",
         find: '    if (fields.note !== undefined && typeof fields.note !== \'string\')',
         replace: '    if (false)',
-        command: ["--test", "test/local/publication-ledger.test.mjs"],
+        command: ['--test', 'test/local/publication-ledger.test.mjs', '--test-name-pattern', "a clipped note is the only free text a record may carry"],
         gate: "a clipped note is the only free text a record may carry"
     },
     {
@@ -3114,7 +3114,7 @@ export const MUTATIONS = [
         file: "lib/publication/publication-ledger.js",
         find: '                if (state.failures >= limitFailures)',
         replace: '                if (state.failures > limitFailures)',
-        command: ["--test", "test/local/publication-ledger.test.mjs"],
+        command: ['--test', 'test/local/publication-ledger.test.mjs', '--test-name-pattern', "the sink closes only after repeated consecutive failures"],
         gate: "the sink closes only after repeated consecutive failures"
     },
     {
@@ -3123,7 +3123,7 @@ export const MUTATIONS = [
         file: "lib/publication/publication-ledger.js",
         find: '                state.failures = 0;',
         replace: '                state.failures += 0;',
-        command: ["--test", "test/local/publication-ledger.test.mjs"],
+        command: ['--test', 'test/local/publication-ledger.test.mjs', '--test-name-pattern', "a success in between resets the count"],
         gate: "a success in between resets the count"
     },
     {
@@ -3132,7 +3132,7 @@ export const MUTATIONS = [
         file: "lib/profile-install.js",
         find: "if (/[\"\\r\\n&|<>%!]/.test(value))",
         replace: "if (false)",
-        command: ['--test', "test/local/profile-command-guards.test.mjs"],
+        command: ['--test', 'test/local/profile-command-guards.test.mjs', '--test-name-pattern', "an install spec that quoting cannot carry is refused before any command is built"],
         gate: "an install spec that quoting cannot carry is refused before any command is built"
     },
     {
@@ -3141,7 +3141,7 @@ export const MUTATIONS = [
         file: "lib/profile-install.js",
         find: "if (/[\"\\r\\n&|<>%!]/.test(value))",
         replace: "if (/[\"&|<>%!]/.test(value))",
-        command: ['--test', "test/local/profile-command-guards.test.mjs"],
+        command: ['--test', 'test/local/profile-command-guards.test.mjs', '--test-name-pattern', "an install spec that quoting cannot carry is refused before any command is built"],
         gate: "an install spec that quoting cannot carry is refused before any command is built"
     },
     {
@@ -3159,7 +3159,7 @@ export const MUTATIONS = [
         file: "lib/profile-install.js",
         find: "if (profile !== 'desktop' && profile !== 'web' && profile !== 'tui' && profile !== 'dsh-tui')",
         replace: "if (profile !== 'desktop' && profile !== 'tui' && profile !== 'dsh-tui')",
-        command: ['--test', "test/local/profile-command-guards.test.mjs"],
+        command: ['--test', 'test/local/profile-command-guards.test.mjs', '--test-name-pattern', "the four documented profile names are accepted and a typo is refused"],
         gate: "the four documented profile names are accepted and a typo is refused"
     },
 
@@ -3170,7 +3170,7 @@ export const MUTATIONS = [
         file: "lib/publication/publication-ledger.js",
         find: "if (raw !== undefined && raw !== '1' && raw !== 'true')",
         replace: "if (raw !== undefined && raw !== '1')",
-        command: ['--test', "test/local/publication-ledger.test.mjs"],
+        command: ['--test', 'test/local/publication-ledger.test.mjs', '--test-name-pattern', "true is the on switch, so it resolves to the default target and not a directory named true"],
         gate: "true is the on switch, so it resolves to the default target and not a directory named true"
     },
     {
@@ -3179,7 +3179,7 @@ export const MUTATIONS = [
         file: "lib/publication/publication-ledger.js",
         find: "if (fields.reason !== undefined && !REASONS.includes(fields.reason))",
         replace: "if (false)",
-        command: ['--test', "test/local/publication-ledger.test.mjs"],
+        command: ['--test', 'test/local/publication-ledger.test.mjs', '--test-name-pattern', "an unknown kind, layer or reason is refused instead of written"],
         gate: "an unknown kind, layer or reason is refused instead of written"
     },
     {
@@ -3188,7 +3188,7 @@ export const MUTATIONS = [
         file: "lib/publication/publication-ledger.js",
         find: "fields.durationMs >= 0",
         replace: "fields.durationMs > 0",
-        command: ['--test', "test/local/publication-ledger.test.mjs"],
+        command: ['--test', 'test/local/publication-ledger.test.mjs', '--test-name-pattern', "a zero duration is still a duration, so the fastest pass is describable"],
         gate: "a zero duration is still a duration, so the fastest pass is describable"
     },
     {
@@ -3197,7 +3197,7 @@ export const MUTATIONS = [
         file: "lib/publication/publication-ledger.js",
         find: "if (fields.kind === 'timing' && fields.durationMs === undefined)",
         replace: "if (false)",
-        command: ['--test', "test/local/publication-ledger.test.mjs"],
+        command: ['--test', 'test/local/publication-ledger.test.mjs', '--test-name-pattern', "a slow pass is written with its duration, and a duration must be a number"],
         gate: "a slow pass is written with its duration, and a duration must be a number"
     },
     {
@@ -3206,7 +3206,7 @@ export const MUTATIONS = [
         file: "lib/publication/publication-ledger.js",
         find: "export const MAX_WRITE_FAILURES = 3;",
         replace: "export const MAX_WRITE_FAILURES = 4;",
-        command: ['--test', "test/local/publication-ledger.test.mjs"],
+        command: ['--test', 'test/local/publication-ledger.test.mjs', '--test-name-pattern', "the sink closes after exactly the declared number of consecutive failures"],
         gate: "the sink closes after exactly the declared number of consecutive failures"
     },
     {
@@ -3323,7 +3323,7 @@ export const MUTATIONS = [
         file: "lib/bash-ipc-lifecycle.js",
         find: "&& Number.isSafeInteger(parsed.pid) && parsed.pid > 0)",
         replace: "&& Number.isSafeInteger(parsed.pid))",
-        command: ["--test", "test/local/bash-ipc-lock-owner.test.mjs"],
+        command: ['--test', 'test/local/bash-ipc-lock-owner.test.mjs', '--test-name-pattern', "a lock with no readable owner names no pid and is never assumed alive"],
         gate: "a lock with no readable owner names no pid and is never assumed alive",
     },
     {
@@ -3332,7 +3332,7 @@ export const MUTATIONS = [
         file: "lib/bash-ipc-lifecycle.js",
         find: "return { pid, alive: error?.code !== 'ESRCH' };",
         replace: "return { pid, alive: false };",
-        command: ["--test", "test/local/bash-ipc-lock-owner.test.mjs"],
+        command: ['--test', 'test/local/bash-ipc-lock-owner.test.mjs', '--test-name-pattern', "only ESRCH proves the owner is gone; a stranger account still counts as alive"],
         gate: "only ESRCH proves the owner is gone; a stranger account still counts as alive",
     },
     {
@@ -3341,7 +3341,7 @@ export const MUTATIONS = [
         file: "lib/bash-ipc-lifecycle.js",
         find: "        if (owner.alive)",
         replace: "        if (false)",
-        command: ["--test", "test/local/bash-ipc-lock-owner.test.mjs"],
+        command: ['--test', 'test/local/bash-ipc-lock-owner.test.mjs', '--test-name-pattern', "a live owner is reported as contention, a dead one as a lock to clear"],
         gate: "a live owner is reported as contention, a dead one as a lock to clear",
     },
     {
@@ -3350,7 +3350,7 @@ export const MUTATIONS = [
         file: "lib/bash-ipc-lifecycle.js",
         find: "    if (!confirmedStopped)",
         replace: "    if (false)",
-        command: ["--test", "test/local/bash-ipc-lock-owner.test.mjs"],
+        command: ['--test', 'test/local/bash-ipc-lock-owner.test.mjs', '--test-name-pattern', "operator recovery refuses to guess and only clears a dead owner"],
         gate: "operator recovery refuses to guess and only clears a dead owner",
     },
     {
@@ -3359,7 +3359,7 @@ export const MUTATIONS = [
         file: "lib/bash-ipc-lifecycle.js",
         find: "            throw Error('Bash IPC lifecycle lock owner is still alive');",
         replace: "            void 0;",
-        command: ["--test", "test/local/bash-ipc-lock-owner.test.mjs"],
+        command: ['--test', 'test/local/bash-ipc-lock-owner.test.mjs', '--test-name-pattern', "operator recovery refuses to guess and only clears a dead owner"],
         gate: "operator recovery refuses to guess and only clears a dead owner",
     },
     {
@@ -3368,7 +3368,7 @@ export const MUTATIONS = [
         file: "lib/bash-ipc-lifecycle.js",
         find: "const rounds = Math.max(1, attempts);",
         replace: "const rounds = attempts;",
-        command: ["--test", "test/local/bash-ipc-lock-owner.test.mjs"],
+        command: ['--test', 'test/local/bash-ipc-lock-owner.test.mjs', '--test-name-pattern', "a zero attempt budget still makes one attempt"],
         gate: "a zero attempt budget still makes one attempt",
     },
     {
@@ -3377,7 +3377,7 @@ export const MUTATIONS = [
         file: "lib/kernel/result-cleanup-registry.js",
         find: "if (platform === 'win32' && /^[a-z]:/u.test(key))",
         replace: "if (false)",
-        command: ["--test", "test/local/cache-root-key.test.mjs"],
+        command: ['--test', 'test/local/cache-root-key.test.mjs', '--test-name-pattern', "a trailing separator and the drive-letter case do not name a different root"],
         gate: "a trailing separator and the drive-letter case do not name a different root"
     },
     {
@@ -3386,7 +3386,7 @@ export const MUTATIONS = [
         file: "lib/kernel/result-cleanup-registry.js",
         find: "if (key.length > (platform === 'win32' ? 3 : 1))",
         replace: "if (true)",
-        command: ["--test", "test/local/cache-root-key.test.mjs"],
+        command: ['--test', 'test/local/cache-root-key.test.mjs', '--test-name-pattern', "a trailing separator and the drive-letter case do not name a different root"],
         gate: "a trailing separator and the drive-letter case do not name a different root"
     },
     {
@@ -3395,7 +3395,7 @@ export const MUTATIONS = [
         file: "lib/kernel/result-cleanup-registry.js",
         find: "        || value === 'timeout' || value === 'eperm' ? value : 'other';",
         replace: "        || value === 'timeout' || value === 'eperm' ? value : value;",
-        command: ["--test", "test/local/result-cleanup-record.test.mjs"],
+        command: ['--test', 'test/local/result-cleanup-record.test.mjs', '--test-name-pattern', "a reason no reader knows is narrowed instead of passed through"],
         gate: "a reason no reader knows is narrowed instead of passed through"
     },
     {
@@ -3404,7 +3404,7 @@ export const MUTATIONS = [
         file: "lib/kernel/result-cleanup-registry.js",
         find: "        attempts: Number.isSafeInteger(attempts) && Number(attempts) >= 0 ? Number(attempts) : 0,",
         replace: "        attempts: Number(attempts),",
-        command: ["--test", "test/local/result-cleanup-record.test.mjs"],
+        command: ['--test', 'test/local/result-cleanup-record.test.mjs', '--test-name-pattern', "a count that cannot be a count is replaced, never carried"],
         gate: "a count that cannot be a count is replaced, never carried"
     },
     {
@@ -3413,7 +3413,7 @@ export const MUTATIONS = [
         file: "lib/kernel/result-cleanup-registry.js",
         find: "    if (record.version !== CLEANUP_REGISTRY_VERSION || record.state !== 'pending')",
         replace: "    if (record.state !== 'pending')",
-        command: ["--test", "test/local/result-cleanup-record.test.mjs"],
+        command: ['--test', 'test/local/result-cleanup-record.test.mjs', '--test-name-pattern', "a record from another version or another state is not pending"],
         gate: "a record from another version or another state is not pending"
     },
     {
@@ -3422,7 +3422,7 @@ export const MUTATIONS = [
         file: "lib/kernel/result-cleanup-registry.js",
         find: "        if (long !== '' && long !== key)",
         replace: "        if (long !== '')",
-        command: ["--test", "test/local/cache-root-key.test.mjs"],
+        command: ['--test', 'test/local/cache-root-key.test.mjs', '--test-name-pattern', "the recorded spellings of one existing root are all the same directory"],
         gate: "the recorded spellings of one existing root are all the same directory"
     },
     {
@@ -3467,7 +3467,7 @@ export const MUTATIONS = [
         file: "lib/shells/paths.js",
         find: "    return name.includes('.stage-') || name.includes('.previous-');",
         replace: "    return name.includes('.stage-');",
-        command: ["--test", "test/local/shell-siblings.test.mjs"],
+        command: ['--test', 'test/local/shell-siblings.test.mjs', '--test-name-pattern', "a stage or previous sibling is not a version name"],
         gate: "a stage or previous sibling is not a version name"
     },
     {
@@ -3476,7 +3476,7 @@ export const MUTATIONS = [
         file: "lib/shells/paths.js",
         find: "    return name.includes('.stage-') || name.includes('.previous-');",
         replace: "    return name.includes('.previous-');",
-        command: ["--test", "test/local/shell-siblings.test.mjs"],
+        command: ['--test', 'test/local/shell-siblings.test.mjs', '--test-name-pattern', "a stage or previous sibling is not a version name"],
         gate: "a stage or previous sibling is not a version name"
     },
     {
@@ -3485,7 +3485,7 @@ export const MUTATIONS = [
         file: "lib/tui/activity.js",
         find: "if (event.seq <= state.seq)",
         replace: "if (false)",
-        command: ["--test", "test/local/tui-activity-store.test.mjs"],
+        command: ['--test', 'test/local/tui-activity-store.test.mjs', '--test-name-pattern', "an out-of-order event changes nothing"],
         gate: "an out-of-order event changes nothing",
     },
     {
@@ -3494,7 +3494,7 @@ export const MUTATIONS = [
         file: "lib/tui/activity.js",
         find: "if (state.active.size >= config.maxActive) {",
         replace: "if (false) {",
-        command: ["--test", "test/local/tui-activity-store.test.mjs"],
+        command: ['--test', 'test/local/tui-activity-store.test.mjs', '--test-name-pattern', "the active set is bounded, and the bound is reported"],
         gate: "the active set is bounded, and the bound is reported",
     },
     {
@@ -3503,7 +3503,7 @@ export const MUTATIONS = [
         file: "lib/tui/activity.js",
         find: "if (sessions.size >= config.maxSessions) {",
         replace: "if (false) {",
-        command: ["--test", "test/local/tui-activity-store.test.mjs"],
+        command: ['--test', 'test/local/tui-activity-store.test.mjs', '--test-name-pattern', "the session cache keeps the most recent sessions only"],
         gate: "the session cache keeps the most recent sessions only",
     },
     {
@@ -3512,7 +3512,7 @@ export const MUTATIONS = [
         file: "lib/tui/activity.js",
         find: "state.recent.length = Math.min(state.recent.length, config.recentLimit);",
         replace: "void 0;",
-        command: ["--test", "test/local/tui-activity-store.test.mjs"],
+        command: ['--test', 'test/local/tui-activity-store.test.mjs', '--test-name-pattern', "the recent list keeps the newest results and floors a backwards clock"],
         gate: "the recent list keeps the newest results and floors a backwards clock",
     },
     {
@@ -3521,7 +3521,7 @@ export const MUTATIONS = [
         file: "lib/tui/activity.js",
         find: "durationMs: Math.max(0, event.time - call.startedAt) }));",
         replace: "durationMs: event.time - call.startedAt }));",
-        command: ["--test", "test/local/tui-activity-store.test.mjs"],
+        command: ['--test', 'test/local/tui-activity-store.test.mjs', '--test-name-pattern', "the recent list keeps the newest results and floors a backwards clock"],
         gate: "the recent list keeps the newest results and floors a backwards clock",
     },
     {
@@ -3530,7 +3530,7 @@ export const MUTATIONS = [
         file: "lib/tui/activity.js",
         find: "if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > ceiling) {",
         replace: "if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {",
-        command: ["--test", "test/local/tui-activity-store.test.mjs"],
+        command: ['--test', 'test/local/tui-activity-store.test.mjs', '--test-name-pattern', "the retention config refuses what it cannot honour, and nothing else"],
         gate: "the retention config refuses what it cannot honour, and nothing else",
     },
     {
@@ -3539,7 +3539,7 @@ export const MUTATIONS = [
         file: "lib/tui/activity.js",
         find: "return data.isError === true;",
         replace: "return false;",
-        command: ["--test", "test/local/tui-activity-store.test.mjs"],
+        command: ['--test', 'test/local/tui-activity-store.test.mjs', '--test-name-pattern', "a failed nested dispatch is an error, not a return"],
         gate: "a failed nested dispatch is an error, not a return",
     },
     {
@@ -3548,7 +3548,7 @@ export const MUTATIONS = [
         file: "lib/kernel/result-lifecycle.js",
         find: "    if (state.expired.has(session))",
         replace: "    if (false)",
-        command: ["--test", "test/local/result-lifecycle-session.test.mjs"],
+        command: ['--test', 'test/local/result-lifecycle-session.test.mjs', '--test-name-pattern', "expiry and closing are told apart, so a caller can retry neither"],
         gate: "expiry and closing are told apart, so a caller can retry neither",
     },
     {
@@ -3557,7 +3557,7 @@ export const MUTATIONS = [
         file: "lib/kernel/result-lifecycle.js",
         find: "    if (entry.stopped)",
         replace: "    if (false)",
-        command: ["--test", "test/local/result-lifecycle-session.test.mjs"],
+        command: ['--test', 'test/local/result-lifecycle-session.test.mjs', '--test-name-pattern', "expiry and closing are told apart, so a caller can retry neither"],
         gate: "expiry and closing are told apart, so a caller can retry neither",
     },
     {
@@ -3566,7 +3566,7 @@ export const MUTATIONS = [
         file: "lib/kernel/result-lifecycle.js",
         find: "    if (disposed)",
         replace: "    if (false)",
-        command: ["--test", "test/local/result-lifecycle-session.test.mjs"],
+        command: ['--test', 'test/local/result-lifecycle-session.test.mjs', '--test-name-pattern', "expiry and closing are told apart, so a caller can retry neither"],
         gate: "expiry and closing are told apart, so a caller can retry neither",
     },
     {
@@ -3575,7 +3575,7 @@ export const MUTATIONS = [
         file: "lib/kernel/result-lifecycle.js",
         find: "    entry.stopped = true;",
         replace: "    entry.stopped = false;",
-        command: ["--test", "test/local/result-lifecycle-session.test.mjs"],
+        command: ['--test', 'test/local/result-lifecycle-session.test.mjs', '--test-name-pattern', "expiry and closing are told apart, so a caller can retry neither"],
         gate: "expiry and closing are told apart, so a caller can retry neither",
     },
     {
@@ -3584,7 +3584,7 @@ export const MUTATIONS = [
         file: "lib/kernel/result-lifecycle.js",
         find: "        for (let index = 0; index < cleanups.length; index += CLEANUP_CONCURRENCY)",
         replace: "        for (let index = 0; index < cleanups.length; index += cleanups.length)",
-        command: ["--test", "test/local/result-lifecycle-session.test.mjs"],
+        command: ['--test', 'test/local/result-lifecycle-session.test.mjs', '--test-name-pattern', "a wide session does not purge every root at once"],
         gate: "a wide session does not purge every root at once",
     },
     {
@@ -3593,7 +3593,7 @@ export const MUTATIONS = [
         file: "lib/kernel/result-lifecycle.js",
         find: "        if (controller.signal.aborted)",
         replace: "        if (false)",
-        command: ["--test", "test/local/result-lifecycle-session.test.mjs"],
+        command: ['--test', 'test/local/result-lifecycle-session.test.mjs', '--test-name-pattern', "a run sees a live signal, and an aborted caller never reaches it"],
         gate: "a run sees a live signal, and an aborted caller never reaches it",
     },
     {
@@ -3602,7 +3602,7 @@ export const MUTATIONS = [
         file: "lib/tui/panel.js",
         find: "    const capacity = Math.max(0, size - header.length - 3);",
         replace: "    const capacity = Math.max(0, size - header.length);",
-        command: ["--test", "test/local/tui-panel-view.test.mjs"],
+        command: ['--test', 'test/local/tui-panel-view.test.mjs', '--test-name-pattern', "a box with no room for a row still reports one page, not zero"],
         gate: "a box with no room for a row still reports one page, not zero"
     },
     {
@@ -3611,7 +3611,7 @@ export const MUTATIONS = [
         file: "lib/tui/panel.js",
         find: "    if (capacity < 1)",
         replace: "    if (false)",
-        command: ["--test", "test/local/tui-panel-view.test.mjs"],
+        command: ['--test', 'test/local/tui-panel-view.test.mjs', '--test-name-pattern', "a box with no room for a row still reports one page, not zero"],
         gate: "a box with no room for a row still reports one page, not zero",
     },
     {
@@ -3620,7 +3620,7 @@ export const MUTATIONS = [
         file: "lib/tui/panel.js",
         find: "    else if (row.complete === false)",
         replace: "    else if (false)",
-        command: ['--test', 'test/local/tui-panel-render.test.mjs'],
+        command: ['--test', 'test/local/tui-panel-render.test.mjs', '--test-name-pattern', "a body that left something out says so, and a counted omission wins over the generic notice"],
         gate: "a body that left something out says so, and a counted omission wins over the generic notice"
     },
     {
@@ -3629,7 +3629,7 @@ export const MUTATIONS = [
         file: "lib/tui/panel.js",
         find: "    const outcome = row.status === 'error' && row.outcome !== 'unknown' ? 'error' : row.outcome ?? row.status;",
         replace: "    const outcome = row.outcome ?? row.status;",
-        command: ['--test', 'test/local/tui-panel-render.test.mjs'],
+        command: ['--test', 'test/local/tui-panel-render.test.mjs', '--test-name-pattern', "a row reports the status word the host actually produced"],
         gate: "a row reports the status word the host actually produced"
     },
     {
@@ -3638,7 +3638,7 @@ export const MUTATIONS = [
         file: "lib/tui/panel.js",
         find: "    if (outcomes.rejected || outcomes.unknown)",
         replace: "    if (outcomes.rejected)",
-        command: ['--test', 'test/local/tui-panel-render.test.mjs'],
+        command: ['--test', 'test/local/tui-panel-render.test.mjs', '--test-name-pattern', "the summary counts unknown effects even when nothing was rejected"],
         gate: "the summary counts unknown effects even when nothing was rejected"
     },
     {
@@ -3647,7 +3647,7 @@ export const MUTATIONS = [
         file: "lib/settings/runtime-actions.js",
         find: "const supported = this.options.platform === 'win32' && this.options.arch === 'x64';",
         replace: "const supported = this.options.platform !== 'win32';",
-        command: ["--test", "test/local/runtime-actions-plan.test.mjs"],
+        command: ['--test', 'test/local/runtime-actions-plan.test.mjs', '--test-name-pattern', "an action this host cannot perform is previewed without an id"],
         gate: "an action this host cannot perform is previewed without an id",
     },
     {
@@ -3656,7 +3656,7 @@ export const MUTATIONS = [
         file: "lib/settings/runtime-actions.js",
         find: "        if (this.plans.size >= 16)",
         replace: "        if (false)",
-        command: ["--test", "test/local/runtime-actions-plan.test.mjs"],
+        command: ['--test', 'test/local/runtime-actions-plan.test.mjs', '--test-name-pattern', "the preview cache stays bounded, so previews cannot pile up"],
         gate: "the preview cache stays bounded, so previews cannot pile up",
     },
     {
@@ -3665,7 +3665,7 @@ export const MUTATIONS = [
         file: "lib/settings/runtime-actions.js",
         find: "`Version: ${pin.version}; bytes: ${pin.bytes}; SHA-256: ${pin.sha256}`",
         replace: "`Version: ${pin.version}; bytes: ${pin.bytes}`",
-        command: ["--test", "test/local/runtime-actions-plan.test.mjs"],
+        command: ['--test', 'test/local/runtime-actions-plan.test.mjs', '--test-name-pattern', "an available action gets an id and a preview the operator can read"],
         gate: "an available action gets an id and a preview the operator can read",
     },
     {
@@ -3674,7 +3674,7 @@ export const MUTATIONS = [
         file: "lib/tui/activity.js",
         find: "        if (!Object.hasOwn(ACTIVITY_DEFAULTS, key))",
         replace: "        if (false)",
-        command: ["--test", "test/local/tui-activity-store.test.mjs"],
+        command: ['--test', 'test/local/tui-activity-store.test.mjs', '--test-name-pattern', "the retention config refuses what it cannot honour, and nothing else"],
         gate: "the retention config refuses what it cannot honour, and nothing else",
     },
     {
@@ -3683,7 +3683,7 @@ export const MUTATIONS = [
         file: "lib/tui/activity.js",
         find: "        if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > ceiling) {",
         replace: "        if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || value > ceiling) {",
-        command: ["--test", "test/local/tui-activity-store.test.mjs"],
+        command: ['--test', 'test/local/tui-activity-store.test.mjs', '--test-name-pattern', "the retention config refuses what it cannot honour, and nothing else"],
         gate: "the retention config refuses what it cannot honour, and nothing else",
     },
     {
@@ -3692,7 +3692,7 @@ export const MUTATIONS = [
         file: "lib/integration/diagnostics.js",
         find: "        if (tools === undefined) throw new Error('the host tools service is unavailable');",
         replace: "        if (tools === undefined) throw new Error('admission failed');",
-        command: ["--test", "test/local/diagnostics-admission.test.mjs"],
+        command: ['--test', 'test/local/diagnostics-admission.test.mjs', '--test-name-pattern', "a host without a tools service is reported as a high, verified finding"],
         gate: "a host without a tools service is reported as a high, verified finding",
     },
     {
@@ -3701,7 +3701,7 @@ export const MUTATIONS = [
         file: "lib/integration/diagnostics.js",
         find: "            locator: 'host:tools.resolve', current: String(error), verified: true,",
         replace: "            locator: 'host:tools', current: String(error), verified: true,",
-        command: ["--test", "test/local/diagnostics-admission.test.mjs"],
+        command: ['--test', 'test/local/diagnostics-admission.test.mjs', '--test-name-pattern', "a host without a tools service is reported as a high, verified finding"],
         gate: "a host without a tools service is reported as a high, verified finding",
     },
     {
@@ -3710,7 +3710,7 @@ export const MUTATIONS = [
         file: "lib/official-tool-hiding.js",
         find: "    if (retiredLegacyRow(root, 'hide-official'))",
         replace: "    if (false)",
-        command: ["--test", "test/local/official-tool-hiding.test.mjs"],
+        command: ['--test', 'test/local/official-tool-hiding.test.mjs', '--test-name-pattern', "a retired row installs no hooks at all, and says why once"],
         gate: "a retired row installs no hooks at all, and says why once",
     },
     {
@@ -3719,7 +3719,7 @@ export const MUTATIONS = [
         file: "lib/official-tool-hiding.js",
         find: "    if (!replaceTools.length)",
         replace: "    if (false)",
-        command: ["--test", "test/local/official-tool-hiding.test.mjs"],
+        command: ['--test', 'test/local/official-tool-hiding.test.mjs', '--test-name-pattern', "an empty selection installs no hooks even on a live row"],
         gate: "an empty selection installs no hooks even on a live row",
     },
     {
@@ -3728,7 +3728,7 @@ export const MUTATIONS = [
         file: "bin/native-runtime.mjs",
         find: "if (values.staged && command !== 'check') throw Error('--staged only applies to check; stage always names its targets')",
         replace: "if (values.staged) throw Error('--staged is not usable here')",
-        command: ["--test", "test/local/native-runtime-args.test.mjs"],
+        command: ['--test', 'test/local/native-runtime-args.test.mjs', '--test-name-pattern', "a scope flag on the wrong verb is refused instead of ignored"],
         gate: "a scope flag on the wrong verb is refused instead of ignored",
     },
     {
@@ -3737,7 +3737,7 @@ export const MUTATIONS = [
         file: "lib/publication/providers.js",
         find: "        return () => { };",
         replace: "        return undefined;",
-        command: ["--test", "test/local/publication-providers.test.mjs"],
+        command: ['--test', 'test/local/publication-providers.test.mjs', '--test-name-pattern', "an empty definition list still hands back a disposer"],
         gate: "an empty definition list still hands back a disposer",
     },
     {
@@ -3746,7 +3746,7 @@ export const MUTATIONS = [
         file: "lib/publication/reentry.js",
         find: "        if (error !== null && typeof error === 'object' && 'message' in error)",
         replace: "        if (false)",
-        command: ["--test", "test/local/publication-reentry.test.mjs"],
+        command: ['--test', 'test/local/publication-reentry.test.mjs', '--test-name-pattern', "an error is described by its message, even when it only looks like one"],
         gate: "an error is described by its message, even when it only looks like one",
     },
     {
@@ -3755,7 +3755,7 @@ export const MUTATIONS = [
         file: "lib/publication/reentry.js",
         find: "        return '<unprintable publication error>';",
         replace: "        return '';",
-        command: ["--test", "test/local/publication-reentry.test.mjs"],
+        command: ['--test', 'test/local/publication-reentry.test.mjs', '--test-name-pattern', "an unprintable error still gets a sentence instead of a crash"],
         gate: "an unprintable error still gets a sentence instead of a crash",
     },
     {
@@ -3764,7 +3764,7 @@ export const MUTATIONS = [
         file: "lib/publication/reentry.js",
         find: "    return registrations.get(dispose)?.state ?? 'failed';",
         replace: "    return registrations.get(dispose)?.state ?? 'pending';",
-        command: ["--test", "test/local/publication-reentry.test.mjs"],
+        command: ['--test', 'test/local/publication-reentry.test.mjs', '--test-name-pattern', "an untracked lease is failed rather than pending, and says why"],
         gate: "an untracked lease is failed rather than pending, and says why",
     },
     {
@@ -3773,7 +3773,7 @@ export const MUTATIONS = [
         file: "lib/niubash/runtime.js",
         find: "    return path.basename(file).toLowerCase() === 'niu.exe';",
         replace: "    return path.basename(file).toLowerCase().startsWith('niu');",
-        command: ["--test", "test/local/niubash-runtime-selection.test.mjs"],
+        command: ['--test', 'test/local/niubash-runtime-selection.test.mjs', '--test-name-pattern', "only a niu.exe basename counts as the executable, whatever the directory"],
         gate: "only a niu.exe basename counts as the executable, whatever the directory",
     },
     {
@@ -3782,7 +3782,7 @@ export const MUTATIONS = [
         file: "lib/niubash/runtime.js",
         find: "    return path.resolve(home, 'dsh-ops/shells/niubash-prepared', NIUBASH_PREPARED_VERSION);",
         replace: "    return path.resolve(home, NIUBASH_PREPARED_VERSION);",
-        command: ["--test", "test/local/niubash-runtime-selection.test.mjs"],
+        command: ['--test', 'test/local/niubash-runtime-selection.test.mjs', '--test-name-pattern', "the prepared root is named by the payload, not by the host"],
         gate: "the prepared root is named by the payload, not by the host",
     },
     {
@@ -3791,7 +3791,7 @@ export const MUTATIONS = [
         file: "lib/niubash/runtime.js",
         find: "        if (!path.isAbsolute(file) || !isNiubashExecutable(file))",
         replace: "        if (!isNiubashExecutable(file))",
-        command: ["--test", "test/local/niubash-runtime-selection.test.mjs"],
+        command: ['--test', 'test/local/niubash-runtime-selection.test.mjs', '--test-name-pattern', "a relative selection is refused as unusable, with the reason named"],
         gate: "a relative selection is refused as unusable, with the reason named",
     },
 ];
