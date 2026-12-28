@@ -3369,6 +3369,12 @@ read-files 补两处真正会漏的判定：
 
 ### 全量结果（2026-12-28）
 
+`caught 401, survived 0, harness-error 0, skipped 0`，无 `unlabeled` 行，`late 23 of 401`，`EXIT=0`。
+
+两次归因修正也记在这里：`panel-capacity-ignores-footer` 与 `panel-unknown-flattened` 第一次全量是 `(unlabeled)`——我把 gate 写成「我以为会先失败的用例」，实际先红的是同文件里更早运行的用例。**新文件里 gate 要按实际执行顺序选，不是按语义最贴近选。**
+
+### 全量结果（2026-12-28）
+
 `caught 396, survived 0, harness-error 0, skipped 0`，无 `unlabeled` 行，`late 23 of 396`，`EXIT=0`。
 
 本轮唯一先存活的是「只清首批」：我的宽会话用例只断言了**峰值并发**，少清五个也照样等于 4。补上「九个各清一次、且不重复」才变红——**断言了并发上限，不等于断言了全部完成**。
