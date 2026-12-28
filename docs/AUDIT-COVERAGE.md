@@ -4618,3 +4618,31 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 **代价与边界**：长行文件受益有限——`lib/client.js` 98 KB / 1513 行，一页只装约 230 行，仍需 5 页；字节预算是硬上限，这是选择「预算主导」的必然结果，不是回归。旧行为里 200 行的确定性也没消失：调用方传 `limit: 200` 得到的仍是 200 行。
 
 **装了什么**：`runtime/win32-x64/dsh-ops-worker.exe` 重建为 sha256 `93d517d0…`，`provenance.json` 的 `sha256`/`staged_at`/`note` 同步；脚本在 receipt 与产物不一致时会拒绝覆盖（`build-native-worker.sh:100` 的那道保护），这次正是它先拦下了旧 receipt。
+
+## 第 233 轮：让账本能自己回答「这次会话用得怎么样」
+
+**为什么做**：2026-12-29 想用 `usage.jsonl` 评估 1B（默认分页）的效果，结果发现自己把数据弄脏了——为了让基线和实测可比，我大量传 `limit=5000` 读大文件，于是 12-28 那天的 outChars p50 从 7 138 跳到 31 889。**观察行为污染了被观察的对象，而账本无法区分哪一行是我为了测量而发的。**
+
+**做了什么**（三处，都不在执行路径上）：
+
+| 文件 | 内容 |
+|---|---|
+| `lib/kernel/tool-usage.js` | 新增 `traceKind()` 与 `usageReport()`；每行追加 `trace` 列 |
+| `scripts/usage-report.mjs` | 只读 CLI：读账本、打印一屏，不经过 worker |
+| `test/local/usage-report.test.mjs` | 五个用例 |
+
+**标记不可伪造**：`trace` 只从**环境变量** `DSH_OPS_TRACE` 取值，且写在 `...entry` **之后**，所以调用方在 entry 里塞 `trace` 会被覆盖。测试 `an entry cannot claim to be ordinary use while the process is a probe` 钉住这一点。若允许调用方自报，等于被测方给自己打分。
+
+**口径**：比率的除数缺失时返回 `null`，不是 0 也不是 Infinity——「没有搜索」与「一次搜索配两次读」是不同的发现。分位用最近秩，偶数个值时 p50 取上中位。probe 行**计数但不进比率**，让「我测了多少」仍可见。
+
+**首次运行的真实数据**（8 776 行，含轮转文件，全部历史）：
+
+| 指标 | 值 |
+|---|---|
+| 读取 / 搜索 | 6 784 / 1 448 = **4.69** |
+| 重复调用率 | 8% |
+| 分页率 | 28% |
+| outChars | p50 7 557、p90 24 607、max 98 899 |
+
+这比此前只看当前文件（445 行）时得到的数字完整得多：**同一个账本，读法不同，结论的覆盖面差了一个量级**。
+

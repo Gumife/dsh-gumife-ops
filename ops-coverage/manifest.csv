@@ -139,7 +139,7 @@ kernel/result-cache-gc.js,626,read,read all 626 lines: inspection, decision, swe
 kernel/result-cleanup-registry.js,349,read,read all 349 lines: keys, live/owned sets, record write and parse, narrow validation
 kernel/result-lifecycle.js,222,read,read all 222 lines: live guard, nonce per session object, deferred retry, bounded expiry batches
 kernel/result-storage.js,222,read,read all 222 lines: windows cache location, posix private leaf, purge authority, three verify-before-use points
-kernel/tool-usage.js,273,read,read all 273 lines: digest repeat key, status normalization, rotation, three-state aggregation
+kernel/tool-usage.js,327,read,read all 327 lines: digest repeat key, status normalization, rotation, three-state aggregation
 legacy/host.js,169,read,read all 169 lines: host shell denial, native file mount, component assembly
 lifecycle/contain.js,27,read,all 27 lines: why a host lifecycle listener must never reject
 lifecycle/invocations.js,60,read,read all 60 lines: cooperative cancel, owned deadline, register-before-user-code

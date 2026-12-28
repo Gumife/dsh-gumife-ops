@@ -374,6 +374,16 @@
         "from": "scripts/sync-preset-ops-ptc.mjs",
         "to": "presets/preset-sync.js",
         "specifier": "../lib/presets/preset-sync.js"
+      },
+      {
+        "from": "scripts/usage-report.mjs",
+        "to": "paths.js",
+        "specifier": "../lib/paths.js"
+      },
+      {
+        "from": "scripts/usage-report.mjs",
+        "to": "kernel/tool-usage.js",
+        "specifier": "../lib/kernel/tool-usage.js"
       }
     ],
     "seeds": [
@@ -435,7 +445,8 @@
       "components/mode-cordis/index.js",
       "integration/index.js",
       "adapter/dsh/host.js",
-      "presets/preset-sync.js"
+      "presets/preset-sync.js",
+      "kernel/tool-usage.js"
     ],
     "reachable": 282,
     "unreachable": [

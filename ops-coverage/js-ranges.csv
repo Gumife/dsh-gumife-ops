@@ -221,7 +221,7 @@ lib/kernel/presentation-outcome.js,37,read,1-37
 lib/kernel/result-lifecycle.js,222,read,1-222
 lib/kernel/result-cleanup-registry.js,349,read,1-349
 lib/kernel/result-storage.js,222,read,1-222
-lib/kernel/tool-usage.js,273,read,1-273
+lib/kernel/tool-usage.js,327,read,1-327
 lib/delivery-gate/child-env.js,77,read,1-77
 lib/delivery-gate/config.js,109,read,1-109
 lib/delivery-gate/live.js,148,read,1-148

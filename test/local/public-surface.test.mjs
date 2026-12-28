@@ -72,7 +72,12 @@ import { test } from 'node:test';
 // against its literal spelling and each carried its own copy of that rule; the copy that judged
 // every level refused any path below an 8.3 short name, which is a GitHub Actions temporary
 // directory. One shared predicate is what the three call now.
-const BUDGET = 979;
+// 979 -> 981: lib/kernel/tool-usage.js exports `traceKind` and `usageReport`. A probe call and a
+// real call were indistinguishable in the ledger, and the 2026-12-29 baseline was taken with the
+// two mixed together -- the p50 of ordinary use moved from 7 138 to 31 889 characters because the
+// measuring went into the same file. The tag has to be written by the recorder, so it is one
+// export; aggregating the ledger is the other. Neither touches an execution path.
+const BUDGET = 981;
 const IDENTIFIER = /[A-Za-z_$][A-Za-z0-9_$]*/g;
 const DECLARATION = /^export\s+(?:async\s+)?(?:function|class|const|let)\s+([A-Za-z0-9_$]+)/gm;
 
