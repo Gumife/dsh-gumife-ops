@@ -3620,7 +3620,7 @@ export const MUTATIONS = [
         file: "lib/tui/panel.js",
         find: "    else if (row.complete === false)",
         replace: "    else if (false)",
-        command: ["--test", "test/local/tui-panel-view.test.mjs"],
+        command: ['--test', 'test/local/tui-panel-render.test.mjs'],
         gate: "a body that left something out says so, and a counted omission wins over the generic notice"
     },
     {
@@ -3629,7 +3629,7 @@ export const MUTATIONS = [
         file: "lib/tui/panel.js",
         find: "    const outcome = row.status === 'error' && row.outcome !== 'unknown' ? 'error' : row.outcome ?? row.status;",
         replace: "    const outcome = row.outcome ?? row.status;",
-        command: ["--test", "test/local/tui-panel-view.test.mjs"],
+        command: ['--test', 'test/local/tui-panel-render.test.mjs'],
         gate: "an unknown effect keeps its inspection hint instead of reading as a plain error"
     },
     {
@@ -3638,7 +3638,7 @@ export const MUTATIONS = [
         file: "lib/tui/panel.js",
         find: "    if (outcomes.rejected || outcomes.unknown)",
         replace: "    if (outcomes.rejected)",
-        command: ["--test", "test/local/tui-panel-view.test.mjs"],
+        command: ['--test', 'test/local/tui-panel-render.test.mjs'],
         gate: "the summary counts unknown effects even when nothing was rejected"
     },
 ];
