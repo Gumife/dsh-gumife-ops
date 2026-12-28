@@ -4379,3 +4379,15 @@ if (cursor < len && sorted[cursor][0] <= start && sorted[cursor][1] > start)   /
 `test/local/ledger-fix-rules.test.mjs` 10 条用例 + 3 条变异（449 条）：计数不再修正、越界不再报告、basis 的总数不再同步。
 
 **顺带把运行方式改回 `ops_bash`**：前几轮我一直用 pwsh 做命令行，与记忆里「默认 ops_bash，只有它不可用才退 pwsh」相悖。改回后结果一致。
+
+## 第 221 轮：决定「跑哪些测试」的那 42 行
+
+**为什么做**：`test-local.mjs`（147 行）是所有测试的执行器，零导出零变异。查下去发现它的关键判定其实已经抽走了——`listSuites`/`stillPresent` 在 `scripts/suite-files.mjs`，`probeBash` 在 `shell-probe.mjs`，`workRoot` 在 `suite-temp.mjs`。但 `suite-files.mjs`（42 行、3 个导出）**零测试零变异**。
+
+这 42 行决定跑哪些文件：**漏一个 = 少跑一整套而门仍绿**；**多留一个已删除的 = node 报找不到模块，整轮看起来像测试失败**。两种都是「结论错但不报错」。
+
+`isSuiteFile` 早就注入了 `stat`，`listSuites` 也注入了 `stat`——但 `readdirSync` 写死在里面，所以目录内容无法造。给它加了 `read` 参数（第三个），与另两个注入一致。
+
+`test/local/suite-files-rules.test.mjs` 8 条用例，其中一条**问真实目录**（数量 > 300 且有序且都以 `.test.mjs` 结尾），因为前七条都能被「永远返回空数组」满足。3 条变异（452 条）：目录算套件、不排序、顺序反转。
+
+**一个自己写的测试 bug**：断言里硬编码 `/suites\\a.test.mjs`，而 Windows 上 `path.join('/suites', …)` 给的是 `\suites\…`；改用 `join()` 生成期望值才是对的——硬编码分隔符的测试只在一种平台上成立。

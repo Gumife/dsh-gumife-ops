@@ -21,10 +21,10 @@ export function isSuiteFile(full, stat = statSync) {
 }
 
 /** Every *.test.mjs under `dir` that is a real file at the moment of the call, sorted. */
-export function listSuites(dir, stat = statSync) {
+export function listSuites(dir, stat = statSync, read = readdirSync) {
     let names;
     try {
-        names = readdirSync(dir);
+        names = read(dir);
     }
     catch {
         return [];

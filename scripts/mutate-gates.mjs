@@ -4073,6 +4073,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/ledger-fix-rules.test.mjs","--test-name-pattern","a read basis that states a total"],
         gate: "a read basis that states a total has that total corrected too",
     },
+    {
+        id: "suite-files-directory-counted",
+        what: "a directory named like a suite is listed as one, so node fails on a path that is not a test and the failure reads as a test result",
+        file: "scripts/suite-files.mjs",
+        find: "        return stat(full).isFile();",
+        replace: "        stat(full); return true;",
+        command: ["--test","test/local/suite-files-rules.test.mjs","--test-name-pattern","a directory is not a suite file"],
+        gate: "a directory is not a suite file, whatever it is called",
+    },
+    {
+        id: "suite-files-unsorted",
+        what: "the suite list keeps directory order, so the run's order and its log stop matching what anyone can reproduce",
+        file: "scripts/suite-files.mjs",
+        find: "        .sort()",
+        replace: "        .slice()",
+        command: ["--test","test/local/suite-files-rules.test.mjs","--test-name-pattern","only .test.mjs names are listed"],
+        gate: "only .test.mjs names are listed, sorted, and joined onto the directory",
+    },
+    {
+        id: "suite-files-still-present-reordered",
+        what: "the present subset comes back reversed, so a run reports its files in an order the list never had",
+        file: "scripts/suite-files.mjs",
+        find: "    return files.filter((full) => present(full));",
+        replace: "    return files.filter((full) => present(full)).reverse();",
+        command: ["--test","test/local/suite-files-rules.test.mjs","--test-name-pattern","stillPresent keeps the original order"],
+        gate: "stillPresent keeps the original order and drops only what is gone",
+    },
 ];
 
 /**
