@@ -4450,3 +4450,19 @@ if (cursor < len && sorted[cursor][0] <= start && sorted[cursor][1] > start)   /
 ## 顺带：全量复核
 
 `caught 459, survived 0, harness-error 0`，无 `late`/`unlabeled`，树干净。这是最近两批（`markerCount`、`preset-sync`）合并后第一次全量。
+
+## 第 225 轮：把「发布已核对」里那两个静默的判定抽出来
+
+**为什么做**：`scripts/verify-published.mjs`（112 行、10 个判定）是盘点里最后一个「可测但结构没打开」的脚本。它的主体确实是集成动作——要网络、要真实 release、要本地 pack——但有三个纯判定，其中两个**出错时不会打印任何错误**：
+
+| 判定 | 错了会怎样 |
+|---|---|
+| origin remote 的正则解析 | 解析不出来 → 整个检查变成 `skip`「不可达」，看起来像网络问题 |
+| 解包后 doctor 的判定 | `status === 0` 与 `summary 含 0 fail` 用 `&&` 连起来，任一半丢了都会把失败读成通过 |
+| 解包根（扁平 vs 带前缀） | 选错 → doctor 跑在没有清单的目录里，会报错（这个不静默） |
+
+新增 `scripts/published-checks.mjs`（三函数），原脚本只把三处内联判定换成调用。这样不必把 112 行的集成动作改造成可测结构，纯判定照样能被驱动。
+
+`test/local/published-checks-rules.test.mjs` 10 条用例，重点是两个「都要满足」：零退出但报告写着 fail 不算通过；报告写着 0 fail 但退出非零同样不算。3 条变异（465 条）：正则贪婪吃掉 `.git`、只看退出码、不认带前缀的归档布局。
+
+**一条自己的错**：给 `repositoryOf` 写的反例是 `/not/a/remote`，它其实**形如** owner/repo，会被正常解析——换成一个没有第二段的路径才是反例。

@@ -4190,6 +4190,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/type-drift.test.mjs","--test-name-pattern","a declaration left behind"],
         gate: "a declaration left behind after the export was removed is reported",
     },
+    {
+        id: "published-origin-repo-greedy",
+        what: "the remote regex takes the .git suffix into the repository name, so the owner/repo handed to gh names a repository that does not exist",
+        file: "scripts/published-checks.mjs",
+        find: "    const parsed = /[/:]([^/:]+)\\/([^/]+?)(?:\\.git)?$/u.exec(String(origin ?? '').trim());",
+        replace: "    const parsed = /[/:]([^/:]+)\\/([^/]+)(?:\\.git)?$/u.exec(String(origin ?? '').trim());",
+        command: ["--test","test/local/published-checks-rules.test.mjs","--test-name-pattern","https and scp-style remotes"],
+        gate: "https and scp-style remotes parse too, with or without the .git suffix",
+    },
+    {
+        id: "published-doctor-exit-only",
+        what: "only the exit code decides the unpacked doctor run, so a report that lists failures still reads as a pass",
+        file: "scripts/published-checks.mjs",
+        find: "    return { ok: status === 0 && summary.includes('0 fail'), summary };",
+        replace: "    return { ok: status === 0, summary };",
+        command: ["--test","test/local/published-checks-rules.test.mjs","--test-name-pattern","a zero exit with failures in the summary"],
+        gate: "a zero exit with failures in the summary is not a pass",
+    },
+    {
+        id: "published-archive-root-always-flat",
+        what: "the prefixed archive layout is no longer recognised, so doctor runs in a directory that holds no manifest",
+        file: "scripts/published-checks.mjs",
+        find: "    return exists(join(prefixed, 'package.json')) ? prefixed : archiveDir;",
+        replace: "    return archiveDir;",
+        command: ["--test","test/local/published-checks-rules.test.mjs","--test-name-pattern","a prefixed archive root"],
+        gate: "a prefixed archive root is chosen when the manifest is inside it",
+    },
 ];
 
 /**

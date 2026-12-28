@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { workRoot } from './suite-temp.mjs';
+import { archiveRoot, doctorVerdict, repositoryOf } from './published-checks.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -29,12 +30,11 @@ const work = fs.mkdtempSync(path.join(scratch, 'verify-published-'));
 // gh infers the repository from origin, but this remote is spelled
 // ssh://git@ssh.github.com:443/<owner>/<repo>.git, which it cannot read. Parse it.
 const origin = spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
-const parsed = /[/:]([^/:]+)\/([^/]+?)(?:\.git)?$/u.exec(origin);
-if (parsed === null) {
+const repo = repositoryOf(origin);
+if (repo === null) {
     console.log('  skip  release ' + tag + ' -- origin is not an owner/repo remote: ' + origin);
     process.exit(0);
 }
-const repo = parsed[1] + '/' + parsed[2];
 const gh = spawnSync('gh', ['release', 'view', tag, '--repo', repo, '--json', 'assets,isPrerelease'], { cwd: ROOT, encoding: 'utf8', shell: true });
 if (gh.status !== 0) {
     const reason = (gh.stderr || gh.stdout || 'gh failed').trim().split(String.fromCharCode(10))[0];
@@ -100,12 +100,11 @@ catch (error) {
 if (unpacked) {
     // The archive is flat (paths are relative to the package root), and an older archive had a
     // single prefix directory. Both are read: whichever holds the manifest is the root.
-    const prefixed = path.join(unzip, pkg.name);
-    const root = fs.existsSync(path.join(prefixed, 'package.json')) ? prefixed : unzip;
+    const root = archiveRoot(unzip, pkg.name, (candidate) => fs.existsSync(candidate));
     const doctor = spawnSync(process.execPath, ['bin/dsh-ops.mjs', 'doctor'], { cwd: root, encoding: 'utf8', env: { ...process.env, DSH_HOME: path.join(work, 'home') } });
-    const summary = (doctor.stdout || '').trim().split(String.fromCharCode(10)).filter((l) => l.includes('summary')).pop() ?? '';
-    if (doctor.status === 0 && summary.includes('0 fail')) console.log('  ok    unpacked doctor -- ' + summary.trim());
-    else { console.error('  FAIL  unpacked doctor -- ' + summary.trim()); failures += 1; }
+    const verdict = doctorVerdict(doctor.status, doctor.stdout);
+    if (verdict.ok) console.log('  ok    unpacked doctor -- ' + verdict.summary.trim());
+    else { console.error('  FAIL  unpacked doctor -- ' + verdict.summary.trim()); failures += 1; }
 }
 
 if (failures > 0) { console.error(''); console.error(failures + ' check(s) failed'); process.exit(1); }
