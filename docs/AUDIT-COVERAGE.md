@@ -4353,3 +4353,17 @@ if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly(readFai
 | 我自己算错了期望 | 以为 `[[0,2],[6,8]]` 在 4 行文本上留空第 2、4 行，实际是第 2、3 行——`[0,2]` 的末尾正好等于第 2 行行首，按判据不覆盖它 |
 
 3 条变异（447 条）：区间末尾当闭区间、不排序、空文件计一行。
+
+### 一条删掉的变异：`coverage-gaps-span-end-inclusive`
+
+想钉住「区间末尾恰好等于行首时不算覆盖」。两次都 `survived`，原因不是判据错，而是**这段判定由两个互补条件共同保证**：
+
+```
+while (cursor < len && sorted[cursor][1] <= start) cursor++;      // 把游标推过已经结束的区间
+if (cursor < len && sorted[cursor][0] <= start && sorted[cursor][1] > start)   // 再判当前区间是否覆盖行首
+```
+
+单改 `while` 的 `<=`：`if` 里的 `> start` 仍会拒绝那一行，结果不变。
+单改 `if` 的 `> start`：游标早已被 `while` 推过去，`if` 根本看不到那个区间。
+
+实测：**同时**改两处，用例立刻红（`5 pass / 5 fail`，含目标用例）；还原后 10/10 绿。所以这是「不可单点变异」的合法例子，而非测试不够——已删除该变异，把这个结论留在记录里。

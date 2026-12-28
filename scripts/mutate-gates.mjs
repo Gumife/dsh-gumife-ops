@@ -4029,15 +4029,6 @@ export const MUTATIONS = [
         gate: "the count column is checked against the file, not only against the basis",
     },
     {
-        id: "coverage-gaps-span-end-inclusive",
-        what: "a byte range that ends exactly at a line start is treated as covering that line, so the line after every statement reads as executed",
-        file: "ops-coverage/coverage-gaps.mjs",
-        find: "        if (cursor < sorted.length && sorted[cursor][0] <= start && sorted[cursor][1] > start) covered++;",
-        replace: "        if (cursor < sorted.length && sorted[cursor][0] <= start && sorted[cursor][1] >= start) covered++;",
-        command: ["--test","test/local/coverage-gaps-lines.test.mjs","--test-name-pattern","a range ending exactly at a line start"],
-        gate: "a range ending exactly at a line start does not cover the following line",
-    },
-    {
         id: "coverage-gaps-unsorted",
         what: "the ranges are used in report order, so a shuffled coverage file moves covered lines into the gap list",
         file: "ops-coverage/coverage-gaps.mjs",
