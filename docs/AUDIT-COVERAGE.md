@@ -4288,3 +4288,20 @@ if (failed !== undefined && gates === DEFAULT_GATES && loadSensitiveOnly(readFai
 新测试 `test/local/aux-manifest-rules.test.mjs`（9 用例）逐个规则驱动。
 
 **它当场自证了一次**：把新测试登记进 `manifest-aux.csv` 之后，`check-aux` 立刻报 `claimed but not named in the ledger: 1 (test/local/aux-manifest-rules.test.mjs)`——因为那份文件还没在这份文档里被点名。规则在真实数据上证明了自己是活的，这正是抽成函数之后才可能看到的东西。
+
+## 第 216 轮：`check.mjs` 的规则第一次能被逐条打红
+
+**为什么做**：与 `check-aux` 同一理由——`ops-coverage/check.mjs` 是 `lib/` 台账的门禁，65 行规则全在模块顶层，`import` 就对着真实仓库跑，所以任何一条规则都没被单独驱动过。
+
+抽出 `manifestFailures({ actual, manifestText, ledgerText, linesOf })`、`totalsOf(rows)` 与 `countLines`，`main` 只负责喂真实输入与打印。规则一条不少。
+
+改完对真实仓库输出与改前逐字一致：`files 288 lines 39012`、`audited share 100.0%`、`claimed but not named in the ledger: 0`、`range record: 288 read / 288 listed`、`PASS`。
+
+新增 `test/local/lib-manifest-rules.test.mjs`（10 条用例），其中 3 条配变异：行数改为自证（`linesOf` → `rows.get().count`）、缺失文件放过、`partial` 不再要求范围。三条单跑全部 `caught`。
+
+**两个测试数据带来的教训**（都是自己写错才发现的）：
+
+1. 我本想用 `a.js,3`（短行）+ `a.js,3,read,basis` 制造「重复行」，但短行会 `continue`，从不进 `rows`——**重复从来不会发生**。要两行都合法才是重复。
+2. 用 `a.js` 当文件名时 `unnamed` 恒为空：回退规则会把 basename（`a`）拿去 `includes`，而 `nothing about it` 里有字母 `a`。**单字母文件名会命中任何散文**；真实名字都够长，这个弱点留在注释里。
+
+**顺带修掉一个自己写的无效守卫**：初版 `if (process.argv[1] !== undefined)` 在 `import` 时同样为真，等于没守；改成仓库通用的 `resolve(argv[1]) === resolve(import.meta.url)` 后，`import` 才真的静默。

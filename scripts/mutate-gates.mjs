@@ -3947,6 +3947,33 @@ export const MUTATIONS = [
         command: ["--test","test/local/aux-manifest-rules.test.mjs","--test-name-pattern","a partial row has to name a range that fits inside the file"],
         gate: "a partial row has to name a range that fits inside the file",
     },
+    {
+        id: "lib-manifest-count-not-checked",
+        what: "the manifest's line count is compared with itself, so a stale number reads as correct",
+        file: "ops-coverage/check.mjs",
+        find: "    const disk = linesOf(path);",
+        replace: "    const disk = rows.get(path).count;",
+        command: ["--test","test/local/lib-manifest-rules.test.mjs","--test-name-pattern","the count is checked against the file rather than trusted"],
+        gate: "the count is checked against the file rather than trusted",
+    },
+    {
+        id: "lib-manifest-missing-row-passes",
+        what: "a source file the manifest never names is accepted, so new lib code can ship unaudited",
+        file: "ops-coverage/check.mjs",
+        find: "        if (!rows.has(path)) { failures.push('missing from manifest: ' + path); continue; }",
+        replace: "        if (false) { failures.push('missing from manifest: ' + path); continue; }",
+        command: ["--test","test/local/lib-manifest-rules.test.mjs","--test-name-pattern","a file on disk that the manifest never names is a failure"],
+        gate: "a file on disk that the manifest never names is a failure",
+    },
+    {
+        id: "lib-manifest-partial-needs-no-range",
+        what: "a partial row stops needing a range, so a vague status reads as a read",
+        file: "ops-coverage/check.mjs",
+        find: "!/\\d/.test(basis)",
+        replace: "/.*/.test(basis)",
+        command: ["--test","test/local/lib-manifest-rules.test.mjs","--test-name-pattern","a partial row has to carry a range"],
+        gate: "a partial row has to carry a range, and an unread row a reason",
+    },
 ];
 
 /**
