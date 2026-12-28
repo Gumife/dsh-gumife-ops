@@ -3901,3 +3901,18 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 三个总数不同（7 / 6 / 6+1失败），这是关键：**计数确实来自检查器**，而不是来自一个碰巧没触发的检查。跳过的那一项没有被算成通过——正是 `liveLinkReport()` 把 `ok` 与 `skipped` 分开统计的意义。
 
 这条验证只在门这一侧有意义（它要跑三次真实门，约 90 秒），所以不进测试套件；它被写成 `verify.ps1` 里的一段注释和这里的一行记录，说明该结论是**被实测过**的，不是推测。
+
+## 第 206 轮：没有 node 的那条分支
+
+**为什么做**：`verify.ps1` 的插件检查有两条路径——调仓库版（node 存在）与内联兜底（没有 node）。前一条上一轮证明了会红；后一条**只存在于没有 node 的机器上**，至今一次都没被执行过。它坏了不会有任何东西报警：CI 有 node，永远走不到这里。
+
+把 `PATH` 缩到 `System32;C:\Windows`（`Get-Command node` 为空）后实跑真实的门：
+
+| 场景 | 结果 | 退出码 |
+|---|---|---|
+| 真实 profile | `PASS: 8 checks`，4 条 SKIP（未挂载插件 / git / doctor / 仓库门禁） | 0 |
+| 假 profile：声明 `dsh-memory` 但没有 `node_modules` 条目 | `FAIL profile entry is missing: …`，`FAILED: 1 check(s) failed, 3 passed` | 1 |
+
+**推论**：内联段与仓库版在关键行为上一致——声明了却没装会红（`profile entry is missing`），未声明的插件只 SKIP 不计入通过（假 profile 里 3 passed 就是三个 credits 判定，插件一项都没算）。
+
+**这一轮的价值不在代码，而在“这条路径是否活着”这个判断本身**：一条只在极端环境下执行的分支，默认状态就是“从未验证”。要证明它活着，只能把那个环境造出来。
