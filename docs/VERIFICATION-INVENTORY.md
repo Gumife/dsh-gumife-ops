@@ -36,7 +36,7 @@
 | `live plugin source is missing` / `has no package.json` / `profile entry is missing` / `is not a link` / `points elsewhere` | 插件目录被删改，或 profile 里的链接断掉、被复制成实体目录、指向别处 | **已下沉为 A 级**：判定在 `scripts/check-live-links.mjs`，用临时 workspace + profile + junction 造出每一种失败；变异体 5 条（如 `live-links-copy-accepted`、`live-links-unmounted-fails`）。`verify.ps1` 调用它，无 node 时走内联兜底 |
 | `credits report entry is missing` / `modules are missing` | `credits-expiry-report/` 被清理 | **已下沉**：判定在 `scripts/check-credits-source.mjs`，临时目录里可造；`verify.ps1` 无 node 时内联兜底 |
 | `source.json names no script` / `points at a missing script` / `is unreadable` | `~/.dsh/credits-expiry/source.json` 被改坏 | **已下沉**：同一模块，`--source` 是参数；变异体 `credits-source-trusted` |
-| `dsh-ops doctor is missing` / `doctor failed` | `bin/dsh-ops.mjs doctor` 消失或报错 | doctor 本身有 A 级变异（11 条），但「缺失」这一支没有 |
+| `dsh-ops doctor is missing` / `doctor failed` | `bin/dsh-ops.mjs doctor` 消失或报错 | doctor 的判定在 `lib/cli/doctor.js`，有自己的变异（`node scripts/mutate-gates.mjs --list | grep doctor` 可数），但「doctor 缺失」这一支没有——它只被 `verify.ps1` 的那次调用覆盖 |
 | `pre-push hook is missing` / `core.hooksPath is ... not '.githooks'` | 钩子被删或 hooksPath 被改 | **已升级为 A 级**：判定逻辑搬到 `scripts/check-hook-installed.mjs`，有真仓库单测 + 变异体 `hook-hooks-path-trusted`；`verify.ps1` 仅调用它（无 node 时保留内联兜底） |
 | `the repository gate script is missing` / `repository gates failed` | `scripts/verify-suite.mjs` 消失或红 | 后者由 A 级变异间接覆盖（套件红时它必红） |
 
@@ -147,13 +147,13 @@ node -e "import('./lib/client/row-form.js')"
 
 实测（2026-12-27）：一度 **67/156（43%）** 无法归因——标签是转述而非断言原文。按日志里真实触发的断言批量改写 60 条后降到 **13/156（8%）**。
 
-剩余 13 条按构造不可归因，不是缺测试：
+当时剩余 13 条的成因有三类，**此后已逐条消除**：
 
 - 5 条是 `bin/` 门禁，输出只有 `exit 1`，没有断言行（`tool-contracts`、`silent-catch`、`client-baseline` 等）；
 - 4 条指向 `check()` 风格测试文件，失败行以 `FAIL <文本>` 打印而非 node 的 `✖`，标签只能描述行为；
 - 4 条是工具自己打印的消息（`release-provenance`、`preflight-ranges-disagree` 等）。
 
-对这 13 条，`unlabeled` 是**已知且可接受**的状态；它仍然证明「套件确实红了」，只是不能证明「是这条断言红的」。
+2026-12-28 复核：全量输出里已经没有 `unlabeled` 行。**这里的数不写死**——它是每次运行的结果，不是可以抄进文档的常量；复核方式就是跑一次全量、看汇总里有没有那一行。
 
 
 ### 第三类：入口私有，或被永不返回的命令包住（2026-12-28 补）
