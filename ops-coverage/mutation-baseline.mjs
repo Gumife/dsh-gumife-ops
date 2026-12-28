@@ -21,6 +21,13 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const BASELINE_PATH = path.join(REPO, 'ops-coverage', 'mutation-baseline.json');
 /** Each scope carries its own threshold: a 400-line generated client and a 90-line gate script are not the same debt. */
 export const SCOPES = Object.freeze({ lib: 50, scripts: 50, bin: 50, arch: 50 });
+// How much one uncovered file may grow before the ratchet calls it growth. It is per file, so the
+// real headroom is this times the number of recorded files -- measured 2026-12-28: ten files, nine
+// of them exactly at their recorded count and the mutation table two markers up, leaving 198.
+// The allowance exists because `markerCount` is a coarse proxy: editing a message, adding a branch
+// to a covered part of the file, or adding one entry to the table moves it by a few. Without it
+// every such edit would demand regenerating the baseline, and the cheap response to that is to
+// stop running the ratchet. With it, a single file has to gain more than this to be noticed.
 export const GROWTH_ALLOWANCE = 20;
 
 /** Branch, throw and comparison markers -- the same count the ratchet test uses. */
