@@ -78,6 +78,9 @@ test('sync, drift, missing and unrecorded are the only verdicts', () => {
     assert.equal(checkDrift(file, sha).status, 'match');
     assert.deepEqual(checkDrift(file, 'd'.repeat(64)), { status: 'drift', recorded: sha, live: 'd'.repeat(64) });
     assert.equal(checkDrift(file, null).status, 'missing');
+    // `undefined` is what a missing host actually returns; treating only null as missing let a
+    // blind check read as a verdict (this branch had no assertion until 2026-12-28).
+    assert.equal(checkDrift(file, undefined).status, 'missing', 'an absent answer is the same verdict as a null one');
     assert.equal(checkDrift('# no header\n', sha).status, 'unrecorded');
 });
 
