@@ -3810,3 +3810,27 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 
 1. **CI 抓到了上一轮的锚点超限**：`live-links-unreadable-silent` 的 `find` 有 166 字符，超过“锚点单行不超过 120 字符”的门禁，`05c99c8f` 的 CI 因此红。本地把锚点改成 `if (error !== null)` 后通过（`45eb612a`）。门禁在本机能拦住的东西，CI 也会拦——反过来说，本地没跑那一遍门禁，就等于把红交给了 CI。
 2. **改变异表必须同时重算基线**：pre-commit 直接拒绝（`the mutation baseline no longer matches the tree`），因为新变异会让“哪些文件已被覆盖”的集合变化。顺序是 `mutation-baseline.mjs --write` → `fix-ledgers --apply` → 提交。
+
+## 第 201 轮：交付门在缺少工具时会崩，崩完还报成功
+
+`verify.ps1` 里有两段“没有 node 时”的内联后备（credits 三项、hook 一项）。它们从写下来那天起**从未被执行**——每台跑过门的机器都有 node。本轮把 PATH 缩到只剩 System32 实跑一次，发现两个缺陷：
+
+1. **缺 `git` 直接崩**：hook 后备里 `(& git -C ... config --get core.hooksPath)` 在 `$ErrorActionPreference = 'Stop'` 下是终止错误，脚本停在中途。
+2. **崩了却 exit 0**：脚本头部明写 “Exit code: 2 when the script could not run its own checks”，实测退出码是 0。**一个跑不完检查的门报告了成功**，这正是假绿的定义。
+
+修法两条：
+
+- 顶部加 `trap`：任何意外终止打印 `FAIL verify.ps1 could not finish its checks: <原因>` 并 `exit 2`，兑现文档承诺；
+- hook 后备先 `Get-Command git`，缺失时打印 `SKIP: git is not on PATH, the pre-push hook was not checked`，不再抛。
+
+反证三条（2026-12-28）：
+
+| 场景 | 结果 |
+|---|---|
+| PATH 只剩 System32（无 node、无 git） | 4 条 SKIP + `PASS: 8 checks`，exit 0，无崩溃 |
+| 正常环境 | `PASS: 11 checks` + 1 条 SKIP，exit 0 |
+| 注入 `throw`（模拟中途失败） | `FAIL verify.ps1 could not finish its checks: …`，**exit 2** |
+
+`PASS: 8` 的含义是：5 个已挂载插件 + 3 个 credits 判定（后端内联分支，这是它第一次真正运行且结论正确），doctor / hook / repository gates 各自 SKIP。
+
+两个文件都在工作区根、不在任何 git 仓库里（`verify.ps1` 与 `AGENTS.md`），所以这一轮的改动无法进版本库、也不会进 CI——这正是把判定逐步搬进仓库的理由：**只有仓库内的检查才可能被证明会失败**。
