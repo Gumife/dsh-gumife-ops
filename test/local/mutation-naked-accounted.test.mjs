@@ -103,6 +103,52 @@ test('a C-level row names something the repository does not already decide', () 
     const moved = fragments.filter((text) => scripts.includes(text));
     assert.deepEqual(moved, [], 'these are decided inside the repository now, so they are not C-level: ' + moved.join(', '));
 });
+
+// The overview table answers "how much of lib/ has a mutant behind it", and it was a day of work
+// out of date: it claimed 47 files and 29% of judgements while the tree had 103 and 68%. A number
+// that understates the work misleads as much as one that overstates it, because it decides whether
+// starting the next round looks worth it (2026-12-28).
+test('the coverage table is what the tree measures today', () => {
+    const inventory = fs.readFileSync(path.join(ROOT, 'docs', 'VERIFICATION-INVENTORY.md'), 'utf8');
+    const cells = new Map([...inventory.matchAll(/^\| ([^|]+?) \| ([^|]+?) \|/gmu)].map((match) => [match[1].trim(), match[2].trim()]));
+    const numberAfter = (label) => {
+        const cell = cells.get(label);
+        if (cell === undefined) return undefined;
+        const digits = cell.replace(/,/gu, '').match(/\d+/u);
+        return digits === null ? undefined : Number(digits[0]);
+    };
+    const walk = (dir, out = []) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) walk(full, out);
+            else if (/\.(?:mjs|js|cjs)$/u.test(entry.name)) out.push(full);
+        }
+        return out;
+    };
+    const libFiles = walk(path.join(ROOT, 'lib'));
+    const judgements = (file) => fs.readFileSync(file, 'utf8').split('if (').length - 1;
+    const perFile = new Map(libFiles.map((file) => [path.relative(ROOT, file).split(path.sep).join('/'), judgements(file)]));
+    const mutated = new Set(MUTATIONS.map((mutation) => String(mutation.file ?? '')));
+    const covered = [...perFile.entries()].filter(([file]) => mutated.has(file));
+    const tests = fs.readdirSync(path.join(ROOT, 'test', 'local')).filter((name) => name.endsWith('.test.mjs'));
+    // Counting "the file mentions ../../lib/" makes this gate count itself: its own source carries
+    // the literal. Only a real import statement marks a test that reaches into lib/ (2026-12-28).
+    const IMPORT_RE = /(?:from\s*|import\s*\(\s*)['"]\.\.\/\.\.\/lib\//u;
+    const importing = tests.filter((name) => IMPORT_RE.test(fs.readFileSync(path.join(ROOT, 'test', 'local', name), 'utf8')));
+    const measured = {
+        '`lib/` 文件': libFiles.length,
+        '`if (` 判定点': [...perFile.values()].reduce((sum, count) => sum + count, 0),
+        '至少有一条变异指向的文件': covered.length,
+        '这些文件持有的判定点': covered.reduce((sum, [, count]) => sum + count, 0),
+        '测试文件': tests.length,
+        '其中 import 了 `lib/` 模块': importing.length,
+        '其余（不 import lib）': tests.length - importing.length,
+    };
+    const wrong = Object.entries(measured)
+        .filter(([label, value]) => numberAfter(label) !== value)
+        .map(([label, value]) => label + ': says ' + String(numberAfter(label)) + ', measures ' + String(value));
+    assert.deepEqual(wrong, [], 'recount and update the overview table: ' + wrong.join(' | '));
+});
 // The judgement column is a measurement, not a memory. It has one definition -- the number of
 // `if (` occurrences -- and this gate recomputes it, so a code change cannot leave a stale number
 // ranking a module as the densest one. Before this, six of thirteen rows disagreed with their own
