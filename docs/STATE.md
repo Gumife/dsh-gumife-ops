@@ -26,6 +26,7 @@ As of: 2026-12-27T20:20
 
 - 任一改动都要：四道台账门禁全 0 + CI 绿。只跑「自己关心的那个测试」不算验证。
 - 新文件先 `git add` 再跑门禁（`check-aux` 用 `git ls-files` 取文件集，未跟踪等于不存在）。
+- 方向选择见 [`docs/下一步方向.md`](下一步方向.md)：每个候选都写判据、代价与验收，只做「收益可证且不引入新不确定」的那条。
 - 台账行数**不手写**：跑 `node ops-coverage/fix-ledgers.mjs --apply`，再补 basis 文字。
 - **交付门与变异全量不可并行**：两者都读写同一棵树，同时跑会让门读到被临时改写的源码，`every anchor still occurs exactly once` 会红。串行：先跑完变异，再跑门。
 - 新测试文件要两处登记：`ops-coverage/manifest-aux.csv` 一行 + `docs/AUDIT-COVERAGE.md` 点名。
@@ -114,5 +115,5 @@ aux_lines 44481
 mutations 478
 mutated_files 144
 test_files 359
-tracked_files 1469
+tracked_files 1470
 ```
