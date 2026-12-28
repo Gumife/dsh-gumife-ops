@@ -4406,3 +4406,13 @@ if (cursor < len && sorted[cursor][0] <= start && sorted[cursor][1] > start)   /
 | 被拒 | 回退到 checkout 自己的目录；**先建再交出**；报警里带替代目录；`TEMP`/`TMP` 也换成它，否则子进程撞同一个 EPERM |
 
 最后一条用例用真实探针跑一遍本机，确保规则没有把“总是失败”当成常态。3 条变异（455 条）：不报警、不设 TEMP、不建回退目录。
+
+## 第 223 轮：全量复核，以及密度计数的第一条变异
+
+**为什么做**：上一轮新增 6 条变异后没跑过全量。复核结果 `caught 455, survived 0, harness-error 0`，无 `late`/`unlabeled`。
+
+顺手盘点了 `scripts/`、`ops-coverage/`、`bin/` 里**零变异且判定 ≥3**的文件：19 个。其中多数已在 `docs/VERIFICATION-INVENTORY.md` 有归类（变异器自身、release 的 dry-run、需要真实 payload 的收据校验），但也有几个从未评估过（`check-preset-drift.mjs` 12 个判定、`verify-published.mjs` 10 个、`bin/check-types.mjs` 8 个）。
+
+这轮先补成本最低的一处：`ops-coverage/mutation-baseline.mjs` 的 `markerCount`——**有测试、零变异**。它是「哪些文件算密」的唯一入口（阈值 50），一旦口径变了，整张待补名单就跟着变。变异去掉词边界（`\b`），让 `if` 匹配进 `notify` 之类的词里；`every dense file either has a mutant or is a recorded blind spot` 当场变红。
+
+**一条操作教训**：跑变异器期间不能在**仓库内**写任何临时文件。我这轮把扫描脚本写成 `.scratch-s.mjs` 放在仓库根，变异器读到的树是脏的，于是直接退出、日志只有一行 `the working tree is dirty`——看起来像「跑完了没输出」。临时文件一律放在仓库外的 `.scratch/`。
