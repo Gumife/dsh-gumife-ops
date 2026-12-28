@@ -3834,3 +3834,21 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 `PASS: 8` 的含义是：5 个已挂载插件 + 3 个 credits 判定（后端内联分支，这是它第一次真正运行且结论正确），doctor / hook / repository gates 各自 SKIP。
 
 两个文件都在工作区根、不在任何 git 仓库里（`verify.ps1` 与 `AGENTS.md`），所以这一轮的改动无法进版本库、也不会进 CI——这正是把判定逐步搬进仓库的理由：**只有仓库内的检查才可能被证明会失败**。
+
+## 第 202 轮：三处判定逐项对照，两份实现同源同义
+
+**为什么做**：credits 这一项判定存在两份实现——仓库内 `scripts/check-credits-source.mjs`（可测、可变异，权威）与 `verify.ps1` 里的内联副本（只在机器没有 node 时使用）。两份若分叉，同一台机器装不装 node 会得出不同结论，而这种差别不会有人注意到。
+
+逐项对照（2026-12-28）：
+
+| 检查 | 仓库版 | 内联版 | 一致 |
+|---|---|---|---|
+| `entry` | `report.mjs` 是文件（`statSync().isFile()`） | `Test-Path -PathType Leaf` | 是 |
+| `modules` | `lib/` 下至少一个 `.mjs`，非递归 | `Get-ChildItem -Filter '*.mjs' -File`，非递归 | 是 |
+| `source` | 缺失可接受；不可读、`script` 为空、脚本不存在均失败 | 同左（缺失时直接计为通过） | 是 |
+
+三项语义一致，**没有分叉**。
+
+**找到的分叉在文案，不在判据**：仓库那份注释仍写着 `a single failure still costs exactly one of the twelve`，而门实际 11 项（5 个已挂载插件 + 3 个 credits 判定 + doctor + hook + repository gates）。上一轮我改掉了 `verify.ps1` 里同一句话，漏了仓库这一份。现已改为不写数字，并把“仓库版是权威、内联版是兜底、对照日期 2026-12-28”写在 `verify.ps1` 的对应段落里。
+
+**顺带暴露的机制事实**：改这行注释让该文件从 74 行变 75 行，门当场报 `ledger says 74 lines, file has 75`，连带 `the brief reports the facts it is trusted for` 与数字块一起红。也就是说，**注释和代码在台账面前同权**——这既是最容易踩的坑，也是台账真正起作用的地方。

@@ -7,7 +7,8 @@
  * tree and made to fail on purpose.
  *
  * The counting is deliberately unchanged: verify.ps1 calls this once per check, so a single
- * failure still costs exactly one of the twelve.
+ * failure still costs exactly one check. The total is not written here -- it said twelve while the
+ * gate listed eleven (2026-12-28), and a number in a comment cannot be checked by anything.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
