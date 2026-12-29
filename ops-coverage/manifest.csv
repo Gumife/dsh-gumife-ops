@@ -108,7 +108,7 @@ execution/call-effects.js,35,read,directory closed file by file
 execution/capability-cache.js,115,read,directory closed file by file
 execution/files.js,374,read,directory closed file by file
 execution/host-smoke.js,349,read,directory closed file by file
-execution/jobs.js,245,read,directory closed file by file
+execution/jobs.js,248,read,directory closed file by file
 execution/monitored.js,83,read,directory closed file by file
 execution/next-step.js,25,read,directory closed file by file
 execution/parent-smoke.js,233,read,directory closed file by file

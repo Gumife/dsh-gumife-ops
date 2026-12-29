@@ -4,7 +4,7 @@ import type { ToolRunContext } from '../adapter/dsh/types.js';
 import type { EffectState } from '../kernel/outcome.js';
 import type { WorkerInvokeConfig } from './boundary.js';
 export { resolveWorker } from './runtime.js';
-export declare function failure(code: string, message: string, effectState?: EffectState): {
+export declare function failure(code: string, message: string, effectState?: EffectState, nextAction?: string): {
     status: string;
     error: {
         code: string;
