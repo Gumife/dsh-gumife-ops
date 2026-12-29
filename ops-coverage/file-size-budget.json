@@ -30,5 +30,5 @@
   "lib/shells/spill-ledger.js": 354,
   "lib/shells/spill-retention.js": 336,
   "lib/shells/tool.js": 399,
-  "scripts/verify-suite.mjs": 400
+  "scripts/verify-suite.mjs": 456
 }

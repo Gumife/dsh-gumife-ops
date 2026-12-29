@@ -138,6 +138,55 @@ export function rustGateVerdict(run, { cargo, cwd, log = () => { } }) {
     return check();
 }
 
+/**
+ * Where the MSVC compiler and the Windows SDK import libraries live.
+ *
+ * `cargo check` compiles and runs every build script, so it links a host binary even though the
+ * product is never linked. On a machine whose Visual Studio lives outside PATH, that fails with
+ * LNK1181 and reads exactly like a broken tree. This finds the two pieces cargo needs and returns
+ * nothing when they are absent, so the caller can skip instead of reporting a failure it cannot
+ * attribute to the code.
+ */
+function msvcEnv() {
+    if (process.platform !== "win32") return undefined;
+    const msvcTools = [
+        "E:\\VS\\BuildTools\\VC\\Tools\\MSVC",
+        "C:\\Program Files\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC",
+        "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC",
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC",
+    ];
+    let msvcRoot;
+    for (const tools of msvcTools) {
+        if (!existsSync(tools)) continue;
+        const versions = readdirSync(tools).sort();
+        if (versions.length) { msvcRoot = join(tools, versions[versions.length - 1]); break; }
+    }
+    if (!msvcRoot) return undefined;
+    // um and ucrt do not always ship in the same SDK version, so search every version for each.
+    const sdkLibs = [
+        "E:\\VS\\sdk-libs\\Windows Kits\\10\\Lib",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Lib",
+    ];
+    const findLib = (tail) => {
+        for (const base of sdkLibs) {
+            if (!existsSync(base)) continue;
+            for (const version of readdirSync(base).sort().reverse()) {
+                const candidate = join(base, version, tail);
+                if (existsSync(candidate)) return candidate;
+            }
+        }
+        return undefined;
+    };
+    const um = findLib(join("um", "x64"));
+    const ucrt = findLib(join("ucrt", "x64"));
+    if (!um || !ucrt) return undefined;
+    const bin = join(msvcRoot, "bin", "Hostx64", "x64");
+    return {
+        PATH: bin + ";" + (process.env.PATH ?? ""),
+        LIB: [um, ucrt, join(msvcRoot, "lib", "x64")].join(";"),
+        CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER: join(bin, "link.exe"),
+    };
+}
 const DEFAULT_GATES = [
     { name: "suite", argv: (root) => [join(root, "scripts", "test-local.mjs")] },
     { name: "release", argv: (root) => [join(root, "bin", "check-release.mjs")] },
@@ -153,12 +202,19 @@ const DEFAULT_GATES = [
                 console.log("SKIP: cargo is not on PATH, the Rust test targets were not type-checked");
                 return 0;
             }
+            // A toolchain the gate cannot find is a SKIP, the same way a missing cargo is: the tree
+            // is not proven broken by what this machine happens to have installed.
+            const toolchain = msvcEnv();
             const result = rustGateVerdict(
-                (exec, args, options) => spawnSync(exec, args, options),
+                (exec, args, options) => spawnSync(exec, args, { ...options, env: { ...process.env, ...toolchain } }),
                 { cargo, cwd: join(root, "native"), log: (line) => console.log(line) },
             );
             if (result.status !== 0) {
                 const text = String(result.stdout ?? "") + String(result.stderr ?? "");
+                if (!toolchain && /LNK\d+|link\.exe|linker/iu.test(text)) {
+                    console.log("SKIP: the MSVC toolchain was not found, so the Rust targets were not type-checked");
+                    return 0;
+                }
                 console.error("verify-suite: the rust-tests gate failed (exit " + String(result.status) + ")");
                 console.error(text.split("\n").slice(-20).join("\n"));
             }

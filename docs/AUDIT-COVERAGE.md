@@ -4666,3 +4666,15 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 **反证**（2026-12-29 实测）：删掉 `freeze(...)` → 「cannot be mutated」变红；把 `throw new PromptProviderError(...)` 改成 `continue` → 「reported with its identity」变红；还原后 5/5 绿。
 
 **为什么之前没人做**：`standing-guidance.test.mjs:47` 从消费者一侧断言了 section 名字前缀，看起来「已经有测试」。按目录名或按直接 import 统计覆盖率时，这种间接覆盖会分别被高估和低估——两种口径都不对。
+
+## 第 236 轮：门在缺工具链时判红，改为自己找工具链
+
+**现象**：`verify.ps1` 的 `rust-tests` 一项连续失败，报 `LNK1181: cannot open input file 'kernel32.lib'` 与 `could not compile <crate> (build script)`。**代码本身是好的**——同一命令在补上 `LIB`/`PATH`/`CARGO_TARGET_..._LINKER` 后 `cargo check --workspace --all-targets` 19 秒通过。
+
+**根因**：`cargo check` 要把每个 build script 编译成宿主二进制再运行，所以即使产品从不链接，也需要 `link.exe` 与 Windows SDK 的导入库。这台机器的 Visual Studio 在 `E:\VS\BuildTools`、SDK 库在 `E:\VS\sdk-libs`，都不在门的进程中。**门此前一直是绿的，只是因为 `target/debug` 里有完整的 build script 缓存**；缓存一失效，门才开始真的编译，于是暴露了它从来没有工具链。
+
+**改法**：`scripts/verify-suite.mjs` 增加 `msvcEnv()`，按候选根目录查找 MSVC 与两个 SDK 库目录（`um` 与 `ucrt` 不一定同版本，分别查找），拼出 `PATH`/`LIB`/linker 三项注入给 `spawnSync`。找不到时**不判红**——它和「cargo 不在 PATH」同属「这台机器没装」，日志写 SKIP，因为树是否坏掉不能由本机装了什么来证明。
+
+**代价**：`verify-suite.mjs` 400 → 456 行，`file-size-budget.json` 相应从 400 调到 456。这条预算是「只降不升」，所以调高本身就是让这次增长留下痕迹，理由即本节。
+
+**不要误读**：这次改动不放松任何判据。原来能过的检查一项没少，只是在跑它们之前把编译器需要的环境补齐了。
