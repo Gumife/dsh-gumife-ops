@@ -5,6 +5,38 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0-local.11] - 2026-12-30
+
+### Fixed
+- `ops_result` refused with "a live PTC parent is required" for four separate reasons, each
+  one a field the host never sends: a `toolSet` lookup, an `exec.parent.token` table, and a
+  comparison of `parent.token` against `exec.parent.token`. A refusal now names the parent
+  token it saw, the keys it may use, and what the hook actually observed, so the next reader
+  starts from evidence instead of a restatement of the symptom.
+- A denial left no record of why it happened. `recordDenial`/`denial()` write it down.
+- `stage` accepts two layouts and took the first that existed, so a stale copy under
+  `native/target/release/win32-x64/` replaced a fresh build without a word and the receipt
+  was rewritten to match it, which is how a worker older than its tree came to be running.
+  Two candidates that differ are two builds, not one: it now names both and stops.
+- The gate sandbox pinned TEMP and TMP to `native/target/gate-env` and never emptied it, so
+  one machine collected 33,706 entries and a gigabyte of test leftovers that nothing read
+  again. Each run now starts from empty; a file a concurrent run still holds open survives,
+  because Windows will not delete it anyway.
+
+### Changed
+- A missing result store refused with a next step generated from the error code alone, and
+  that generic step says to check the host -- the one thing this session cannot change. What
+  it can act on is the batch summary it already received, plus the fact that the storage
+  being refused is exactly what would make receipts pageable. The constructor takes an
+  overridable next step; every other failure keeps the generated one.
+- `isPtcAssembly` became `isPtcProbe`: a step-less assembly cannot get step-rendered text, so
+  the old name claimed a capability the check never had.
+
+### Added
+- Two Rust tests pin what a page may not claim: a page that reports completion carried every
+  remaining row, swept across seven budgets. Five rows with `complete: true` and `omitted: 0`
+  is the shape they were written against, and it now fails against this source.
+
 ## [0.6.0-local.10] - 2026-12-29
 
 ### Fixed
