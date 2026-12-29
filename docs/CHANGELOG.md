@@ -5,6 +5,21 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0-local.13] - 2026-12-30
+
+### Changed
+- The gate ran for every conversation opened on a workspace: a 72-second script at the end of
+  every turn there, and every failure steered into whichever conversation happened to be idle
+  when the tree was red. A workspace is shared; intent is not. A session now runs the gate only
+  after 开启交付门 and stops after 关闭交付门, read back from its own surface the way config-guard
+  reads its notice -- a surface that cannot be read is off, never on.
+- The gate's own steer carries `source.kind = 'dsh-ops:delivery-gate'`, so its words cannot throw
+  that switch, and quote-check no longer treats gate output as something the user said.
+
+### Fixed
+- `GUIDANCE` claimed "this workspace has an acceptance script". The section is global to the
+  profile and cannot know which session reads it, so it now describes the condition instead.
+
 ## [0.6.0-local.12] - 2026-12-30
 
 ### Fixed
