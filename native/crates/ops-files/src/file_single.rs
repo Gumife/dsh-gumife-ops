@@ -642,8 +642,11 @@ fn transfer_file(request: &Request) -> Result<Value> {
         authorize_write(request, &args.path)?;
     }
     if source.display == dest {
+        // A request that can never succeed is not a conflict: a caller told REVISION_CONFLICT
+        // runs the standard re-stat-and-retry, which can never succeed when both sides name the
+        // same path. This is an argument error, and nothing was written.
         return Err(Failure::new(
-            "REVISION_CONFLICT",
+            "INVALID_ARGUMENT",
             "Source and destination are the same path",
         ));
     }
@@ -915,6 +918,38 @@ mod tests {
         assert!(!dest.exists());
         assert_eq!(std::fs::read_dir(&root).unwrap().count(), 1);
         drop(checked);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn copying_a_file_onto_itself_is_an_argument_error_not_a_conflict() {
+        let root = std::fs::canonicalize(std::env::temp_dir())
+            .unwrap()
+            .join(format!("dsh-ops-same-path-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&root).unwrap();
+        let source = root.join("source.txt");
+        std::fs::write(&source, b"payload").unwrap();
+        let revision = format!("{:x}", Sha256::digest(b"payload"));
+        let request = serde_json::from_value(json!({
+            "root": root.to_string_lossy(),
+            "root_identity": "test",
+            "scope": "test",
+            "tool": "copy",
+            "read_only": false,
+            "write_roots": [root.to_string_lossy()],
+            "args": {
+                "path": source.to_string_lossy(),
+                "to": source.to_string_lossy(),
+                "expectedRevision": revision,
+            },
+        }))
+        .unwrap();
+        let error = transfer_file(&request).unwrap_err();
+        // A caller told REVISION_CONFLICT runs the standard re-stat-and-retry, which can never
+        // succeed when both sides name the same file. The source must also survive untouched.
+        assert_eq!(error.code, "INVALID_ARGUMENT");
+        assert_eq!(&*error.effect_state, "none");
+        assert_eq!(std::fs::read(&source).unwrap(), b"payload");
         std::fs::remove_dir_all(root).unwrap();
     }
 
