@@ -1294,4 +1294,52 @@ mod tests {
         );
         std::fs::remove_dir_all(&root).ok();
     }
+
+    // A page near the end of a long file. The output budget is per page, so starting at row
+    // 2700 of 2794 must hand back the remaining rows; an empty page here says the file ended,
+    // which is the one wrong answer this tool must not give.
+    #[test]
+    fn a_page_near_the_end_of_a_long_file_is_not_empty() {
+        let root = std::fs::canonicalize(std::env::temp_dir())
+            .unwrap()
+            .join(format!("dsh-ops-tail-page-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&root).unwrap();
+        let path = root.join("verdicts.jsonl");
+        let line = format!(
+            "{{\"at\":\"2026-12-29T00:00:00.000Z\",\"pad\":\"{}\"}}\n",
+            "x".repeat(190)
+        );
+        let sink = ops_protocol::capture::OutputSink::default();
+        let mut body = String::new();
+        for _ in 0..2794 {
+            body.push_str(&line);
+        }
+        std::fs::write(&path, &body).unwrap();
+
+        let value = inspect_args(
+            InspectArgs {
+                path: path.to_string_lossy().into_owned(),
+                offset: 2700,
+                limit: 10_000,
+                encoding: utf8(),
+                view: "text".into(),
+            },
+            24_000,
+            false,
+            Some((&sink, false)),
+        )
+        .unwrap();
+        let items = value["items"]
+            .as_array()
+            .unwrap_or_else(|| panic!("no items array: {value}"));
+        // A page may carry its rows as `items` or, when the budget prefers one block, as
+        // `text`. What it must never do is return neither: that reads as "the file ends here".
+        let has_text = value["text"].as_str().is_some_and(|text| !text.is_empty());
+        assert!(
+            !items.is_empty() || has_text,
+            "an in-range page carried neither items nor text: {value}"
+        );
+        assert_eq!(value["total"].as_u64(), Some(2794), "{value}");
+        std::fs::remove_dir_all(&root).ok();
+    }
 }
