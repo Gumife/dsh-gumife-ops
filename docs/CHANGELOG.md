@@ -5,6 +5,27 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0-local.10] - 2026-12-29
+
+### Fixed
+- The suite stamp lived in `native/target`, next to the build output. Any `cargo clean`, any
+  cleared target, any debugging rebuild took it with them, and the next gate run then re-ran all
+  1,855 tests for a tree nobody had changed. It now sits at the repository root: a stamp that
+  records a property of the source must not be stored inside a directory the build owns.
+- `scripts/session-brief.mjs` reads the stamp from its new path; without that it would report
+  `suite stamp none` forever and the brief would keep saying the suite never ran.
+
+### Changed
+- Rule 6 said a native tool is never a workaround and rule 7 said an unloaded name is loaded,
+  never replaced. Both were absolute and both were being stretched in practice, so 6a now names
+  the four cases where a native call may stand in and the three that look like them but are not.
+  Rule 7 carries the reason upstream wrote in a section the loader cuts away, and the upstream
+  claim that a loaded name stays callable for the rest of the session is corrected there: a
+  compaction takes it.
+
+### Added
+- A page of a file must carry its rows as `items` or as `text`, never neither. An empty `items`
+  array looks exactly like a file that ended, and nothing asserted the difference.
 ## [0.6.0-local.9] - 2026-12-29
 
 ### Fixed
