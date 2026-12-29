@@ -130,9 +130,9 @@ lib/execution/batch-advice.js,72,read,1-72
 lib/execution/wsl-paths.js,71,read,1-71
 lib/execution/monitored.js,83,read,1-83
 lib/execution/capability-cache.js,115,read,1-115
-lib/execution/protocol.js,118,read,1-118
+lib/execution/protocol.js,129,read,1-129
 lib/execution/spill.js,122,read,1-122
-lib/execution/files.js,372,read,1-372
+lib/execution/files.js,374,read,1-374
 lib/execution/jobs.js,245,read,1-245
 lib/execution/resident-client.js,296,read,1-296
 lib/execution/resident-health.js,169,read,1-169

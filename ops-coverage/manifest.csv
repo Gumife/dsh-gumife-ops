@@ -106,13 +106,13 @@ execution/batch-advice.js,72,read,directory closed file by file
 execution/boundary.js,17,read,directory closed file by file
 execution/call-effects.js,35,read,directory closed file by file
 execution/capability-cache.js,115,read,directory closed file by file
-execution/files.js,372,read,directory closed file by file
+execution/files.js,374,read,directory closed file by file
 execution/host-smoke.js,349,read,directory closed file by file
 execution/jobs.js,245,read,directory closed file by file
 execution/monitored.js,83,read,directory closed file by file
 execution/next-step.js,25,read,directory closed file by file
 execution/parent-smoke.js,233,read,directory closed file by file
-execution/protocol.js,118,read,directory closed file by file
+execution/protocol.js,129,read,directory closed file by file
 execution/provenance.js,65,read,directory closed file by file
 execution/read-files.js,35,read,directory closed file by file
 execution/resident-client.js,296,read,directory closed file by file

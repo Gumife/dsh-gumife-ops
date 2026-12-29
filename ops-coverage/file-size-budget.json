@@ -9,7 +9,7 @@
   "lib/config.js": 337,
   "lib/delivery-gate/gate.js": 669,
   "lib/discovery/controller.js": 374,
-  "lib/execution/files.js": 372,
+  "lib/execution/files.js": 374,
   "lib/execution/host-smoke.js": 349,
   "lib/kernel/result-cache-gc.js": 626,
   "lib/kernel/result-cleanup-registry.js": 349,
