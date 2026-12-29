@@ -33,6 +33,20 @@ const readJson = (file, what) => {
   try { text = fs.readFileSync(file,'utf8') } catch (error) { throw Error(`${what} at ${file} could not be read: ${error.message}`) }
   try { return JSON.parse(text) } catch (error) { throw Error(`${what} at ${file} is not valid JSON: ${error.message}`) }
 }
+/** Two paths hold the same bytes; a size that differs already answers no. */
+const identical = (a, b) => {
+  const sa = fs.statSync(a), sb = fs.statSync(b)
+  if (sa.size !== sb.size) return false
+  return fs.readFileSync(a).equals(fs.readFileSync(b))
+}
+/** The first candidate that exists, unless two of them disagree: two builds are not one build. */
+const chooseSource = (candidates) => {
+  const present = candidates.filter(candidate => fs.existsSync(candidate))
+  if (present.length > 1 && !identical(present[0], present[1])) {
+    throw Error(`Two builds match this target and they differ:\n  ${present[0]}\n  ${present[1]}\nThe documented <input>/<platform>-<arch> layout wins by rule, so a stale copy there would be staged without a word. Remove the one you did not build, or pass --input <dir> holding a single build.`)
+  }
+  return present[0] ?? candidates[0]
+}
 const version = readJson(path.join(root,'package.json'),'package manifest').version
 /** The targets physically present in this package, declared order first. */
 const stagedTargets = () => {
@@ -69,9 +83,9 @@ for (const target of targets) {
     // <input>/<name> for a caller that already knows which target it built. The documented one is
     // tried first, because that is what the error message promises and what a build directory
     // produced by one command per platform looks like.
-    const source = values.platform
-        ? [path.join(input,target,name), path.join(input,name)].find(candidate => fs.existsSync(candidate)) ?? path.join(input,target,name)
-        : path.join(input,target,name)
+    const source = chooseSource(values.platform
+        ? [path.join(input,target,name), path.join(input,name)]
+        : [path.join(input,target,name)])
     if (!fs.existsSync(source)) throw Error(`Missing target build: ${source}. Build it on that target with npm run build:ptc, or pass --input <dir> laid out as <input>/<platform>-<arch>/${name}.`)
     if (!fs.statSync(source).isFile()) throw Error(`Target build is not a regular file: ${source}`)
     fs.mkdirSync(directory,{recursive:true})

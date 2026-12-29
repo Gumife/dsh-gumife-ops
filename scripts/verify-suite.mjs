@@ -13,7 +13,7 @@
  * Exit: 0 gates passed or nothing changed, 1 a gate failed, 2 the key could not be computed.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -233,15 +233,15 @@ const DEFAULT_GATES = [
 ];
 
 /**
- * The environment the gates need.
- *
- * `packaging-surface` runs `npm pack`, and npm writes under `npm_config_cache`; with the host
- * default the sandbox refuses that path (EPERM) and the suite fails on a machine whose temp and
- * cache happen to be unwritable. The gate supplies both from native/target instead of inheriting
- * whatever the caller had, so a clean checkout and a confined shell give the same answer.
+ * The environment the gates need: `packaging-surface` runs `npm pack`, and npm writes under
+ * `npm_config_cache`, which the host default makes unwritable (EPERM). Supplying both from
+ * native/target, and starting the sandbox empty, is what a clean checkout and a confined shell
+ * agree on -- nothing in it outlives the suite that wrote it, and leaving it to accumulate is how
+ * one machine reached 33,706 entries.
  */
 function gateEnv(root) {
     const sandbox = join(root, "native", "target", "gate-env");
+    rmSync(sandbox, { recursive: true, force: true });
     mkdirSync(sandbox, { recursive: true });
     return {
         ...process.env,
