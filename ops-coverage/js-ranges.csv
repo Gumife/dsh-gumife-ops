@@ -156,7 +156,7 @@ lib/publication/presentation.js,93,read,1-93
 lib/publication/providers.js,160,read,1-160
 lib/publication/publication-ledger.js,163,read,1-163
 lib/publication/reentry.js,299,read,1-299
-lib/publication/result-admission.js,104,read,1-104
+lib/publication/result-admission.js,108,read,1-108
 lib/publication/scope-owner.js,158,read,1-158
 lib/publication/surface.js,17,read,1-17
 lib/cli/pwsh-upgrade.js,18,read,1-18
