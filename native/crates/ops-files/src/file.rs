@@ -1342,4 +1342,89 @@ mod tests {
         assert_eq!(value["total"].as_u64(), Some(2794), "{value}");
         std::fs::remove_dir_all(&root).ok();
     }
+
+    // A page that starts in the middle of a long file must still say that rows follow it:
+    // `complete` means "nothing is left", not "this page ended where the caller asked".
+    #[test]
+    fn a_page_from_the_middle_reports_that_rows_follow() {
+        let root = std::fs::canonicalize(std::env::temp_dir())
+            .unwrap()
+            .join(format!("dsh-ops-mid-page-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&root).unwrap();
+        let path = root.join("page.txt");
+        let mut body = String::new();
+        for n in 1..=300 {
+            body.push_str(&format!("L{:03} {}\r\n", n, "x".repeat(190)));
+        }
+        std::fs::write(&path, &body).unwrap();
+        let sink = ops_protocol::capture::OutputSink::default();
+        let value = inspect_args(
+            InspectArgs {
+                path: path.to_string_lossy().into_owned(),
+                offset: 115,
+                limit: 300,
+                encoding: utf8(),
+                view: "text".into(),
+            },
+            4_000,
+            false,
+            Some((&sink, false)),
+        )
+        .unwrap();
+        let rows = value["items"].as_array().map(|a| a.len()).unwrap_or(0)
+            + value["text"].as_str().map(|t| t.lines().count()).unwrap_or(0);
+        assert_eq!(value["total"].as_u64(), Some(300), "{value}");
+        assert!(
+            value["complete"] == json!(false),
+            "complete={} omitted={} rows={} total={}",
+            value["complete"], value["omitted"], rows, value["total"]
+        );
+        assert!(
+            value["omitted"].as_u64().unwrap_or(0) > 0,
+            "omitted={} complete={} rows={}",
+            value["omitted"], value["complete"], rows
+        );
+        std::fs::remove_dir_all(&root).ok();
+    }
+
+    // `complete` must mean "the caller now has everything", not "this page stopped early".
+    // Sweeping the budget finds the sizes where the page holds only a few rows.
+    #[test]
+    fn a_middle_page_is_complete_only_when_it_reached_the_end() {
+        let root = std::fs::canonicalize(std::env::temp_dir())
+            .unwrap()
+            .join(format!("dsh-ops-mid-sweep-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&root).unwrap();
+        let path = root.join("page.txt");
+        let mut body = String::new();
+        for n in 1..=300 {
+            body.push_str(&format!("L{:03} {}\r\n", n, "x".repeat(190)));
+        }
+        std::fs::write(&path, &body).unwrap();
+        let sink = ops_protocol::capture::OutputSink::default();
+        for budget in [1_200usize, 1_600, 2_000, 2_400, 3_000, 4_000, 8_000] {
+            let value = inspect_args(
+                InspectArgs {
+                    path: path.to_string_lossy().into_owned(),
+                    offset: 115,
+                    limit: 300,
+                    encoding: utf8(),
+                    view: "text".into(),
+                },
+                budget,
+                false,
+                Some((&sink, false)),
+            )
+            .unwrap();
+            let rows = value["items"].as_array().map(|a| a.len()).unwrap_or(0)
+                + value["text"].as_str().map(|t| t.lines().count()).unwrap_or(0);
+            if value["complete"] == json!(true) {
+                assert!(
+                    rows >= 186,
+                    "budget {budget}: complete=true with only {rows} of 186 rows",
+                );
+            }
+        }
+        std::fs::remove_dir_all(&root).ok();
+    }
 }
