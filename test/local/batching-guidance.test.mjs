@@ -255,7 +255,7 @@ check('the excerpt derivation is pure and idempotent', () => {
 
 // 20. the revision moved with the format change
 check('the revision was bumped for the excerpt format and the live sandbox note', () => {
-  assert.equal(BATCHING_GUIDANCE_REVISION, '10');
+  assert.equal(BATCHING_GUIDANCE_REVISION, '11');
 });
 
 // 21. an unreadable override yields no excerpt instead of throwing

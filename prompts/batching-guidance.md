@@ -33,13 +33,13 @@ first one ran.
    - The tool crashed: non-zero exit, no structured error body.
    Not conditions, though they read like them: `is not a function` (the name is unloaded or
    misspelled -- load it and call again), a short page (pass a bigger limit), or familiarity.
-7. **Load before you call**: an unloaded ops_* name is loaded, never replaced.
-   Every change to the loaded tool set re-sends the whole SDK block (measured on this host:
-   ~28K uncached input tokens), so load every ops_* tool a task needs in ONE `ops_load_sdk`
-   call and keep it loaded for the session — do not unload a tool you may use again. That set
-   lives in this conversation, not in the session: a compaction removes it, and the next call
-   fails with `is not a function`. After a compaction, assume it is empty rather than trusting a
-   memory of it, and reload once with every name that task will need.
+7. **Load before you call**: an unloaded ops_* name is loaded, never replaced. A call that fails
+   this way is **not one of 6a's lines** -- it is one step spent loading, not a reason to reach
+   for the shell. Every change to the loaded set re-sends the whole SDK block (measured on this
+   host: ~28K uncached input tokens), so load every name a task needs in ONE `ops_load_sdk` call
+   and keep it. That set lives in this conversation, not in the session: upstream says it stays
+   callable for the rest of the session, and a compaction falsifies that -- the next call fails
+   with `is not a function`, so after one assume the set is empty and reload every name at once.
 8. **Turns are the cost, steps are not**: a turn re-reads the whole conversation; a step
    inside it is nearly free. Batch hard within one program and stop when the question is
    answered instead of topping the program up. If a probe comes back with nothing new,
