@@ -5,6 +5,32 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0-local.9] - 2026-12-29
+
+### Fixed
+- `copy` and `move` answered `REVISION_CONFLICT` when source and destination were the same
+  path. That code tells a caller to re-stat and retry, and retrying a same-path transfer never
+  stops: the classification invited an unbounded loop. It is an argument error, and the path had
+  no test at all -- a Rust test now pins the code, the `effectState: none`, and the untouched bytes.
+- `batch` hardcoded `complete: false`, so a run that finished every operation still read as
+  unfinished while `done` equalled `total`, and retrying a finished write batch is the one mistake
+  a batch summary must not invite. `complete` now answers whether every operation settled;
+  `omitted` still says how many receipts stayed in `detailsRef`.
+- The `rust-tests` gate never set an MSVC environment. It compiles and runs every build script, so
+  it needs `link.exe` and the Windows SDK import libraries even though no product is linked, and it
+  was green only while `target/debug` held a complete build-script cache. It now locates the
+  toolchain itself and skips rather than fails when the machine has none.
+
+### Changed
+- `usage-report` prints every day, names the day carrying most calls, and compares the recent
+  window with the total. The overall ratio was 4.69 while the last three days were 0.90, and the
+  total is what got quoted; one extreme day cannot be read as how things are.
+- `ptc-batch-report` prices a round trip: p50 input is 48k tokens per assistant step across 40
+  archives, so an extra round trip costs about what 24 file reads cost.
+
+### Added
+- `scripts/ptc-batch-report.mjs`, measuring how many tools one `run_code` dispatches.
+- The injection layer's four silent failures are pinned by tests; the source had none.
 ## [0.6.0-local.8] - 2026-12-29
 
 ### Added
