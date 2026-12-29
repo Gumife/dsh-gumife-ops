@@ -81,7 +81,10 @@ import { test } from 'node:test';
 // page to the worker crate's own 96 KiB ceiling while the envelope validates the request budget,
 // so a page the worker accepted could never fit the wire (14 recorded OUTPUT_LIMIT failures). One
 // named budget is what the request now carries; the alternative was a magic number in files.js.
-const BUDGET = 982;
+// 982 -> 983: the delivery-gate session switch is exported so its tests can drive it directly.
+// Through onTurnStopping alone the suite cannot tell 'the user never asked' from 'the surface
+// could not be read', and that difference is the whole guard.
+const BUDGET = 983;
 const IDENTIFIER = /[A-Za-z_$][A-Za-z0-9_$]*/g;
 const DECLARATION = /^export\s+(?:async\s+)?(?:function|class|const|let)\s+([A-Za-z0-9_$]+)/gm;
 

@@ -211,7 +211,7 @@
 
 值得记的实现判断：
 
-- `components/delivery-gate/index.js`（377）是整个目录唯一有实质逻辑的文件，也是本插件最长的单一决策链。它把「一次 turn-stopping 观察」拆成九种互斥结论，每种都写台账：`skipped`（无工作区/无脚本）、`unchanged`（脚本+git 摘要未变）、`throttled`（`minGapMs` 内且失败未移动）、`pass`、`cancelled`、`broken`（解释器缺失 127 或超时）、`fail`（分 `steered` 与 `budget-spent`）。三处「不扣预算」是有意的：取消不是模型的失败、`broken` 是仪器坏了而不是工作区坏了、换 turn 即重置预算。锁在第一个 `await` **之前**取得，`finally` 兜底释放。
+- `components/delivery-gate/index.js`（381）是整个目录唯一有实质逻辑的文件，也是本插件最长的单一决策链。它把「一次 turn-stopping 观察」拆成九种互斥结论，每种都写台账：`skipped`（无工作区/无脚本）、`unchanged`（脚本+git 摘要未变）、`throttled`（`minGapMs` 内且失败未移动）、`pass`、`cancelled`、`broken`（解释器缺失 127 或超时）、`fail`（分 `steered` 与 `budget-spent`）。三处「不扣预算」是有意的：取消不是模型的失败、`broken` 是仪器坏了而不是工作区坏了、换 turn 即重置预算。锁在第一个 `await` **之前**取得，`finally` 兜底释放。
 - `components/download-guard/index.js`（45）：只在 `script_path` 为空时检查 `command`——文件内容不在这次调用里，读不到就不猜；检测器抛错一律 `next()`，检测 bug 不能拦住无关命令。
 - `components/tui/index.js`（67）：`register()` 返回的不是函数就当成「宿主拒绝了 v1 API」，把已建的两个 store 一起 dispose 并记台账，不让一次降级漏成静默的半挂载。
 - `tui/result.js`（58）：宿主说失败但事实显示 `completed`/`planned` 时，结论降级为 `unconfirmed`——「已返回不等于业务成功」这条原则在数据层也执行，不只是文案。
@@ -1721,6 +1721,7 @@ const f = await tools.ops_grep({ path: dir, pattern: 'nextOffset', outputMode: '
 - `test/local/delivery-gate-digest.test.mjs`（130 行，read）
 - `test/local/delivery-gate-hardening.test.mjs`（182 行，read）
 - `test/local/delivery-gate-live.test.mjs`（228 行，read）
+- `test/local/delivery-gate-optin.test.mjs`（88 行，read）：门只对说过开启口令的会话运行；最后一条口令生效；读不到会话表面按关闭；未开启的会话连脚本都不执行
 - `test/local/delivery-gate.test.mjs`（404 行，read）
 - `test/local/delivery-stats.test.mjs`（89 行，read）
 - `test/local/dependency-direction.test.mjs`（97 行，read）

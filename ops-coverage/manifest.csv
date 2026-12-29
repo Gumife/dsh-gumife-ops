@@ -56,7 +56,8 @@ client/styles.js,94,read,directory closed file by file
 compat/alias.js,19,read,all 19 lines: the 0.4.0 rename table
 components/background/index.js,12,read,directory closed file by file
 components/defaults.js,14,read,directory closed file by file
-components/delivery-gate/index.js,377,read,directory closed file by file
+components/delivery-gate/index.js,381,read,directory closed file by file
+components/delivery-gate/switch.js,51,read,directory closed file by file
 components/discovery/index.js,12,read,directory closed file by file
 components/download-guard/index.js,45,read,directory closed file by file
 components/file/index.js,26,read,directory closed file by file

@@ -107,14 +107,14 @@ As of: 2026-12-27T20:20
 改代码会让它红，改这里不会。别在别处复写这些数字。
 
 ```
-js_files 288
-js_lines 39132
+js_files 289
+js_lines 39187
 rust_files 191
 rust_lines 52382
-aux_files 416
-aux_lines 45029
+aux_files 417
+aux_lines 45129
 mutations 478
 mutated_files 144
-test_files 362
-tracked_files 1484
+test_files 363
+tracked_files 1487
 ```

@@ -5,7 +5,7 @@
   "lib/cli/niubash-payload.js": 416,
   "lib/cli/pending-scratch.js": 370,
   "lib/cli/provision-shells.js": 781,
-  "lib/components/delivery-gate/index.js": 377,
+  "lib/components/delivery-gate/index.js": 381,
   "lib/config.js": 337,
   "lib/delivery-gate/gate.js": 669,
   "lib/discovery/controller.js": 374,

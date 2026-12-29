@@ -11,7 +11,8 @@ const workdir = mkdtempSync(join(tmpdir(), 'dsh-ops-gate-broken-'));
 writeFileSync(join(workdir, 'verify.sh'), 'exit 0');
 const config = resolveDeliveryGateConfig({ enabled: true, scripts: ['verify.sh'], maxRounds: 2, minGapMs: 0 });
 const ctx = () => { const messages = []; return { messages, logger: { debug: (line) => messages.push(line) }, get: () => undefined }; };
-const agent = (id) => ({ session: { id, cwd: workdir }, steer: () => { throw new Error('a broken instrument must not steer'); } });
+const opted = (session) => ({ ...session, surface: { nodes: [1] }, eventAt: () => ({ data: { role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '开启交付门' }] } }) });
+const agent = (id) => ({ session: opted({ id, cwd: workdir }), steer: () => { throw new Error('a broken instrument must not steer'); } });
 const state = () => { const map = new Map(); return { map, remember: (key, value) => map.set(key, value) }; };
 
 test('a timeout and a missing interpreter are broken instruments, a failing check is not', () => {

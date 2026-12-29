@@ -146,7 +146,8 @@ const workspace = (script = 'verify.ps1') => {
 const harness = (dir, run, digest = () => ({ digest: 'd1', scope: 'script' })) => {
     const records = [];
     const steers = [];
-    const agent = { session: { id: 's1', cwd: dir }, steer: (message) => { steers.push(message); } };
+    const opted = (session) => ({ ...session, surface: { nodes: [1] }, eventAt: () => ({ data: { role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '开启交付门' }] } }) });
+const agent = { session: opted({ id: 's1', cwd: dir }), steer: (message) => { steers.push(message); } };
     const ctx = { logger: { debug: () => { } }, get: () => undefined };
     const state = new Map();
     const remember = (key, value) => { state.set(key, value); };

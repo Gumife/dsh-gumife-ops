@@ -2,8 +2,8 @@
   "generator": "arch/scan.mjs",
   "root": "lib",
   "scanned": {
-    "files": 288,
-    "edges": 824,
+    "files": 289,
+    "edges": 825,
     "excluded": [
       {
         "path": "native/target",
@@ -37,7 +37,7 @@
       "name": "foundation",
       "title": "Foundation — imports nothing from lib/",
       "maxDepth": 0,
-      "files": 84
+      "files": 85
     },
     {
       "name": "primitives",
@@ -448,7 +448,7 @@
       "presets/preset-sync.js",
       "kernel/tool-usage.js"
     ],
-    "reachable": 282,
+    "reachable": 283,
     "unreachable": [
       "adapter/dsh/types.js",
       "capabilities/types.js",
@@ -978,7 +978,16 @@
       "depth": 3,
       "layer": "domain",
       "indegree": 1,
-      "outdegree": 4,
+      "outdegree": 5,
+      "generated": false
+    },
+    {
+      "id": "components/delivery-gate/switch.js",
+      "dir": "components/delivery-gate",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
       "generated": false
     },
     {
@@ -3622,6 +3631,11 @@
       "from": "components/defaults.js",
       "to": "local/profile.js",
       "specifier": "../local/profile.js"
+    },
+    {
+      "from": "components/delivery-gate/index.js",
+      "to": "components/delivery-gate/switch.js",
+      "specifier": "./switch.js"
     },
     {
       "from": "components/delivery-gate/index.js",

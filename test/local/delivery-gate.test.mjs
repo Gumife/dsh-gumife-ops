@@ -15,6 +15,12 @@ const WIN = process.platform === 'win32';
 const checks = [];
 const check = (name, fn) => { checks.push({ name, fn }); };
 const FENCE = String.fromCharCode(96, 96, 96);
+// The gate runs only for a session that asked for it, so every fixture here speaks for the user.
+const opted = (session) => ({
+    ...session,
+    surface: { nodes: [1] },
+    eventAt: () => ({ data: { role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '开启交付门' }] } }),
+});
 
 // --- section validation -----------------------------------------------------
 check('defaults are inert and platform-ordered', () => {
@@ -155,7 +161,7 @@ const stopping = async (results, overrides = {}, signal = { aborted: false }) =>
     const remember = (key, value) => state.set(key, value);
     const steers = [];
     const runs = [];
-    const agent = { session: { id: 's1', cwd: gateDir }, steer: (message) => { steers.push(message); } };
+    const agent = { session: opted({ id: 's1', cwd: gateDir }), steer: (message) => { steers.push(message); } };
     const config = gateConfig(overrides);
     const run = async (options) => {
         runs.push(options);
@@ -207,7 +213,7 @@ check('two interrupted turns still leave the budget for a real failure', async (
     const state = new Map();
     const remember = (key, value) => state.set(key, value);
     const steers = [];
-    const agent = { session: { id: 's2', cwd: gateDir }, steer: () => { steers.push('x'); } };
+    const agent = { session: opted({ id: 's2', cwd: gateDir }), steer: () => { steers.push('x'); } };
     const ctx = { logger: { debug: () => { } }, get: () => undefined };
     for (const turn of [1, 2]) {
         const signal = { aborted: false };
@@ -226,7 +232,7 @@ check('minGapMs keeps one step from running the suite twice', async () => {
     const remember = (key, value) => state.set(key, value);
     const steers = [];
     let runs = 0;
-    const agent = { session: { id: 's1', cwd: gateDir }, steer: () => { steers.push('x'); } };
+    const agent = { session: opted({ id: 's1', cwd: gateDir }), steer: () => { steers.push('x'); } };
     const config = gateConfig({ minGapMs: 60 * 1000, maxRounds: 5 });
     const run = async () => { runs += 1; return FAIL; };
     const ctx = { logger: { debug: () => { } }, get: () => undefined };
@@ -241,7 +247,7 @@ check('an in-flight run blocks a second observation', async () => {
     let runs = 0;
     let release;
     const gate = new Promise((resolve) => { release = resolve; });
-    const agent = { session: { id: 's1', cwd: gateDir }, steer: () => { } };
+    const agent = { session: opted({ id: 's1', cwd: gateDir }), steer: () => { } };
     const config = gateConfig({ maxRounds: 3 });
     const run = async () => { runs += 1; await gate; return PASS; };
     const ctx = { logger: { debug: () => { } }, get: () => undefined };
@@ -280,7 +286,7 @@ check('the resolved shell reaches the runner', async () => {
     const state = new Map();
     const remember = (key, value) => state.set(key, value);
     const seen = [];
-    const agent = { session: { id: 's1', cwd: gateDir }, steer: () => { } };
+    const agent = { session: opted({ id: 's1', cwd: gateDir }), steer: () => { } };
     const config = gateConfig({ maxRounds: 1 });
     const ctx = { logger: { debug: () => { } }, get: () => undefined };
     const run = async (options) => { seen.push(options.shell); return PASS; };
@@ -293,7 +299,7 @@ check('a new turn starts with a fresh steer budget', async () => {
     const state = new Map();
     const remember = (key, value) => state.set(key, value);
     const steers = [];
-    const agent = { session: { id: 's1', cwd: gateDir }, steer: () => { steers.push('x'); } };
+    const agent = { session: opted({ id: 's1', cwd: gateDir }), steer: () => { steers.push('x'); } };
     const config = gateConfig({ maxRounds: 1 });
     const ctx = { logger: { debug: () => { } }, get: () => undefined };
     const run = async () => FAIL;
@@ -306,7 +312,7 @@ check('a subagent session does not run the acceptance', async () => {
     const state = new Map();
     const remember = (key, value) => state.set(key, value);
     let runs = 0;
-    const agent = { session: { id: 'sub', cwd: gateDir, delegationDepth: 1 }, steer: () => { } };
+    const agent = { session: opted({ id: 'sub', cwd: gateDir, delegationDepth: 1 }), steer: () => { } };
     const ctx = { logger: { debug: () => { } }, get: () => undefined };
     await onTurnStopping(ctx, gateConfig({ maxRounds: 2 }), state, remember, { agent, signal: { aborted: false }, turn: 1 }, async () => { runs += 1; return PASS; });
     assert.equal(runs, 0, 'the nested turn delivers nothing of its own');
@@ -318,7 +324,7 @@ check('the lock is taken before the workspace lookup resolves', async () => {
     let release;
     const pendingDir = new Promise((resolve) => { release = resolve; });
     const ctx = { logger: { debug: () => { } }, get: () => ({ ensure: () => pendingDir }) };
-    const agent = { session: { id: 's9' }, steer: () => { } };
+    const agent = { session: opted({ id: 's9' }), steer: () => { } };
     const config = gateConfig({ maxRounds: 2 });
     const run = async () => { runs += 1; return PASS; };
     const first = onTurnStopping(ctx, config, state, remember, { agent, signal: { aborted: false }, turn: 1 }, run);
@@ -330,7 +336,7 @@ check('the lock is taken before the workspace lookup resolves', async () => {
 check('a fixed tree after a failure is re-verified without the gap', async () => {
     const state = new Map();
     const remember = (key, value) => state.set(key, value);
-    const agent = { session: { id: 's3', cwd: gateDir }, steer: () => { } };
+    const agent = { session: opted({ id: 's3', cwd: gateDir }), steer: () => { } };
     const config = gateConfig({ minGapMs: 60 * 1000, maxRounds: 5 });
     const ctx = { logger: { debug: () => { } }, get: () => undefined };
     let runs = 0;
