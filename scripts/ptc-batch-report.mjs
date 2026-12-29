@@ -54,6 +54,8 @@ let scanned = 0;
 let runCodes = 0;
 let dispatches = 0;
 const perRun = [];
+/** Each assistant step re-sends the whole conversation: one extra round trip costs one more full input. */
+const inputs = [];
 
 for (const id of ids) {
     if (scanned >= limit) break;
@@ -71,6 +73,8 @@ for (const id of ids) {
             const data = event.data ?? {};
             if (event.type === 'tool/call' && data.name === 'run_code') { open.set(data.callId, 0); local += 1; }
             else if (event.type === 'tool/ptc-dispatch' && open.has(data.rootCallId)) open.set(data.rootCallId, open.get(data.rootCallId) + 1);
+            else if (event.type === 'assistant/message' && data.usage && Number.isFinite(data.usage.inputTokens))
+                inputs.push(data.usage.inputTokens + (data.usage.cacheReadTokens ?? 0));
         }
     }
     catch { continue; }
@@ -91,6 +95,10 @@ console.log('');
 console.log(`steps saved   ${dispatches - runCodes >= 0 ? (dispatches / runCodes).toFixed(2) : 'n/a'} tools per run_code (1.00 means no batching)`);
 console.log(`empty         ${empty} (${pct(empty)}) dispatched nothing -- pure computation`);
 console.log(`mean batch    ${mean.toFixed(2)} tools per non-empty run_code, max ${Math.max(...perRun)}`);
+const quantile = (values, p) => { if (!values.length) return null; const sorted = [...values].sort((a, b) => a - b); return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))]; };
+const roundTrip = quantile(inputs, 0.5);
+if (roundTrip !== null)
+    console.log(`cost          ~${Math.round(roundTrip / 1000)}k tokens per extra round trip (p50 input over ${inputs.length} steps)`);
 const bucket = (n) => (n === 0 ? '0' : n === 1 ? '1' : n <= 3 ? '2-3' : n <= 6 ? '4-6' : n <= 12 ? '7-12' : '13+');
 const hist = new Map();
 for (const n of perRun) hist.set(bucket(n), (hist.get(bucket(n)) ?? 0) + 1);

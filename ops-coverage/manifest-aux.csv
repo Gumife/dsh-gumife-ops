@@ -413,5 +413,5 @@ test/local/published-checks-rules.test.mjs,57,read,read all 57 lines: each verdi
 test/local/file-size-budget.test.mjs,76,read,read all 76 lines: the budget rules as cases: inside and exactly-at-cap pass, over budget names the real length and the cap, a vanished file is reported, an unrecorded large file is refused, the walker counts physical lines, the recorded list names no exempt file, and the live tree satisfies today budget
 scripts/usage-report.mjs,75,read,read all 75 lines: the ledger report CLI; reads usage.jsonl and prints one screen, outside every execution path
 test/local/usage-report.test.mjs,59,read,read all 59 lines: five cases covering probe tagging, missing denominators and quantiles
-scripts/ptc-batch-report.mjs,100,read,read all 100 lines: PTC batching from session archives: count run_code calls and the dispatches each caused, so the Native and PTC surfaces can be compared by steps rather than opinion
+scripts/ptc-batch-report.mjs,108,read,read all 108 lines: PTC batching from session archives: count run_code calls and the dispatches each caused, so the Native and PTC surfaces can be compared by steps rather than opinion
 test/local/prompt-injection.test.mjs,86,read,read all 86 lines: the injection contract as cases: late provider after abort, provider error identity, frozen context, duplicate ids, blank id
