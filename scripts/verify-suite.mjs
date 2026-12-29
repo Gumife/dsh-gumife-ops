@@ -241,7 +241,7 @@ const DEFAULT_GATES = [
  */
 function gateEnv(root) {
     const sandbox = join(root, "native", "target", "gate-env");
-    rmSync(sandbox, { recursive: true, force: true });
+    try { rmSync(sandbox, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); } catch { /* a concurrent run still holds a file open, and a sandbox with one leftover is still usable */ }
     mkdirSync(sandbox, { recursive: true });
     return {
         ...process.env,
