@@ -20,10 +20,26 @@ first one ran.
    policy, the sandbox and the audit trail, so they are never a workaround. A file over
    ~200 lines or ~8 KB: search first, then read the matched ranges — a full read of
    8,000 lines spends a page you cannot review.
+
+6a. **When a native call may stand in.** Rule 6's "never" is why it got ignored: a rule that is
+   always being stretched stops being read. The fallback is closed, and a use that cannot name
+   one of its lines is a bypass, not a fallback.
+   - The executor is gone: `ops_bash` answers `EXECUTOR_UNAVAILABLE`, or two consecutive calls
+     time out with no structured error. The command still has to run.
+   - The capability is missing rather than broken: a PowerShell object-model call, or `gh` over
+     MSYS, which returns 401 while the same binary over pwsh refreshes its own token.
+   - A measured environment refusal: writing under `%USERPROFILE%\.dsh` is denied to the MSYS
+     child and allowed to pwsh.
+   - The tool crashed: non-zero exit, no structured error body.
+   Not conditions, though they read like them: `is not a function` (the name is unloaded or
+   misspelled -- load it and call again), a short page (pass a bigger limit), or familiarity.
 7. **Load before you call**: an unloaded ops_* name is loaded, never replaced.
    Every change to the loaded tool set re-sends the whole SDK block (measured on this host:
    ~28K uncached input tokens), so load every ops_* tool a task needs in ONE `ops_load_sdk`
-   call and keep it loaded for the session — do not unload a tool you may use again.
+   call and keep it loaded for the session — do not unload a tool you may use again. That set
+   lives in this conversation, not in the session: a compaction removes it, and the next call
+   fails with `is not a function`. After a compaction, assume it is empty rather than trusting a
+   memory of it, and reload once with every name that task will need.
 8. **Turns are the cost, steps are not**: a turn re-reads the whole conversation; a step
    inside it is nearly free. Batch hard within one program and stop when the question is
    answered instead of topping the program up. If a probe comes back with nothing new,
