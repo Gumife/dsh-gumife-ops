@@ -126,21 +126,26 @@ $env:INCLUDE='...\MSVC\14.44.35207\include;...\ucrt;...\um'
 
 `runtime/win32-x64/provenance.json` 里，本机构建写 `version`，上游预编译写 `accepted_for`；两者之一必须等于当前包版本。`test/local/provenance-receipts.test.mjs` 读的是**将要打包的那棵树**，所以它在提交阶段就能拦住 7.7 里那种事故。
 
-### 7.5 打包（用 `git archive`，不要用 `tar -czf .`）
+### 7.5 打包（用 `scripts/release.mjs`，不要用 `git archive`，更不要 `tar -czf .`）
 
 ```bash
-VER=$(node -p "require('./package.json').version")
-git archive --format=zip --prefix=dsh-gumife-ops/ -o ../.scratch/dsh-gumife-ops-$VER.zip HEAD -- . ':(exclude)runtime/win32-x64/niubash'
-git archive --format=tar.gz --prefix=dsh-gumife-ops/ -o ../.scratch/dsh-gumife-ops-$VER.tar.gz HEAD -- . ':(exclude)runtime/win32-x64/niubash'
+node scripts/release.mjs          # 打到 ../.scratch
+node scripts/release.mjs --dry-run  # 只跑只读检查
 ```
 
-- 不用 `tar -czf .`：工作区在中文路径下会失败（`Can't convert a path to a wchar_t string`）；`git archive` 只打跟踪文件，也不受工作区垃圾影响。
-- zip 是主推：MSYS 的 tar 解包时遇到中文文件名报 `Invalid empty pathname`，Windows 用户用 zip 才不出错。
-- 排除 niubash：100 MB 的第三方载荷，首次使用由 `provision-shells --bash` 下载并校验。
+它按 `package.json` 的 `files` 白名单取**盘上**的文件，用 `bin/zip.mjs` 写两种格式。三处都不该换回去：
 
-### 7.6 验包（解包，不是看大小）
+- **不用 `git archive`**：它只看得见跟踪文件，而载荷（166 MB 第三方二进制）是构建或下载来的，不在 git 里。上一版文档还写着用它——那时载荷还在仓库内，这条已经过期。
+- **不用 `tar -czf .`**：工作区在中文路径下会失败（`Can't convert a path to a wchar_t string`）。
+- **不用平台自带工具**：PowerShell 5.1 绑不上 `ExtractToDirectory`，bsdtar 在这个仓库的 42 个中文文件名上直接中止。所以格式自带，stored 而非 deflate。
 
-新建空目录解开，跑四件事，四件都要有输出：
+zip 是主推：MSYS 的 tar 解包时遇到中文文件名报 `Invalid empty pathname`，Windows 用户用 zip 才不出错。
+
+载荷（`runtime/win32-x64/niubash`）不随包发：它在 `files` 之外，`release.mjs` 还会读一遍 tar 内容，确认里面没有 `niubash/winuxcmd`。首次使用由 `provision-shells --bash` 下载并校验。
+
+### 7.6 验包（`release.mjs` 自动做，不要只看大小）
+
+它把 zip 解到临时目录、在里面跑下面四件事，四件都得是绿的才继续。手工复核时同样这四条：
 
 ```bash
 node bin/dsh-ops.mjs doctor                            # 期望 ok，没有 fail
@@ -152,13 +157,17 @@ node -p "require('./package.json').version"            # 与回执里的一致
 ### 7.7 上传并核对 digest
 
 ```bash
-gh release upload v$VER *.zip *.tar.gz --clobber
+gh release create "v$VER" ../.scratch/*.zip ../.scratch/*.tar.gz \
+  --repo Gumife/dsh-gumife-ops --title "$VER" \
+  --notes-file "docs/releases/v$VER.md" --verify-tag
 gh release view v$VER --json assets    # 读回 digest，与本地 sha256sum 逐字符比
 ```
 
+`--verify-tag` 要求远端已经有这个 tag，所以先 `git push origin "v$VER"`：它在 tag 不存在时直接拒绝，不会替你造一个指向别的提交的同名 tag。
+
 发布说明里的校验值必须同步换成新的。第一次就因为漏了这一步，页面上写着 sha 的资产已经被覆盖掉了。
 
-标 **Pre-release**，不标正式版：只在 Windows x64 上真跑过，另外三平台的载荷已经不随包发布。
+**标正式版，不标 Pre-release。** local.7 及更早标过 Pre-release（当时理由是另外三平台的载荷不随包发布），从 local.8 起改成正式版并沿用至今——local.8/9/10/11 的 `isPrerelease` 全是 `false`。这一行以前写的是「标 Pre-release」，与它上面的命令和实际历史都不一致，属于文档滞后。
 
 ## 8. 三条「看起来完成了」的假象
 
