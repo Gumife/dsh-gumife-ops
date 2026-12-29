@@ -156,7 +156,7 @@ lib/publication/presentation.js,93,read,1-93
 lib/publication/providers.js,160,read,1-160
 lib/publication/publication-ledger.js,163,read,1-163
 lib/publication/reentry.js,299,read,1-299
-lib/publication/result-admission.js,93,read,1-93
+lib/publication/result-admission.js,101,read,1-101
 lib/publication/scope-owner.js,158,read,1-158
 lib/publication/surface.js,17,read,1-17
 lib/cli/pwsh-upgrade.js,18,read,1-18
@@ -187,7 +187,7 @@ lib/projections/native/read-observation.js,84,read,1-84
 lib/projections/native/render.js,258,read,1-258
 lib/projections/native/result-render.js,38,read,1-38
 lib/projections/native/result.js,66,read,1-66
-lib/projections/native/runtime.js,108,read,1-108
+lib/projections/native/runtime.js,110,read,1-110
 lib/projections/ptc/canonical-schema.js,81,read,1-81
 lib/projections/ptc/continuation.js,104,read,1-104
 lib/projections/ptc/contract.js,30,read,1-30

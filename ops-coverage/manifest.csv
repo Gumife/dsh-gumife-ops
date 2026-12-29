@@ -183,7 +183,7 @@ projections/native/read-observation.js,84,read,directory closed file by file
 projections/native/render.js,258,read,directory closed file by file
 projections/native/result-render.js,38,read,directory closed file by file
 projections/native/result.js,66,read,directory closed file by file
-projections/native/runtime.js,108,read,directory closed file by file
+projections/native/runtime.js,110,read,directory closed file by file
 projections/ptc/canonical-schema.js,81,read,directory closed file by file
 projections/ptc/continuation.js,104,read,directory closed file by file
 projections/ptc/contract.js,30,read,directory closed file by file
@@ -223,7 +223,7 @@ publication/publication-ledger.js,163,read,read all 163 lines: closed record sha
 publication/reentry.js,299,read,read all 299 lines: shared refusal queue, backoff, lease state verdicts
 publication/registrar.js,445,read,read all 445 lines: view memo, acquire routing, grant veto, lease rotation, close
 publication/replacements.js,668,read,read all 668 lines: fail-open latch, restriction targets, reconcile, prompt sections
-publication/result-admission.js,93,read,read to the last line
+publication/result-admission.js,101,read,read to the last line
 publication/scope-owner.js,158,read,read all 158 lines: shared runtime refcount/identity, one retry after owner unload, soleHolder cancel
 publication/surface.js,17,read,read to the last line
 result-budget.js,17,read,all 17 lines: the three numbers that used to live in three files
