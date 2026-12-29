@@ -343,6 +343,56 @@ pub fn summary(job: &Job) -> Value {
     json!({ "id": job.id, "status": if completed == job.items.len() { "completed" } else if unknown > 0 { "unknown" } else if failed > 0 { "partial_completion" } else { "planned" },
         "phase": if completed+failed+unknown == 0 { "preflight" } else { "settled" }, "done": completed, "total": job.items.len(), "failed": failed, "unknown": unknown,
         "logicalBytes": job.items.iter().map(|i| i.logical_bytes).sum::<u64>(), "byteSemantics": "logical_path_bytes_not_physical_reclaimed_space",
-        "detailsRef": job.id, "complete": false, "omitted": job.items.len(),
+        // `complete` answers "did every operation settle", not "is every receipt inline": the
+        // receipts always live in `detailsRef`, and `omitted` already says how many. Reporting
+        // false while done == total made a finished batch read as unfinished, and retrying an
+        // unfinished write batch is the one mistake this tool must not invite.
+        "detailsRef": job.id, "complete": completed == job.items.len(), "omitted": job.items.len(),
         "nextAction": if unknown > 0 { "Resume verifies unknown items only; inspect unresolved manifest entries before manual repair." } else { "Use ops_result page with detailsRef for complete per-item data." } })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::summary;
+    use ops_protocol::{Item, Job, Kind, Operation, State};
+    use serde_json::json;
+
+    fn job(states: &[State]) -> Job {
+        let items = states
+            .iter()
+            .map(|state| Item {
+                operation: Operation { op: Kind::Remove, path: "x".into(), to: None },
+                revision: "absent".into(),
+                logical_bytes: 0,
+                entries: 0,
+                state: state.clone(),
+                error: None,
+            })
+            .collect();
+        Job { version: 1, id: "j-test".into(), root: "/r".into(), root_identity: "i".into(), scope: "s".into(), created: 0, protect: vec![], items }
+    }
+
+    // `complete` answers "did every operation settle". It used to be a fixed false, so a fully
+    // finished batch read as unfinished -- and retrying a write batch is the one mistake a
+    // summary must not invite. The receipts still are not inline; `omitted` says so.
+    #[test]
+    fn a_settled_batch_reports_complete_while_receipts_stay_in_details_ref() {
+        let value = summary(&job(&[State::Completed, State::Completed]));
+        assert_eq!(value["complete"], json!(true), "{value}");
+        assert_eq!(value["done"], json!(2));
+        assert_eq!(value["total"], json!(2));
+        assert_eq!(value["omitted"], json!(2), "receipts are still not inline");
+    }
+
+    #[test]
+    fn a_batch_with_one_failure_is_not_complete() {
+        let value = summary(&job(&[State::Completed, State::Failed]));
+        assert_eq!(value["complete"], json!(false), "{value}");
+    }
+
+    #[test]
+    fn an_unsettled_batch_is_not_complete() {
+        let value = summary(&job(&[State::Completed, State::Pending]));
+        assert_eq!(value["complete"], json!(false), "{value}");
+    }
 }
