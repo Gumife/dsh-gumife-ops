@@ -3,7 +3,7 @@
   "manifestVersion": "0.15",
   "id": "dsh-gumife-ops.native",
   "name": "dsh-gumife-ops",
-  "version": "0.6.0-local.11",
+  "version": "0.6.0-local.12",
   "license": "MIT",
   "facets": {
     "host": {

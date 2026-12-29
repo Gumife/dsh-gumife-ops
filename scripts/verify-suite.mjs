@@ -232,16 +232,15 @@ const DEFAULT_GATES = [
     },
 ];
 
-/**
- * The environment the gates need: `packaging-surface` runs `npm pack`, and npm writes under
- * `npm_config_cache`, which the host default makes unwritable (EPERM). Supplying both from
- * native/target, and starting the sandbox empty, is what a clean checkout and a confined shell
- * agree on -- nothing in it outlives the suite that wrote it, and leaving it to accumulate is how
- * one machine reached 33,706 entries.
- */
+/** The gates need `packaging-surface` to run `npm pack`, which writes under `npm_config_cache` where the
+ * host default is unwritable (EPERM); both come from native/target. The sandbox is emptied once per
+ * process rather than once per call -- the mutant suite creates its own directories inside it, so a
+ * second reset deletes files a running gate still needs. Not emptying it at all is how one machine
+ * reached 33,706 entries. */
+let emptied = false;
 function gateEnv(root) {
     const sandbox = join(root, "native", "target", "gate-env");
-    try { rmSync(sandbox, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); } catch { /* a concurrent run still holds a file open, and a sandbox with one leftover is still usable */ }
+    if (!emptied) { emptied = true; try { rmSync(sandbox, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); } catch { /* another run still holds a file; a one-leftover sandbox is still usable */ } }
     mkdirSync(sandbox, { recursive: true });
     return {
         ...process.env,

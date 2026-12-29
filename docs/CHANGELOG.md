@@ -5,6 +5,15 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0-local.12] - 2026-12-30
+
+### Fixed
+- The sandbox reset shipped in local.11 threw `ENOTEMPTY` the first time there was anything to
+  remove: Windows will not delete a file another process still holds open, and `force` suppresses
+  ENOENT, not that. The gate then failed on its cleanup instead of on what it checks -- the worst
+  trade this file can make, because the reset exists to stop a gigabyte accumulating, not to
+  become a precondition for running. Retry first, then carry on with whatever survived.
+
 ## [0.6.0-local.11] - 2026-12-30
 
 ### Fixed
