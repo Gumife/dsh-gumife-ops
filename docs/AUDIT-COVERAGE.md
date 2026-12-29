@@ -4656,3 +4656,13 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 **实测（40 个会话 / 161 次 run_code / 204 次派发）**：压缩比 1.27，38% 的 run_code 不含任何工具，43% 只含一个，含 4 个以上的仅 9 次（5%）。对照论文的 41.6%（约 1.7 倍），本项目当前只做到 1.27 倍——**差距在使用方式，不在架构**。
 
 **不作门禁**：这是观测工具，不是断言；判据会随用法变化，写死在门里只会制造假红。
+
+## 第 235 轮：给注入层补直接测试
+
+**为什么做**：`lib/prompt-injection/index.js`（158 行）决定模型看到什么提示，而它自己零直接测试——覆盖全靠 5 个消费者间接走到。四条失败形态都属于「模型收到悄悄变了的指令，但不报错」：abort 后迟到的 provider 结果、provider 抛错被吞、重复 id 覆盖而不是拒绝、provider 改掉后续 provider 看到的 context。
+
+**做了什么**：新增 `test/local/prompt-injection.test.mjs`（85 行）五例，用最小 host（`ctx.on`／`ctx.get`／`ctx.effect`）驱动模块注册的真实 pre-step hook。
+
+**反证**（2026-12-29 实测）：删掉 `freeze(...)` → 「cannot be mutated」变红；把 `throw new PromptProviderError(...)` 改成 `continue` → 「reported with its identity」变红；还原后 5/5 绿。
+
+**为什么之前没人做**：`standing-guidance.test.mjs:47` 从消费者一侧断言了 section 名字前缀，看起来「已经有测试」。按目录名或按直接 import 统计覆盖率时，这种间接覆盖会分别被高估和低估——两种口径都不对。

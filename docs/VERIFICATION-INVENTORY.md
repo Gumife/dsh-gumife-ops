@@ -57,8 +57,8 @@
 | `if (` 判定点 | 3,298 | 各文件里 `if (` 子串出现次数之和 |
 | 至少有一条变异指向的文件 | 105（37%） | `MUTATIONS` 的 `file` 去重后与 `lib/` 文件取交集 |
 | 这些文件持有的判定点 | 2,294（**69%**） | 同上，对这些文件求和 |
-| 测试文件 | 361 | `test/local/*.test.mjs` |
-| 其中 import 了 `lib/` 模块 | 290 | 出现 `from '../../lib/` 或 `import('../../lib/` |
+| 测试文件 | 362 | `test/local/*.test.mjs` |
+| 其中 import 了 `lib/` 模块 | 291 | 出现 `from '../../lib/` 或 `import('../../lib/` |
 | 其余（不 import lib） | 71 | 上一行的补集 |
 
 后六项由 `test/local/mutation-naked-accounted.test.mjs` 按同一算法重算并比对。「行为断言 vs 只读源码文本」那层更细的分类基于正则，不纳入门禁；需要时现算，不要引用旧数。
