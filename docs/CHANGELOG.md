@@ -5,6 +5,31 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0-local.8] - 2026-12-29
+
+### Added
+- Every `usage.jsonl` row now carries `trace`, derived only from the `DSH_OPS_TRACE` environment
+  variable; no tool argument can set it. The 2026-12-29 baseline was taken with probe calls mixed
+  into the same ledger, which moved the p50 of ordinary use from 7 138 to 31 889 characters. A tag
+  the subject of measurement can write is not a tag.
+- `usageReport` and `scripts/usage-report.mjs`: read-only aggregation. Probe rows are counted but
+  kept out of every ratio, and a ratio with no denominator is `null` -- never `0`, never `Infinity`.
+  The report is a script, not a tool, so no execution path grew to carry it.
+
+### Changed
+- `inspect_local_file` and `read_files` no longer default `limit` to 200 rows; the page fills the
+  output budget instead. Across 433 files one page now covers 94% of them, up from 79%, and the
+  total page count falls from 599 to 491. Passing `limit` still gets the old behaviour exactly.
+- Both tool descriptions now say to search first when you can name what you are looking for.
+  Descriptions are read on every call, which is why this is there and not in a note to remember.
+
+### 新增
+- `usage.jsonl` 每行带 `trace` 列，取值只从 `DSH_OPS_TRACE` 环境变量推导，任何工具参数都设不了它。2026-12-29 那次基线是把探测调用混进同一份账本取的，普通使用的 p50 因此从 7 138 涨到 31 889 字符。被测方能自己写的标记不算标记。
+- `usageReport` 与 `scripts/usage-report.mjs`：只读聚合。探测行计数但不进任何比率，没有分母的比率返回 `null`——不是 `0`，也不是 `Infinity`。它是脚本不是工具，没有为它新增执行路径。
+
+### 变更
+- `inspect_local_file` 与 `read_files` 的 `limit` 默认不再是 200 行，改为填满输出预算。433 个文件里一页读完的从 79% 升到 94%，总页数从 599 降到 491。显式传 `limit` 的行为与以前完全一致。
+- 两个工具的说明都写明「能说出要找什么就先搜」。说明每次调用都会呈现，所以它在这里，而不在一条靠记忆遵守的备忘里。
 ## [0.6.0-local.7] - 2026-12-26
 
 ### Changed
