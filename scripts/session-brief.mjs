@@ -52,7 +52,7 @@ say('workspace gate', workspaceGate === undefined
 
 // The suite reuses a stamp when the tree is unchanged, so "the gate passed" can mean "nothing
 // ran". On 2026-12-27 that read as a verified 0.4 run and was not one, so the age is printed.
-const stamp = read('native/target/verify-suite.stamp.json');
+const stamp = read('.verify-suite.stamp.json');
 if (stamp === '') say('suite stamp', 'none -- the suite has not run in this checkout');
 else {
     const at = (/"at": "([^"]+)"/.exec(stamp) || [])[1] || '';

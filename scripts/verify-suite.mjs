@@ -30,7 +30,14 @@ const SKIP = new Set(["node_modules", "target", ".git"]);
  * not an input, so a repository without a lock file keeps the same key shape.
  */
 const MANIFEST_FILES = ["package.json", "package-lock.json"];
-const STAMP = join(ROOT, "native", "target", "verify-suite.stamp.json");
+/**
+ * The receipt of the tree this suite last passed. It lives in the repository root, not under
+ * native/target: a stamp is not build output, and every `cargo clean` or debugging build that
+ * emptied target took the receipt with it -- turning this gate into a full 76 s run for a tree
+ * nobody had touched. The root is outside TREES, so recording the receipt cannot change the
+ * key it records.
+ */
+const STAMP = join(ROOT, ".verify-suite.stamp.json");
 const FAILURE_LOG = join(ROOT, "native", "target", "test-failure.log");
 /**
  * Suites whose assertions start real workers, or start a real child process and time it: under a

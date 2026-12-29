@@ -26,7 +26,7 @@ function tree({ stamp, verify }) {
     const workspace = join(base, 'workspace');
     mkdirSync(join(root, 'native', 'target'), { recursive: true });
     mkdirSync(workspace, { recursive: true });
-    if (stamp !== undefined) writeFileSync(join(root, 'native', 'target', 'verify-suite.stamp.json'), stamp);
+    if (stamp !== undefined) writeFileSync(join(root, '.verify-suite.stamp.json'), stamp);
     if (verify !== undefined) writeFileSync(join(workspace, verify), '');
     return { base, root, workspace };
 }
