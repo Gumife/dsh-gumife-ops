@@ -115,6 +115,8 @@ As of: 2026-12-27T20:20
 | `native/src/main.rs:116` | `serve` 用 `read_until` 读行、2 MiB 上限在读完之后才判；`one_shot` 已用 `take(...)` 限流，两种模式不一致 | 只读推断 |
 | `native/crates/ops-results/src/spill.rs:194` | `mark_head` 在插入 `reference`（`:219`）之前调用，`paged` 恒为 false，跳过行的回退分支永不执行；内联页被裁剪时调用方按 `nextOffset` 续读会跳过未交付的行 | 结构确定（字段顺序可证） |
 
+| `package.json` 的 `bench:*` | `bench/cli.mjs` **从未进入 git**（`git log --all -- bench` 为 0 条），目录也不在盘上；脚本的提示却写「repository-only…run from a dsh-ops checkout」，读起来像换个 checkout 就有。结果：克隆出来的仓库**跑不了任何基准** | 结构确定（历史与目录双重核对） |
+
 重开条件：能编译 native 的环境（VS Build Tools 的 `link.exe`）。届时应先补一条 `maxBytes` 取最小合法值时的分页推进用例，和一条孙进程持管道时的部分输出用例。
 
 ## 实测数字
