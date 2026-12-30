@@ -147,7 +147,7 @@ test('a quote that merely reflowed inside one message still passes', () => {
 
 test('a quoted name is a reference, not a restatement', () => {
     assert.deepEqual(quotedSpans('修改 "lib/ptc/quote-check.js" 的判定'), []);
-    assert.deepEqual(quotedSpans('把 "delivery-gate.enabled" 拨成 true'), []);
+    assert.deepEqual(quotedSpans('把 "download-guard.enabled" 拨成 true'), []);
     assert.deepEqual(quotedSpans('更新 "package.json" 的 scripts'), []);
     assert.deepEqual(quotedSpans('把 "maxRounds" 调到 3'), []);
     assert.deepEqual(quotedSpans('跑 "run-all.sh"'), []);

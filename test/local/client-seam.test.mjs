@@ -25,12 +25,11 @@ eq('ROW_ID is the fork identity', ROW_ID, IDENTITY.packageName);
 eq('the page offers the four gates', GLOBAL.map(field => flat(field.path)), ['global.bash', 'global.hidePwsh', 'global.hideOfficialTools', 'global.dynamicTools']);
 eq('no unexposed switch reaches the page', GLOBAL.filter(field => UNEXPOSED_SWITCHES.some(pair => pair[0] === field.path[0] && pair[1] === field.path[1])).length, 0);
 eq('the page lists the four modes plus the feature card', GROUPS.map(group => group.id), ['global', 'minimal', 'standard', 'ptc', 'cordis', 'other']);
-eq('the feature card keeps the opt-in switches', GROUPS.at(-1).fields.map(field => flat(field.path)), ['panel.enabled', 'delivery-gate.enabled']);
-ok('the delivery gate switch is meant to be on the page', !UNEXPOSED_SWITCHES.some(pair => pair[0] === 'delivery-gate'), 'delivery-gate is listed as unexposed');
+eq('the feature card keeps the opt-in switches', GROUPS.at(-1).fields.map(field => flat(field.path)), ['panel.enabled']);
 ok('the unexposed switches stay off the card', !GROUPS.at(-1).fields.some(field => field.path[0] === 'tui' || flat(field.path) === 'other.pwsh7Link'), 'a fork-hidden switch reached the page');
 // The shipped client is a checked-in bundle with no build step behind it, so a
 // switch can exist in the source page model and still never reach the UI. That is
-// exactly how delivery-gate shipped: parsed by the host, absent from the page.
+// exactly how a switch can ship: parsed by the host, absent from the page.
 const bundle = readFileSync(new URL('../../lib/client.js', import.meta.url), 'utf8');
 const sourceLocales = readFileSync(new URL('../../lib/client/locales.js', import.meta.url), 'utf8');
 for (const group of GROUPS) {

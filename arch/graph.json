@@ -2,8 +2,8 @@
   "generator": "arch/scan.mjs",
   "root": "lib",
   "scanned": {
-    "files": 290,
-    "edges": 827,
+    "files": 282,
+    "edges": 810,
     "excluded": [
       {
         "path": "native/target",
@@ -37,19 +37,19 @@
       "name": "foundation",
       "title": "Foundation — imports nothing from lib/",
       "maxDepth": 0,
-      "files": 85
+      "files": 83
     },
     {
       "name": "primitives",
       "title": "Primitives — builds only on foundation",
       "maxDepth": 2,
-      "files": 80
+      "files": 75
     },
     {
       "name": "domain",
       "title": "Domain — feature logic over primitives",
       "maxDepth": 5,
-      "files": 54
+      "files": 53
     },
     {
       "name": "surface",
@@ -317,11 +317,6 @@
       },
       {
         "from": "package.json exports",
-        "to": "components/delivery-gate/index.js",
-        "specifier": "./components/delivery-gate/index.js"
-      },
-      {
-        "from": "package.json exports",
         "to": "components/hide-official/index.js",
         "specifier": "./components/hide-official/index.js"
       },
@@ -437,7 +432,6 @@
       "components/tui/index.js",
       "components/discovery/index.js",
       "components/download-guard/index.js",
-      "components/delivery-gate/index.js",
       "components/hide-official/index.js",
       "components/mode-minimal/index.js",
       "components/mode-standard/index.js",
@@ -448,13 +442,14 @@
       "presets/preset-sync.js",
       "kernel/tool-usage.js"
     ],
-    "reachable": 284,
+    "reachable": 275,
     "unreachable": [
       "adapter/dsh/types.js",
       "capabilities/types.js",
       "components/defaults.js",
       "components/mode-ops-ptc/index.js",
       "consumer/types.js",
+      "execution/child-env.js",
       "kernel/outcome.js"
     ]
   },
@@ -717,7 +712,7 @@
       "depth": 5,
       "layer": "domain",
       "indegree": 0,
-      "outdegree": 10,
+      "outdegree": 9,
       "generated": false
     },
     {
@@ -973,24 +968,6 @@
       "generated": false
     },
     {
-      "id": "components/delivery-gate/index.js",
-      "dir": "components/delivery-gate",
-      "depth": 3,
-      "layer": "domain",
-      "indegree": 1,
-      "outdegree": 6,
-      "generated": false
-    },
-    {
-      "id": "components/delivery-gate/switch.js",
-      "dir": "components/delivery-gate",
-      "depth": 0,
-      "layer": "foundation",
-      "indegree": 1,
-      "outdegree": 0,
-      "generated": false
-    },
-    {
       "id": "components/discovery/index.js",
       "dir": "components/discovery",
       "depth": 12,
@@ -1112,7 +1089,7 @@
       "dir": "(root)",
       "depth": 0,
       "layer": "foundation",
-      "indegree": 9,
+      "indegree": 8,
       "outdegree": 0,
       "generated": false
     },
@@ -1204,60 +1181,6 @@
       "layer": "foundation",
       "indegree": 2,
       "outdegree": 0,
-      "generated": false
-    },
-    {
-      "id": "delivery-gate/child-env.js",
-      "dir": "delivery-gate",
-      "depth": 0,
-      "layer": "foundation",
-      "indegree": 1,
-      "outdegree": 0,
-      "generated": false
-    },
-    {
-      "id": "delivery-gate/config.js",
-      "dir": "delivery-gate",
-      "depth": 1,
-      "layer": "primitives",
-      "indegree": 3,
-      "outdegree": 1,
-      "generated": false
-    },
-    {
-      "id": "delivery-gate/gate.js",
-      "dir": "delivery-gate",
-      "depth": 1,
-      "layer": "primitives",
-      "indegree": 2,
-      "outdegree": 1,
-      "generated": false
-    },
-    {
-      "id": "delivery-gate/live.js",
-      "dir": "delivery-gate",
-      "depth": 2,
-      "layer": "primitives",
-      "indegree": 2,
-      "outdegree": 2,
-      "generated": false
-    },
-    {
-      "id": "delivery-gate/transcript.js",
-      "dir": "delivery-gate",
-      "depth": 1,
-      "layer": "primitives",
-      "indegree": 1,
-      "outdegree": 1,
-      "generated": false
-    },
-    {
-      "id": "delivery-gate/verdict-log.js",
-      "dir": "delivery-gate",
-      "depth": 1,
-      "layer": "primitives",
-      "indegree": 2,
-      "outdegree": 1,
       "generated": false
     },
     {
@@ -1438,6 +1361,15 @@
       "layer": "primitives",
       "indegree": 2,
       "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "execution/child-env.js",
+      "dir": "execution",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 0,
+      "outdegree": 0,
       "generated": false
     },
     {
@@ -1626,7 +1558,7 @@
       "depth": 14,
       "layer": "surface",
       "indegree": 2,
-      "outdegree": 27,
+      "outdegree": 24,
       "generated": false
     },
     {
@@ -1913,7 +1845,7 @@
       "dir": "(root)",
       "depth": 0,
       "layer": "foundation",
-      "indegree": 34,
+      "indegree": 32,
       "outdegree": 0,
       "generated": false
     },
@@ -2620,15 +2552,6 @@
       "generated": false
     },
     {
-      "id": "settings/hot-row.js",
-      "dir": "settings",
-      "depth": 0,
-      "layer": "foundation",
-      "indegree": 1,
-      "outdegree": 0,
-      "generated": false
-    },
-    {
       "id": "settings/legacy.js",
       "dir": "settings",
       "depth": 1,
@@ -2643,7 +2566,7 @@
       "depth": 10,
       "layer": "surface",
       "indegree": 3,
-      "outdegree": 14,
+      "outdegree": 13,
       "generated": false
     },
     {
@@ -3303,11 +3226,6 @@
     },
     {
       "from": "cli/doctor.js",
-      "to": "delivery-gate/verdict-log.js",
-      "specifier": "../delivery-gate/verdict-log.js"
-    },
-    {
-      "from": "cli/doctor.js",
       "to": "disk/status.js",
       "specifier": "../disk/status.js"
     },
@@ -3640,36 +3558,6 @@
       "from": "components/defaults.js",
       "to": "local/profile.js",
       "specifier": "../local/profile.js"
-    },
-    {
-      "from": "components/delivery-gate/index.js",
-      "to": "components/delivery-gate/switch.js",
-      "specifier": "./switch.js"
-    },
-    {
-      "from": "components/delivery-gate/index.js",
-      "to": "delivery-gate/config.js",
-      "specifier": "../../delivery-gate/config.js"
-    },
-    {
-      "from": "components/delivery-gate/index.js",
-      "to": "delivery-gate/gate.js",
-      "specifier": "../../delivery-gate/gate.js"
-    },
-    {
-      "from": "components/delivery-gate/index.js",
-      "to": "delivery-gate/live.js",
-      "specifier": "../../delivery-gate/live.js"
-    },
-    {
-      "from": "components/delivery-gate/index.js",
-      "to": "delivery-gate/transcript.js",
-      "specifier": "../../delivery-gate/transcript.js"
-    },
-    {
-      "from": "components/delivery-gate/index.js",
-      "to": "delivery-gate/verdict-log.js",
-      "specifier": "../../delivery-gate/verdict-log.js"
     },
     {
       "from": "components/discovery/index.js",
@@ -4085,36 +3973,6 @@
       "from": "consumer/replacements.js",
       "to": "policy.js",
       "specifier": "../policy.js"
-    },
-    {
-      "from": "delivery-gate/config.js",
-      "to": "config-error.js",
-      "specifier": "../config-error.js"
-    },
-    {
-      "from": "delivery-gate/gate.js",
-      "to": "delivery-gate/child-env.js",
-      "specifier": "./child-env.js"
-    },
-    {
-      "from": "delivery-gate/live.js",
-      "to": "delivery-gate/config.js",
-      "specifier": "./config.js"
-    },
-    {
-      "from": "delivery-gate/live.js",
-      "to": "delivery-gate/gate.js",
-      "specifier": "./gate.js"
-    },
-    {
-      "from": "delivery-gate/transcript.js",
-      "to": "paths.js",
-      "specifier": "../paths.js"
-    },
-    {
-      "from": "delivery-gate/verdict-log.js",
-      "to": "paths.js",
-      "specifier": "../paths.js"
     },
     {
       "from": "discovery/candidates.js",
@@ -4778,11 +4636,6 @@
     },
     {
       "from": "index.js",
-      "to": "components/delivery-gate/index.js",
-      "specifier": "./components/delivery-gate/index.js"
-    },
-    {
-      "from": "index.js",
       "to": "components/download-guard/index.js",
       "specifier": "./components/download-guard/index.js"
     },
@@ -4815,11 +4668,6 @@
       "from": "index.js",
       "to": "consumer/options.js",
       "specifier": "./consumer/options.js"
-    },
-    {
-      "from": "index.js",
-      "to": "delivery-gate/live.js",
-      "specifier": "./delivery-gate/live.js"
     },
     {
       "from": "index.js",
@@ -4880,11 +4728,6 @@
       "from": "index.js",
       "to": "settings/config-guard.js",
       "specifier": "./settings/config-guard.js"
-    },
-    {
-      "from": "index.js",
-      "to": "settings/hot-row.js",
-      "specifier": "./settings/hot-row.js"
     },
     {
       "from": "index.js",
@@ -6583,11 +6426,6 @@
     },
     {
       "from": "settings/merged.js",
-      "to": "delivery-gate/config.js",
-      "specifier": "../delivery-gate/config.js"
-    },
-    {
-      "from": "settings/merged.js",
       "to": "discovery/config.js",
       "specifier": "../discovery/config.js"
     },
@@ -7223,7 +7061,7 @@
         "dir": "(root)",
         "depth": 0,
         "layer": "foundation",
-        "indegree": 34,
+        "indegree": 32,
         "outdegree": 0,
         "generated": false
       },
@@ -7336,8 +7174,8 @@
         "generated": false
       },
       {
-        "id": "config-error.js",
-        "dir": "(root)",
+        "id": "execution/boundary.js",
+        "dir": "execution",
         "depth": 0,
         "layer": "foundation",
         "indegree": 9,
@@ -7361,7 +7199,7 @@
         "depth": 14,
         "layer": "surface",
         "indegree": 2,
-        "outdegree": 27,
+        "outdegree": 24,
         "generated": false
       },
       {
@@ -7446,20 +7284,20 @@
         "generated": false
       },
       {
-        "id": "settings/merged.js",
-        "dir": "settings",
-        "depth": 10,
-        "layer": "surface",
-        "indegree": 3,
-        "outdegree": 14,
-        "generated": false
-      },
-      {
         "id": "publication/native.js",
         "dir": "publication",
         "depth": 10,
         "layer": "surface",
         "indegree": 1,
+        "outdegree": 13,
+        "generated": false
+      },
+      {
+        "id": "settings/merged.js",
+        "dir": "settings",
+        "depth": 10,
+        "layer": "surface",
+        "indegree": 3,
         "outdegree": 13,
         "generated": false
       },
@@ -7517,7 +7355,7 @@
     {
       "a": "(root)",
       "b": "settings",
-      "ab": 6,
+      "ab": 5,
       "ba": 6
     },
     {

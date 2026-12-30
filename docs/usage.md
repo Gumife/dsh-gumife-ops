@@ -328,8 +328,8 @@ Eight checks, each of which can also say `skip` when its input does not exist ye
 snapshot, no verdict): `payload` compares the worker on disk with its receipt, `capabilities`
 notices a cache entry that predates the bash channel, `resident` reads the per-channel health
 snapshot, `smoke` reads the proof the plugin ran at mount time, `cache` and `disk` report
-reclaimable bytes, `ledger` counts errors in the last 24 hours and `gate` reads the last
-delivery-gate verdict. A `fail` exits 1 so a script can gate on it;
+reclaimable bytes, and `ledger` counts errors in the last 24 hours. A `fail` exits 1 so a
+script can gate on it;
 warnings print and exit 0, because "worth reading" is not "broken".
 
 `--quick` drops the two inventory walks (`cache`, `disk`) and keeps the six checks that read a

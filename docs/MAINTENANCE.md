@@ -11,7 +11,7 @@
 | Rust 源码 | `bash scripts/build-native-worker.sh install`（先停 worker，见 7.3） | 源码与二进制不一致，安装器回执校验失败 |
 | 版本号或要发布 | 两处版本 + CHANGELOG 章节 + 打包 + 验包 + 核对 digest（第 7 节） | 资产看起来正常，装到别人机器上才炸 |
 | 文件行数变了 | 同步 `ops-coverage/` 的 csv，只追加或整行替换 | `check` / `check-js-ranges` / `check-aux` 直接红 |
-| 任何改动 | `powershell -File verify.ps1` 必须是 `PASS: 12 checks` | 交付门没关，不能声称完成 |
+| 任何改动 | `powershell -File verify.ps1` 必须是 `PASS: 11 checks` | 验收没过，不能声称完成 |
 
 ## 1. 东西都在哪
 
@@ -44,7 +44,7 @@ node ops-coverage/check.mjs            # 清单 vs 磁盘，打印 audited share
 node ops-coverage/check-js-ranges.mjs  # read 必须覆盖 1..N（含末尾无换行的最后一行）
 node ops-coverage/check-rust.mjs       # 191 文件 / 52,086 行
 node ops-coverage/check-aux.mjs        # 327 文件，且必须在 AUDIT-COVERAGE.md 被点名
-powershell -File verify.ps1            # 交付门：PASS: 12 checks
+powershell -File verify.ps1            # 验收：PASS: 11 checks
 ```
 
 全量测试：`cd dsh-gumife-ops && node scripts/test-local.mjs`（1317 项，约 90 秒）。

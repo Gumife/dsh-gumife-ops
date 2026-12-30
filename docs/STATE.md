@@ -29,7 +29,7 @@ As of: 2026-12-27T20:20
 - 方向选择见 [`docs/下一步方向.md`](下一步方向.md)：每个候选都写判据、代价与验收，只做「收益可证且不引入新不确定」的那条。
 - 台账行数**不手写**：跑 `node ops-coverage/fix-ledgers.mjs --apply`，再补 basis 文字。
 - **跑测试用 pwsh，不从这个 MSYS bash 起 node**：同一段 `fs.symlinkSync(..., 'junction')`，pwsh 下 `isSymbolicLink()` 为 true，MSYS bash 下为 false 且报 `isDirectory`（2026-12-28 三位置对照）。从 bash 跑会让 `live-links`/`tool-index` 变假红；门自己用 pwsh + `gateEnv` 补 bash，所以「门绿而手动跑红」时先怀疑通道。
-- **交付门与变异全量不可并行**：两者都读写同一棵树，同时跑会让门读到被临时改写的源码，`every anchor still occurs exactly once` 会红。串行：先跑完变异，再跑门。
+- **验收脚本与变异全量不可并行**：两者都读写同一棵树，同时跑会让门读到被临时改写的源码，`every anchor still occurs exactly once` 会红。串行：先跑完变异，再跑门。
 - 新测试文件要两处登记：`ops-coverage/manifest-aux.csv` 一行 + `docs/AUDIT-COVERAGE.md` 点名。
 - 新门禁必须配变异体；锚点单行 ≤120 字符；一个变异只跑一个测试文件。
 - 修 bug 必须能被测试抓住：改完把修复撤掉，看它是否变红。
@@ -43,7 +43,7 @@ As of: 2026-12-27T20:20
 | 全量套件 | `node scripts/verify-suite.mjs --force` —— 不加 `--force` 会复用 stamp，升级后必须加 |
 | 变异自检 | `node scripts/mutate-gates.mjs`（要求工作区干净）；`--only <id>` 单跑 |
 | 0.4 前置 | `node scripts/dsh-04-preflight.mjs` |
-| 交付门 | `powershell -NoProfile -ExecutionPolicy Bypass -File ../verify.ps1` |
+| 验收脚本 | `powershell -NoProfile -ExecutionPolicy Bypass -File ../verify.ps1` |
 
 ## 反复踩过的坑 → 谁抓
 
@@ -92,7 +92,7 @@ As of: 2026-12-27T20:20
 - DSH 0.4 适配：engines 区间、服务键保持点号、preflight 七项、0.4.0-rc.1 上套件 1402 项全绿 — 2026-12-27 — preflight + CI
 - 活文档防腐：路径引用门禁、数字单一来源、FORK-NOTES 只当历史读 — 2026-12-27 — 两个门禁测试
 - 结果缓存回收的误删风险：五条变异（软链、win32 uid、陌生条目、根预算、陌生名字）— 2026-12-27 — 三条 GC 测试
-- 交付门已打开并实测能在回合停下拦住故意种的失败；profile 里一条 stale bashPath 与整行幽灵 dsh-ops-local 已删 — 2026-12-27 — delivery-gate + verify.ps1
+- 交付门已移除（判词、监听、提示段、设置开关一并删除），验收改由收尾前手动跑 `verify.ps1` — 2026-12-30 — CHANGELOG；profile 里一条 stale bashPath 与整行幽灵 dsh-ops-local 已删 — 2026-12-27 — delivery-gate + verify.ps1
 - ops_glob / ops_grep 在 0.4.0-rc.1 上实调通过（43 命中 / 30 文件，与升级前一致）— 2026-12-27 — 记录在 0.4 落地文档
 
 ## Next
@@ -107,14 +107,14 @@ As of: 2026-12-27T20:20
 改代码会让它红，改这里不会。别在别处复写这些数字。
 
 ```
-js_files 290
-js_lines 39507
+js_files 282
+js_lines 37543
 rust_files 191
 rust_lines 52382
-aux_files 418
-aux_lines 45324
-mutations 478
-mutated_files 144
-test_files 364
-tracked_files 1491
+aux_files 407
+aux_lines 43237
+mutations 471
+mutated_files 141
+test_files 353
+tracked_files 1465
 ```

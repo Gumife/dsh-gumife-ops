@@ -1,5 +1,7 @@
 # dsh-ops 审查报告
 
+> 本文提到的交付门（delivery-gate）已于 2026-12-30 整块移除；以下内容按历史记录阅读，见 CHANGELOG 与 AUDIT-COVERAGE 第 238 轮。
+
 日期：2026-12-24。范围：`E:/deepseek-workspace/dsh-ops-local`（活体插件，profile 为 `link:`）。
 结论：**修掉 6 个真实缺陷**；已审面 0 剩余缺陷；约 200 个文件、2.9 万行**未逐段读**，不计入完成。
 

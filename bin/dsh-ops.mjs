@@ -77,7 +77,7 @@ Usage:
                                   Read-only; exits 1 when the last proof failed.
   dsh-ops doctor [--json] [--quick]
                                   Read every runtime artefact once (payload receipt, capability cache,
-                                  resident health, cache, publication ledger, delivery-gate verdicts,
+                                  resident health, cache, publication ledger,
                                   disk) and say which check is unhealthy and what fixes it. Read-only;
                                   exits 1 when a check fails, warnings still exit 0. --quick skips the
                                   two inventory walks (cache, disk) so a gate can run it every turn

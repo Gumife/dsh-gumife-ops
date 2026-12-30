@@ -11,8 +11,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-// 900 -> 902: lib/delivery-gate/child-env.js exports `scrubReason` and `scrubbedEnv`. The script
-// environment is now part of the contract (docs/delivery-gate.md), so both are named rather than
+// 900 -> 902: lib/execution/child-env.js exports `scrubReason` and `scrubbedEnv`. The script
+// environment is now part of the contract (docs/usage.md), so both are named rather than
 // folded into one function that would have to be unit-tested through gate.js.
 // 930 -> 931: lib/publication/replacements.js exports `restrictionTargets`. 0.3.0 has no
 // `when`, so the replacement decision moved from an activation predicate to a scope
@@ -81,7 +81,7 @@ import { test } from 'node:test';
 // page to the worker crate's own 96 KiB ceiling while the envelope validates the request budget,
 // so a page the worker accepted could never fit the wire (14 recorded OUTPUT_LIMIT failures). One
 // named budget is what the request now carries; the alternative was a magic number in files.js.
-// 982 -> 983: the delivery-gate session switch is exported so its tests can drive it directly.
+// 982 -> 983: the delivery-gate session switch was exported so its tests could drive it (retired).
 // Through onTurnStopping alone the suite cannot tell 'the user never asked' from 'the surface
 // could not be read', and that difference is the whole guard.
 // 983 -> 984: `recordGateError` is exported so the message behind a thrown gate can be tested

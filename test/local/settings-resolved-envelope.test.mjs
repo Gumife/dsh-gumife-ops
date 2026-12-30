@@ -1,6 +1,6 @@
 // L19: split() used to accept the module's own resolved slice, {enabled, config}. Nothing wrote
-// that shape, five of the six resolvers reject it, and the sixth (delivery-gate) accepted it with
-// an empty raw body — so a save built from it wrote the switch and dropped every knob.
+// that shape: the resolvers reject it, and one that accepted it would keep an empty raw body — so
+// a save built from it would write the switch and drop every knob.
 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +28,7 @@ const threw = (run) => {
 };
 
 const SECTIONS = ['minimal', 'standard', 'ptc', 'cordis', 'discovery', 'download-guard',
-    'delivery-gate', 'resultCache', 'panel', 'tui', 'disk'];
+    'resultCache', 'panel', 'tui', 'disk'];
 
 console.log('the resolved envelope is refused, by name');
 {
@@ -47,7 +47,6 @@ console.log('the save the Host actually writes reads back intact');
 {
     const row = {
         panel: { enabled: true, textLimit: 123 },
-        'delivery-gate': { enabled: true, maxRounds: 2 },
         tui: { enabled: true, maxSessions: 2 },
         resultCache: { enabled: true, maxAgeMs: 1000 },
         'download-guard': { enabled: true },
@@ -55,16 +54,16 @@ console.log('the save the Host actually writes reads back intact');
     };
     const written = hostConfig(row);
     check('the saved row keeps the knobs', written.panel.textLimit === 123
-        && written['delivery-gate'].maxRounds === 2 && written.tui.maxSessions === 2
+        && written.tui.maxSessions === 2
         && written.resultCache.maxAgeMs === 1000 && written.discovery.enabled === true,
-    JSON.stringify(written.panel) + ' ' + JSON.stringify(written['delivery-gate']));
+    JSON.stringify(written.panel) + ' ' + JSON.stringify(written.tui));
     // This is the round trip a save performs: the editor persists what hostConfig returned and
     // the row is resolved again from that text on the next load.
     const again = resolveMergedConfig(written);
     check('and resolves back to the same values', again.panel.config.textLimit === 123
-        && again['delivery-gate'].config.maxRounds === 2 && again.tui.config.maxSessions === 2
+        && again.tui.config.maxSessions === 2
         && again.resultCache.config.maxAgeMs === 1000 && again.discovery.enabled === true);
-    check('the enabled flags survive too', again.panel.enabled === true && again['delivery-gate'].config.enabled === true);
+    check('the enabled flags survive too', again.panel.enabled === true && again.resultCache.enabled === true);
 }
 
 console.log('a save can no longer be built from the resolved shape');

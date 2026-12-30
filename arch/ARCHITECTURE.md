@@ -7,25 +7,25 @@ reference cannot drift away from the file it names.
 ## What this plugin is
 
 A DeepSeek Harness plugin published as one row. The host loads the package root,
-which exports lib/index.js:38 and mounts every feature from that single fiber at
-lib/index.js:84. Four separate runtimes are involved, and only one of them is
+which exports lib/index.js:35 and mounts every feature from that single fiber at
+lib/index.js:81. Four separate runtimes are involved, and only one of them is
 JavaScript running in the host process.
 
 ## Measured size
 
 | what | count |
 | --- | --- |
-| lib/ JavaScript files | 290 |
-| lib/ import edges | 827 |
+| lib/ JavaScript files | 282 |
+| lib/ import edges | 810 |
 | files in an import cycle | 0 |
-| modules exporting apply (one plugin each) | 19 |
+| modules exporting apply (one plugin each) | 18 |
 | Rust crates in the workspace | 13 |
 | Rust path dependency edges | 24 |
 | hubs under a frozen dependency ceiling | 15 |
 
 ## 1. Host fiber — the plugin the running DSH process loads
 
-Entrypoint: lib/index.js:38. The host loads this one file; every other module arrives through it.
+Entrypoint: lib/index.js:35. The host loads this one file; every other module arrives through it.
 
 One fiber. The package root exports apply, and every feature (panel, tui, delivery gate, download guard, presets, settings, integrations) is mounted from that single fiber with its own validated slice of the configuration row.
 
@@ -43,7 +43,7 @@ Editing the bundle by hand is the failure mode this layer exists to name: bin/bu
 
 ## 3. Worker boundary — the JavaScript that talks to native code
 
-Owns: lib/execution/ — 24 scanned file(s); the deepest one is execution/monitored.js at depth 8 (layer surface).
+Owns: lib/execution/ — 25 scanned file(s); the deepest one is execution/monitored.js at depth 8 (layer surface).
 Protocol vocabulary: execution/protocol.js, imported by 12 file(s).
 
 Nothing in lib/ calls into Rust in-process. lib/execution/ speaks a protocol to a worker process built from native/, which is why this directory holds the transport, the resident/session lifetime, the spill file handling and the settlement of a call.

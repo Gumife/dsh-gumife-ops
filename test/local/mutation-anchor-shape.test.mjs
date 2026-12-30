@@ -11,7 +11,6 @@ const FRAGILE = new Set([
     'cargo-falls-back-silently',
     'prepare-throws-sync',
     'mask-only-assignments',
-    'fail-verdict-drops-duration',
     'parent-exit-status-dropped-adapter',
     'verify-suite-stamps-a-failure',
     'retire-waits-for-reap',

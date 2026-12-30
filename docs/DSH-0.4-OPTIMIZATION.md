@@ -1,5 +1,7 @@
 # DSH 0.4 优化与重构方案（reframe）
 
+> 本文提到的交付门（delivery-gate）已于 2026-12-30 整块移除；以下内容按历史记录阅读，见 CHANGELOG 与 AUDIT-COVERAGE 第 238 轮。
+
 > 目标：0.4 不再「改接口」，而是把能力收到宿主里。这份文档回答一个问题——**哪些代码必须留给自己，哪些应当改吃宿主服务**。
 
 ## 1. 领域与隐藏需求
@@ -123,8 +125,8 @@
 | 指标 | 修正前 | 修正后 |
 |---|---|---|
 | 入口种子 | 1 | 58 |
-| 不可达 | 57 文件 | **6 文件 / 28 行** |
+| 不可达 | 57 文件 | **7 文件 / 30 行** |
 
-残余 6 个是真正的孤立文件，已写成双向断言（新孤儿会红，清单过期也会红）：`adapter/dsh/types.js`、`capabilities/types.js`、`consumer/types.js`、`kernel/outcome.js`（各 1 行类型桩）、`components/defaults.js`（14 行）、`components/mode-ops-ptc/index.js`（10 行，FORK-NOTES 记载它已从 `COMPONENTS` 列表移除）。
+残余 7 个是真正的孤立文件，已写成双向断言（新孤儿会红，清单过期也会红）：`adapter/dsh/types.js`、`capabilities/types.js`、`components/defaults.js`、`components/mode-ops-ptc/index.js`、`consumer/types.js`、`execution/child-env.js`、`kernel/outcome.js`（各 1 行类型桩）、`components/defaults.js`（14 行）、`components/mode-ops-ptc/index.js`（10 行，FORK-NOTES 记载它已从 `COMPONENTS` 列表移除）。
 
 **因此可删集合 = 28 行**，不是 1,000 行。目标里那条指标按代码事实不可达，已在轮 2/3 两轮独立核实。

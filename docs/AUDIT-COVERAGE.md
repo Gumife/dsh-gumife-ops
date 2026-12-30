@@ -4687,4 +4687,20 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 
 **改法**：新增 `delivery-gate/transcript.js`（slug 推导、尾帧解码、写工具判定），门在开火前读本会话转写的尾部帧，出现写工具调用即视为已授权；口语开关仍保留为「或」。`ops_bash`/`pwsh` 明确不算写——这个工作区里它们绝大多数用于查看与跑测试，算进去等于把只读了 `git status` 的会话也点着。
 
-**代价与边界**：转写格式不是公开接口，因此任何读取失败都返回「无证据」而不是抛错，门退回口语开关并记一条 `unavailable / transcript`；漏判的那一类（用 shell 写盘）会以 `skipped / no-write-evidence` 留在台账里，可被识别而不是被掩盖。七条用例写在 `test/local/delivery-gate-transcript.test.mjs`，其中两条是端到端：转写里有写操作时门真的跑脚本，只有读操作时门按 `no-write-evidence` 拒绝。
+**代价与边界**：转写格式不是公开接口，因此任何读取失败都返回「无证据」而不是抛错，门退回口语开关并记一条 `unavailable / transcript`；漏判的那一类（用 shell 写盘）会以 `skipped / no-write-evidence` 留在台账里，可被识别而不是被掩盖。七条用例写在 `test/local/delivery-gate-transcript.test.mjs`，其中两条是端到端：转写里有写操作时门真的跑脚本，只有读操作时门按 `no-write-evidence` 拒绝。**本轮结论已被第 238 轮推翻：整个门当天移除。**
+
+## 第 238 轮：交付门整块移除
+
+**决定**：删掉 `delivery-gate`。它把一条 `role: user` 的命令注入对话：判据偏一点，就会给无关会话派一个新任务；
+而它拒绝时一条记录都不写，于是「门安静」与「门没挂上」在台账里长得一模一样——2026-12-30 为分清这两件事花了半天，
+还加过两轮判词（`not-opted-in` 一度没登记进白名单，记录被静默丢弃）。
+
+**删掉的东西**：`components/delivery-gate/`、`delivery-gate/{config,live,verdict-log,transcript,gate}.js`、`settings/hot-row.js`、
+设置页开关与文案、`doctor` 的 `gate` 读数、`turn-stopping` 监听、注入的系统提示段、判词台账与 `DSH_OPS_GATE_LOG`；
+变异表删掉 7 条指向它们的条目，`js-ranges` 删 8 行、`manifest` 删 10 行。
+
+**保留的东西**：`delivery-gate/child-env.js` 移到 `lib/execution/child-env.js`（环境清洗仍被测试用到，用例改写为
+`test/local/child-env.test.mjs` 五条）；验收脚本 `verify.ps1` 原样保留，改由收尾前与发布流程执行。
+
+**没做的**：没有把门改成「只记录不注入」或「交付时拦一次」。前者保留一个每小时都可能说谎的判据；后者要先验证宿主
+是否存在交付动作钩子。两件都要再造一套机制，而它们要解决的问题（回合末自动发现验收失败）已由收尾前的 `verify.ps1` 覆盖。

@@ -305,7 +305,7 @@ The message names the cause:
 `dsh-ops/shell` row, whose module is the only code that refuses a host shell. The single `dsh-ops`
 row has no `shell` section, so writing `shellPolicy: deny-host-shell` there is rejected as an
 unknown section (`dsh-ops config: unknown section "shellPolicy"; accepted sections are global,
-minimal, standard, ptc, cordis, discovery, download-guard, delivery-gate, resultCache, panel, tui,
+minimal, standard, ptc, cordis, discovery, download-guard, resultCache, panel, tui,
 disk, other`) and a rejected row publishes no ops tool at all: the session loses every `ops_*`
 tool, not just the shell switch.
 

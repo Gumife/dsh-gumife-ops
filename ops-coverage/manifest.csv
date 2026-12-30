@@ -8,10 +8,10 @@ adapter/dsh/runtime-version.js,27,read,directory closed file by file
 adapter/dsh/tool-registry.js,59,read,directory closed file by file
 adapter/dsh/types.js,1,read,directory closed file by file
 adapter/dsh/working-directory.js,25,read,directory closed file by file
-authority-paths.js,184,read,read all 137 lines: anchoredPath, symlink-refusing grants, set-compared authority
+authority-paths.js,184,read,read all 184 lines: anchoredPath, symlink-refusing grants, set-compared authority
 bash-ipc-lifecycle.js,250,read,read all 250 lines: lstat link checks, bounded lock with owner probe, leases, idle rule
 bash-ipc.js,805,read,read all 805 lines: sweep child, tree digests, identity, quarantine, reclaim, confinedBash verify
-bash-pe.js,51,read,read all 48 lines: strict PE parse, in-place import rename, proxy .def generation
+bash-pe.js,51,read,read all 51 lines: strict PE parse, in-place import rename, proxy .def generation
 bash-runtime-failure.js,148,read,read all 148 lines: eight staged remedies, duck-typed code, three message shapes
 capabilities/arguments.js,25,read,read all 25 lines: null and empty-optional dropping only
 capabilities/discovery.js,34,read,read all 34 lines: search terms, parameters, output
@@ -27,7 +27,7 @@ capabilities/types.js,1,read,1 line, empty export
 cli/bash-runtime.js,132,read,directory closed file by file
 cli/cache-reclaim.js,702,read,directory closed file by file
 cli/disk.js,51,read,directory closed file by file
-cli/doctor.js,520,read,directory closed file by file
+cli/doctor.js,497,read,directory closed file by file
 cli/integrity.js,101,read,directory closed file by file
 cli/niubash-payload.js,416,read,directory closed file by file
 cli/panel.js,293,read,directory closed file by file
@@ -47,17 +47,15 @@ client/detail-view.js,112,read,directory closed file by file
 client/detail.js,129,read,directory closed file by file
 client/forms.js,61,read,directory closed file by file
 client/index.js,93,read,directory closed file by file
-client/locales.js,182,read,read all 182 lines; en/zh key parity verified 132/132
+client/locales.js,178,read,read all 178 lines; en/zh key parity verified 132/132
 client/row-form.js,114,read,directory closed file by file
-client/row-schema.js,291,read,directory closed file by file
+client/row-schema.js,290,read,directory closed file by file
 client/row-settings.js,46,read,directory closed file by file
-client/runtime.js,112,read,read all 105 lines: mount, preview, execute, cancel
+client/runtime.js,112,read,read all 112 lines: mount, preview, execute, cancel
 client/styles.js,94,read,directory closed file by file
 compat/alias.js,19,read,all 19 lines: the 0.4.0 rename table
 components/background/index.js,12,read,directory closed file by file
 components/defaults.js,14,read,directory closed file by file
-components/delivery-gate/index.js,452,read,directory closed file by file
-components/delivery-gate/switch.js,101,read,directory closed file by file
 components/discovery/index.js,12,read,directory closed file by file
 components/download-guard/index.js,45,read,directory closed file by file
 components/file/index.js,26,read,directory closed file by file
@@ -72,7 +70,7 @@ components/ptc/index.js,11,read,directory closed file by file
 components/shell/index.js,41,read,directory closed file by file
 components/tui/index.js,67,read,directory closed file by file
 config-error.js,7,read,7 lines, error identity only
-config-updates.js,244,read,read all 244 lines: three version steps, deferred editor.edit from the authoritative current, never EntryTree.write
+config-updates.js,245,read,read all 245 lines: three version steps, deferred editor.edit from the authoritative current, never EntryTree.write
 config.js,337,read,read all 337 lines: no-echo describe, legacy keys validated then dropped, download-guard template rules, resultCache limits
 consumer/gates.js,9,read,directory closed file by file
 consumer/identity.js,121,read,directory closed file by file
@@ -81,13 +79,7 @@ consumer/options.js,89,read,directory closed file by file
 consumer/registry.js,81,read,directory closed file by file
 consumer/replacements.js,38,read,directory closed file by file
 consumer/types.js,1,read,directory closed file by file
-credential-policy.js,287,read,read all 293 lines: suffixes, names, canonical cache fingerprint, memoized roots, refusal
-delivery-gate/child-env.js,77,read,directory closed file by file
-delivery-gate/config.js,109,read,directory closed file by file
-delivery-gate/gate.js,669,read,directory closed file by file
-delivery-gate/live.js,148,read,directory closed file by file
-delivery-gate/transcript.js,152,read,directory closed file by file
-delivery-gate/verdict-log.js,205,read,directory closed file by file
+credential-policy.js,287,read,read all 287 lines: suffixes, names, canonical cache fingerprint, memoized roots, refusal
 discovery/candidates.js,15,read,directory closed file by file
 discovery/catalog.js,23,read,directory closed file by file
 discovery/config.js,52,read,directory closed file by file
@@ -128,7 +120,7 @@ execution/spill.js,122,read,directory closed file by file
 execution/transport.js,31,read,directory closed file by file
 execution/wsl-paths.js,71,read,directory closed file by file
 execution/wsl-worker.js,143,read,directory closed file by file
-index.js,177,read,read all 177 lines: merged resolution before any mount, ConfigError notice, host floor, per-feature mount, hot delivery-gate adoption
+index.js,151,read,read all 151 lines: merged resolution before any mount, ConfigError notice, host floor, per-feature mount, hot delivery-gate adoption
 integration/admission-ledger.js,141,read,directory closed file by file
 integration/diagnostics.js,205,read,directory closed file by file
 integration/index.js,66,read,directory closed file by file
@@ -137,15 +129,15 @@ kernel/call-budget.js,78,read,read all 78 lines: FIFO lanes, per-permit idempote
 kernel/errors.js,85,read,read all 85 lines: 44-code table, effects-dominate retry advice, the EXIT_CODE exception
 kernel/outcome.js,1,read,1 line, empty export, consumed by declarations only
 kernel/presentation-outcome.js,37,read,all 37 lines: whitelist of counters and flags that may leave
-kernel/result-cache-gc.js,626,read,read all 622 lines: inspection, decision, sweep and pending settlement
+kernel/result-cache-gc.js,626,read,read all 626 lines: inspection, decision, sweep and pending settlement
 kernel/result-cleanup-registry.js,349,read,read all 349 lines: keys, live/owned sets, record write and parse, narrow validation
 kernel/result-lifecycle.js,222,read,read all 222 lines: live guard, nonce per session object, deferred retry, bounded expiry batches
 kernel/result-storage.js,222,read,read all 222 lines: windows cache location, posix private leaf, purge authority, three verify-before-use points
-kernel/tool-usage.js,327,read,read all 273 lines: digest repeat key, status normalization, rotation, three-state aggregation
+kernel/tool-usage.js,327,read,read all 327 lines: digest repeat key, status normalization, rotation, three-state aggregation
 legacy/host.js,169,read,read all 169 lines: host shell denial, native file mount, component assembly
 lifecycle/contain.js,27,read,all 27 lines: why a host lifecycle listener must never reject
 lifecycle/invocations.js,60,read,read all 60 lines: cooperative cancel, owned deadline, register-before-user-code
-local/profile.js,144,read,read all 141 lines: the fork seam and exposed-switch filter
+local/profile.js,149,read,read all 149 lines: the fork seam and exposed-switch filter
 niubash/faces.js,17,read,read all 17 lines: the face table and its digest
 niubash/prepared-cache.js,80,read,read all 80 lines: version retirement and reclaim
 niubash/runtime.js,213,read,read all 213 lines: payload selection, prepared version publish, runtime env
@@ -201,10 +193,10 @@ prompt-injection/types.js,11,read,read all 11 lines: the provider error type
 ptc/batching-guidance.js,692,read,full 692-line pass
 ptc/budget.js,27,read,read all 27 lines
 ptc/compression-fold.js,84,read,full 83-line pass
-ptc/config.js,57,read,read all 56 lines
-ptc/disclosure.js,30,read,read all 29 lines
+ptc/config.js,57,read,read all 57 lines
+ptc/disclosure.js,30,read,read all 30 lines
 ptc/latch-log.js,97,read,full 96-line pass
-ptc/lesson-latch.js,36,read,read all 35 lines
+ptc/lesson-latch.js,36,read,read all 36 lines
 ptc/missing-api.js,175,read,read all 175 lines: replaced names, program load scan, three exactly-named notices
 ptc/ownership.js,2,read,2 lines
 ptc/quote-check.js,256,read,read all 256 lines: span extraction, bare-name exemption, per-segment comparison, post-execute block
@@ -239,9 +231,8 @@ session-temp.js,62,read,read all 62 lines: session-derived dirs, write fence bes
 settings/companion.js,169,read,directory closed file by file
 settings/config-guard.js,107,read,directory closed file by file
 settings/file-config.js,11,read,directory closed file by file
-settings/hot-row.js,67,read,directory closed file by file
 settings/legacy.js,62,read,directory closed file by file
-settings/merged.js,363,read,directory closed file by file
+settings/merged.js,350,read,directory closed file by file
 settings/preset-schema.js,20,read,directory closed file by file
 settings/presets.js,18,read,directory closed file by file
 settings/runtime-actions.js,185,read,directory closed file by file
@@ -288,4 +279,5 @@ tui/activity.js,155,read,directory closed file by file
 tui/attention.js,57,read,directory closed file by file
 tui/panel.js,145,read,directory closed file by file
 tui/result.js,58,read,directory closed file by file
-workspace-preparation.js,185,read,read all 183 lines: reparse refusal, PSModulePath scrub, failure classification
+workspace-preparation.js,185,read,read all 185 lines: reparse refusal, PSModulePath scrub, failure classification
+execution/child-env.js,77,read,directory closed file by file

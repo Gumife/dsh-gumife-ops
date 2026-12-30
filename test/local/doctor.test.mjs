@@ -49,14 +49,13 @@ test('a clean install passes every check it can read', () => {
         box.write('resident-health.json', { at: new Date().toISOString(), pid: 42, channels: { bash: { path: 'resident', frames: 4, fallbacks: 0 }, file: { path: 'resident', frames: 2, fallbacks: 0 } } });
         const report = box.run();
         assert.equal(report.schema, DOCTOR_SCHEMA);
-        assert.deepEqual(ids(report), ['payload', 'capabilities', 'resident', 'smoke', 'cache', 'ledger', 'gate', 'disk', 'preset']);
+        assert.deepEqual(ids(report), ['payload', 'capabilities', 'resident', 'smoke', 'cache', 'ledger', 'disk', 'preset']);
         assert.equal(check(report, 'payload').state, 'ok');
         assert.match(check(report, 'payload').detail, /sha256 .* matches the receipt/);
         assert.equal(check(report, 'capabilities').state, 'ok');
         assert.equal(check(report, 'resident').state, 'ok');
         assert.match(check(report, 'resident').detail, /bash resident/);
         assert.equal(check(report, 'ledger').state, 'skip', 'no ledger has been written yet');
-        assert.equal(check(report, 'gate').state, 'skip', 'no verdict has been written yet');
         assert.equal(report.summary.fail, 0);
         assert.equal(doctorExitCode(report), 0);
     }
@@ -178,26 +177,6 @@ test('a deferred failure at teardown is expected, one during a live session is n
     finally { box.cleanup(); }
 });
 
-test('the last gate verdict decides, and a pass clears a warning', () => {
-    const box = fixture();
-    try {
-        box.write('verdicts.jsonl', JSON.stringify({ at: new Date().toISOString(), verdict: 'unavailable', reason: 'prompt-section' }) + '\n');
-        const warned = check(box.run(), 'gate');
-        assert.equal(warned.state, 'warn');
-        assert.match(warned.detail, /unavailable \(prompt-section\)/);
-        box.write('verdicts.jsonl', JSON.stringify({ at: new Date().toISOString(), verdict: 'pass' }) + '\n');
-        assert.equal(check(box.run(), 'gate').state, 'ok');
-        // A pass that names its commit lets the reader answer "which code was this?" without
-        // recomputing the digest; only a real oid (7+ hex) is worth printing.
-        box.write('verdicts.jsonl', JSON.stringify({ at: new Date().toISOString(), verdict: 'pass', head: 'a1b2c3d4'.repeat(5) }) + '\n');
-        assert.match(check(box.run(), 'gate').detail, / on a1b2c3d/);
-        // A workspace with no acceptance script has nothing to run: that is a skip, not a broken gate,
-        // so it must not leave the report permanently yellow.
-        box.write('verdicts.jsonl', JSON.stringify({ at: new Date().toISOString(), verdict: 'skipped', reason: 'no-script' }) + '\n');
-        assert.equal(check(box.run(), 'gate').state, 'ok', 'nothing to run is not a failure');
-    }
-    finally { box.cleanup(); }
-});
 
 test('the rendered report names each check and its fix', () => {
     const box = fixture({ receiptSha: 'de'.repeat(32) });
@@ -234,7 +213,7 @@ test('--quick skips only the two inventory walks', () => {
     const box = fixture();
     try {
         const report = box.run({ quick: true });
-        assert.deepEqual(ids(report), ['payload', 'capabilities', 'resident', 'smoke', 'ledger', 'gate'], 'the walks are the expensive part, not the checks that matter');
+        assert.deepEqual(ids(report), ['payload', 'capabilities', 'resident', 'smoke', 'ledger'], 'the walks are the expensive part, not the checks that matter');
         assert.equal(report.quick, true);
         assert.equal(report.summary.fail, 0);
         assert.match(renderDoctor(report), /doctor@1\) quick/, 'the quick scope is visible in the output');

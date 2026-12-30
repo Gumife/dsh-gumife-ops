@@ -5,7 +5,6 @@ import { DEFAULT_OUTPUT_BUDGET_BYTES, MAX_WORKER_TIMEOUT_MS, WORKER_OUTPUT_BYTES
 import { PREVIEW_ITEMS, SPILL_THRESHOLD_CHARS, shouldSpill, spillResult } from '../../lib/execution/spill.js';
 import { describeBatchOverlap, withBatchOverlapAdvice } from '../../lib/execution/batch-advice.js';
 import { inside, sameAuthority } from '../../lib/authority-paths.js';
-import { VERDICTS, createGateLog } from '../../lib/delivery-gate/verdict-log.js';
 
 /** Deterministic PRNG so a failing case is reproducible from its seed. */
 function rng(seed) {
@@ -130,47 +129,5 @@ test('two policies that differ only in the order of extra roots are the same aut
     assert.equal(sameAuthority(base, otherMode), false, 'the mode is part of the authority');
 });
 
-test('the gate log never writes a line it cannot read back', () => {
-    const written = [];
-    const log = createGateLog({ target: '/tmp/verdicts.jsonl', write: (line) => { written.push(line); } });
-    for (const verdict of VERDICTS) {
-        assert.equal(log.record({ verdict, turn: 3, durationMs: 900 }), true, 'a known verdict is accepted: ' + verdict);
-    }
-    const rejected = [
-        { verdict: 'maybe' },
-        { verdict: 'pass', reason: 'because' },
-        { verdict: 'pass', durationMs: -1 },
-        { verdict: 'pass', turn: 1.5 },
-        { verdict: 'pass', steered: 'yes' },
-        {},
-    ];
-    const before = written.length;
-    for (const fields of rejected)
-        assert.equal(log.record(fields), false, 'an unshaped record is refused: ' + JSON.stringify(fields));
-    assert.equal(written.length, before, 'a refused record writes nothing');
-    const longSession = 's'.repeat(200);
-    log.record({ verdict: 'pass', session: longSession, digest: 'd'.repeat(200) });
-    for (const line of written) {
-        assert.ok(line.endsWith('\n'), 'each line ends with a newline');
-        const entry = JSON.parse(line);
-        assert.equal(typeof entry.at, 'string', 'every entry is timestamped');
-        assert.equal(typeof entry.pid, 'number', 'every entry names its process');
-        assert.ok(VERDICTS.includes(entry.verdict), 'every entry carries a known verdict');
-        if (entry.session !== undefined)
-            assert.ok(entry.session.length <= 64, 'session ids are clipped');
-        if (entry.digest !== undefined)
-            assert.ok(entry.digest.length <= 64, 'digests are clipped');
-    }
-});
 
-test('a sink that keeps failing closes instead of retrying forever', () => {
-    let attempts = 0;
-    const log = createGateLog({ target: '/tmp/verdicts.jsonl', maxFailures: 3, write: () => { attempts += 1; throw new Error('EBUSY: simulated'); } });
-    assert.equal(log.record({ verdict: 'pass' }), false);
-    assert.equal(log.record({ verdict: 'pass' }), false);
-    assert.equal(log.record({ verdict: 'pass' }), false);
-    const settled = attempts;
-    assert.equal(log.record({ verdict: 'pass' }), false, 'a closed sink keeps refusing');
-    assert.equal(attempts, settled, 'a closed sink stops attempting writes');
-    assert.equal(settled, 3, 'the sink gives up after the configured number of failures');
-});
+

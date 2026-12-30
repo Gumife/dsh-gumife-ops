@@ -5,6 +5,25 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+- **The delivery gate is gone.** The `delivery-gate` section, its component, its turn-stopping
+  listener, the prompt paragraph it added, its verdict ledger and every switch on the settings
+  page were deleted. It ran a workspace acceptance script at every turn stop and, when the
+  script failed, steered a `role: user` command into the conversation. Two things made that
+  unsafe to ship: the command rewrote whatever conversation it landed in, and a declined turn
+  wrote nothing, so "the gate stayed quiet" and "the gate never mounted" looked identical --
+  which cost most of a day to tell apart (2026-12-30). `lib/delivery-gate/child-env.js` moved to
+  `lib/execution/child-env.js`: the environment scrubbing it does is still used by the test
+  harness. The acceptance script itself is unchanged and still runs in `verify.ps1` and the
+  release flow.
+- 交付门已整块移除：`delivery-gate` 配置段、组件、`agent/turn-stopping` 监听、它注入的提示词段落、
+  判词台账，以及设置页上那个开关。它在每次回合停下时跑一次工作区验收脚本，失败就往对话里塞一条
+  `role: user` 的命令。两点让它不适合发布：那条命令会改写它落到的任何对话；而它拒绝时一条记录都不写，
+  于是「门安静」和「门没挂上」长得一模一样——今天为分清这两件事花了大半天（2026-12-30）。
+  `lib/delivery-gate/child-env.js` 移到 `lib/execution/child-env.js`：环境清洗仍被测试用到。
+  验收脚本本身不变，仍由 `verify.ps1` 与发布流程执行。
 ## [0.6.0-local.14] - 2026-12-30
 
 ### Fixed

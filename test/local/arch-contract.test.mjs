@@ -151,6 +151,7 @@ check('every lib file is reachable from an entry, except the six documented stub
         'components/defaults.js',
         'components/mode-ops-ptc/index.js',
         'consumer/types.js',
+        'execution/child-env.js',
         'kernel/outcome.js',
     ].sort();
     const actual = [...graph.reachability.unreachable].sort();

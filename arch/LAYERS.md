@@ -6,11 +6,11 @@ arch/layers.mjs and regenerate. Every number below is measured from the sources.
 ## Scan
 
 - root: lib/
-- files: 290
-- import edges: 827
+- files: 282
+- import edges: 810
 - strongly connected components with more than one member: 0
 - files inside a cycle: 0
-- unreachable from any entry: 6
+- unreachable from any entry: 7
 
 Excluded from the walk:
 
@@ -32,7 +32,7 @@ which is why no rule in this repository may be derived from a directory name:
 | (root) | publication | 13 | 5 |
 | ptc | publication | 1 | 12 |
 | cli | shells | 11 | 1 |
-| (root) | settings | 6 | 6 |
+| (root) | settings | 5 | 6 |
 | consumer | (root) | 7 | 2 |
 | execution | kernel | 8 | 1 |
 | (root) | legacy | 1 | 7 |
@@ -47,9 +47,9 @@ leaf, so a layer cannot be entered without the layers under it being loadable fi
 
 | layer | depth band | files | what it holds |
 | --- | --- | --- | --- |
-| foundation | 0 | 85 | Foundation — imports nothing from lib/ |
-| primitives | 2 | 80 | Primitives — builds only on foundation |
-| domain | 5 | 54 | Domain — feature logic over primitives |
+| foundation | 0 | 83 | Foundation — imports nothing from lib/ |
+| primitives | 2 | 75 | Primitives — builds only on foundation |
+| domain | 5 | 53 | Domain — feature logic over primitives |
 | surface | > 5 | 71 | Surface — entry points and adapters |
 
 ## Hubs
@@ -59,7 +59,7 @@ Most imported (a change here reaches the widest surface):
 | file | imported by |
 | --- | --- |
 | policy.js | 38 |
-| paths.js | 34 |
+| paths.js | 32 |
 | capabilities/registry.js | 22 |
 | publication/publication-ledger.js | 18 |
 | shells/types.js | 15 |
@@ -72,14 +72,14 @@ Most imported (a change here reaches the widest surface):
 | adapter/dsh/host.js | 11 |
 | publication/reentry.js | 11 |
 | settings/schema.js | 10 |
-| config-error.js | 9 |
+| execution/boundary.js | 9 |
 
 Most importing (a change here is the most likely to break something):
 
 | file | imports |
 | --- | --- |
 | publication/ptc.js | 36 |
-| index.js | 27 |
+| index.js | 24 |
 | discovery/controller.js | 23 |
 | execution/files.js | 22 |
 | execution/jobs.js | 17 |
@@ -89,8 +89,8 @@ Most importing (a change here is the most likely to break something):
 | projections/native/runtime.js | 16 |
 | session-shells.js | 15 |
 | consumer/mount.js | 14 |
-| settings/merged.js | 14 |
 | publication/native.js | 13 |
+| settings/merged.js | 13 |
 | publication/replacements.js | 11 |
 | shells/session-execution.js | 11 |
 
