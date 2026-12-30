@@ -6,8 +6,8 @@ arch/layers.mjs and regenerate. Every number below is measured from the sources.
 ## Scan
 
 - root: lib/
-- files: 289
-- import edges: 825
+- files: 290
+- import edges: 827
 - strongly connected components with more than one member: 0
 - files inside a cycle: 0
 - unreachable from any entry: 6
@@ -48,7 +48,7 @@ leaf, so a layer cannot be entered without the layers under it being loadable fi
 | layer | depth band | files | what it holds |
 | --- | --- | --- | --- |
 | foundation | 0 | 85 | Foundation — imports nothing from lib/ |
-| primitives | 2 | 79 | Primitives — builds only on foundation |
+| primitives | 2 | 80 | Primitives — builds only on foundation |
 | domain | 5 | 54 | Domain — feature logic over primitives |
 | surface | > 5 | 71 | Surface — entry points and adapters |
 
@@ -59,7 +59,7 @@ Most imported (a change here reaches the widest surface):
 | file | imported by |
 | --- | --- |
 | policy.js | 38 |
-| paths.js | 33 |
+| paths.js | 34 |
 | capabilities/registry.js | 22 |
 | publication/publication-ledger.js | 18 |
 | shells/types.js | 15 |

@@ -2,8 +2,8 @@
   "generator": "arch/scan.mjs",
   "root": "lib",
   "scanned": {
-    "files": 289,
-    "edges": 825,
+    "files": 290,
+    "edges": 827,
     "excluded": [
       {
         "path": "native/target",
@@ -43,7 +43,7 @@
       "name": "primitives",
       "title": "Primitives — builds only on foundation",
       "maxDepth": 2,
-      "files": 79
+      "files": 80
     },
     {
       "name": "domain",
@@ -448,7 +448,7 @@
       "presets/preset-sync.js",
       "kernel/tool-usage.js"
     ],
-    "reachable": 283,
+    "reachable": 284,
     "unreachable": [
       "adapter/dsh/types.js",
       "capabilities/types.js",
@@ -978,7 +978,7 @@
       "depth": 3,
       "layer": "domain",
       "indegree": 1,
-      "outdegree": 5,
+      "outdegree": 6,
       "generated": false
     },
     {
@@ -1240,6 +1240,15 @@
       "layer": "primitives",
       "indegree": 2,
       "outdegree": 2,
+      "generated": false
+    },
+    {
+      "id": "delivery-gate/transcript.js",
+      "dir": "delivery-gate",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
       "generated": false
     },
     {
@@ -1904,7 +1913,7 @@
       "dir": "(root)",
       "depth": 0,
       "layer": "foundation",
-      "indegree": 33,
+      "indegree": 34,
       "outdegree": 0,
       "generated": false
     },
@@ -3654,6 +3663,11 @@
     },
     {
       "from": "components/delivery-gate/index.js",
+      "to": "delivery-gate/transcript.js",
+      "specifier": "../../delivery-gate/transcript.js"
+    },
+    {
+      "from": "components/delivery-gate/index.js",
       "to": "delivery-gate/verdict-log.js",
       "specifier": "../../delivery-gate/verdict-log.js"
     },
@@ -4091,6 +4105,11 @@
       "from": "delivery-gate/live.js",
       "to": "delivery-gate/gate.js",
       "specifier": "./gate.js"
+    },
+    {
+      "from": "delivery-gate/transcript.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
     },
     {
       "from": "delivery-gate/verdict-log.js",
@@ -7204,7 +7223,7 @@
         "dir": "(root)",
         "depth": 0,
         "layer": "foundation",
-        "indegree": 33,
+        "indegree": 34,
         "outdegree": 0,
         "generated": false
       },

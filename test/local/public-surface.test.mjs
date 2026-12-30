@@ -88,7 +88,9 @@ import { test } from 'node:test';
 // without driving a whole turn through the hook. It only writes one side file beside the ledger.
 // 984 -> 986: the surface census is exported as a pure function and its writer is exported so
 // the file it produces can be asserted without mounting the gate.
-const BUDGET = 986;
+// 986 -> 992: the transcript evidence module exports its six steps (slug, path, tail decode,
+// write-tool test, session test, tool list) so each can be pinned without mounting the gate.
+const BUDGET = 992;
 const IDENTIFIER = /[A-Za-z_$][A-Za-z0-9_$]*/g;
 const DECLARATION = /^export\s+(?:async\s+)?(?:function|class|const|let)\s+([A-Za-z0-9_$]+)/gm;
 

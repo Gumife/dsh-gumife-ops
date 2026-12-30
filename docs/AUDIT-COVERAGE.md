@@ -4679,3 +4679,12 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 **代价**：`verify-suite.mjs` 400 → 456 行，`file-size-budget.json` 相应从 400 调到 456。这条预算是「只降不升」，所以调高本身就是让这次增长留下痕迹，理由即本节。
 
 **不要误读**：这次改动不放松任何判据。原来能过的检查一项没少，只是在跑它们之前把编译器需要的环境补齐了。
+## 第 237 轮：门的开火信号改为「本会话写过这个工作区」
+
+**现象**：门对任何没说过「开启交付门」的会话都不跑，于是换一个会话接着改代码就断了保护；让它每回合都跑，又会把无关对话拖进验收失败的命令里。
+
+**查证**：agent 的 `session.surface` 回答不了这个问题——对活会话做普查得到 70 个节点、29 个带 `role` 且全是 `user`、`name` 与 `toolCalls` 均为 0。会话转写回答得了：`tool/<id>` 事件的 `data.name` 就是工具名。解码方式与 `dsh-phone-restart/tail-event.mjs` 相同（一行一个 zstd 帧，扫魔数取尾帧）。
+
+**改法**：新增 `delivery-gate/transcript.js`（slug 推导、尾帧解码、写工具判定），门在开火前读本会话转写的尾部帧，出现写工具调用即视为已授权；口语开关仍保留为「或」。`ops_bash`/`pwsh` 明确不算写——这个工作区里它们绝大多数用于查看与跑测试，算进去等于把只读了 `git status` 的会话也点着。
+
+**代价与边界**：转写格式不是公开接口，因此任何读取失败都返回「无证据」而不是抛错，门退回口语开关并记一条 `unavailable / transcript`；漏判的那一类（用 shell 写盘）会以 `skipped / no-write-evidence` 留在台账里，可被识别而不是被掩盖。七条用例写在 `test/local/delivery-gate-transcript.test.mjs`，其中两条是端到端：转写里有写操作时门真的跑脚本，只有读操作时门按 `no-write-evidence` 拒绝。
