@@ -169,6 +169,25 @@ gh release view v$VER --json assets    # 读回 digest，与本地 sha256sum 逐
 
 **标正式版，不标 Pre-release。** local.7 及更早标过 Pre-release（当时理由是另外三平台的载荷不随包发布），从 local.8 起改成正式版并沿用至今——local.8/9/10/11 的 `isPrerelease` 全是 `false`。这一行以前写的是「标 Pre-release」，与它上面的命令和实际历史都不一致，属于文档滞后。
 
+### 7.8 同步实测数字（**最后一步**，所有文件都就位之后）
+
+`docs/STATE.md` 的 `## 实测数字` 块必须等于树上真实的数字，判据只有一条：
+
+```bash
+node ops-coverage/fix-ledgers.mjs --apply      # 两份 CSV 台账
+node --test test/local/state-numbers.test.mjs  # 报出 declared 与 measured 的差
+```
+
+三个口径不同，别混：
+
+- `tracked_files` = `git ls-files | wc -l`，**只数已跟踪**的文件；新建但没 `git add` 的不算。
+- `aux_files` / `aux_lines` / `js_files` / `js_lines` 由 `ops-coverage/check*.mjs` 报，判据是盘上文件。
+- `test_files` 数 `test/local/*.test.mjs`。
+
+**为什么必须排最后**：`docs/releases/v$VER.md` 自己就是一个被跟踪文件。先同步数字、再建发布说明，`tracked_files` 就永久差 1——local.13 正是这么差了 1，包里那条 `state-numbers` 从此是红的。这个错在发布流程里**每次都会重复**，不是偶发。
+
+顺序固定为：改版本号 → CHANGELOG → 发布说明 → 提交 → 打包 → 回填 digest → 提交 → **同步数字** → 再提交 → 推送与上传。
+
 ## 8. 三条「看起来完成了」的假象
 
 ### 8.1 仓库绿 ≠ 资产对
