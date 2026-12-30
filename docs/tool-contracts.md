@@ -269,7 +269,7 @@ Session-owned object rows: put items (up to 10000; 2 MiB whole request and 10 Mi
 
 ### `load_sdk`
 
-Load 1-5 named OPS APIs into this agent’s typed SDK on the next model step, or release them with unload: true. The current run_code snapshot cannot call newly requested APIs. No file operation runs here. Native presentations do not expose this loader. A load stays in context until released: a five-name load can add more characters than this loader itself, so load only what the program calls. inspect_local_file is resident and cannot be selected or released.
+Load 1-5 named OPS APIs into this agent’s typed SDK, or release them with unload: true. A load becomes callable only after the current turn ends: the run_code snapshot it was issued in cannot call it, and neither can a later step of that same turn. No file operation runs here. Native presentations do not expose this loader. A load stays in context until released: a five-name load can add more characters than this loader itself, so load only what the program calls. inspect_local_file is resident and cannot be selected or released.
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
