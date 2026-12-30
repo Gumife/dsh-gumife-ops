@@ -84,7 +84,9 @@ import { test } from 'node:test';
 // 982 -> 983: the delivery-gate session switch is exported so its tests can drive it directly.
 // Through onTurnStopping alone the suite cannot tell 'the user never asked' from 'the surface
 // could not be read', and that difference is the whole guard.
-const BUDGET = 983;
+// 983 -> 984: `recordGateError` is exported so the message behind a thrown gate can be tested
+// without driving a whole turn through the hook. It only writes one side file beside the ledger.
+const BUDGET = 984;
 const IDENTIFIER = /[A-Za-z_$][A-Za-z0-9_$]*/g;
 const DECLARATION = /^export\s+(?:async\s+)?(?:function|class|const|let)\s+([A-Za-z0-9_$]+)/gm;
 

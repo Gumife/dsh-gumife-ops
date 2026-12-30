@@ -81,7 +81,7 @@ lib/bash-ipc.js,805,read,1-805
 lib/session-shells.js,558,read,1-558
 lib/components/defaults.js,14,read,1-14
 lib/adapter/dsh/host-capabilities.js,141,read,1-141
-lib/components/delivery-gate/index.js,381,read,1-381
+lib/components/delivery-gate/index.js,415,read,1-415
 lib/components/delivery-gate/switch.js,51,read,1-51
 lib/disk/status.js,233,read,1-233
 lib/compat/alias.js,19,read,1-19
@@ -226,7 +226,7 @@ lib/kernel/tool-usage.js,327,read,1-327
 lib/delivery-gate/child-env.js,77,read,1-77
 lib/delivery-gate/config.js,109,read,1-109
 lib/delivery-gate/live.js,148,read,1-148
-lib/delivery-gate/verdict-log.js,158,read,1-158
+lib/delivery-gate/verdict-log.js,182,read,1-182
 lib/integration/admission-ledger.js,141,read,1-141
 lib/integration/diagnostics.js,205,read,1-205
 lib/integration/index.js,66,read,1-66

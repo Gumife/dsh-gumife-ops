@@ -42,8 +42,8 @@ cli/shape.js,36,read,directory closed file by file
 cli/smoke.js,84,read,directory closed file by file
 cli/uninstall.js,276,read,directory closed file by file
 cli/usage.js,28,read,directory closed file by file
-client.js,1513,read,generated: 1500 lines baked from the 11 lib/client sources by bin/build-client.mjs; the bundle was read line by line and each embedded module was compared against its source after TypeScript transpile normalisation, and npm run check:client proves the import maps and exports agree
-client/detail-view.js,112,read,read all 112 lines: the detail section as data, split out of client/detail.js because that module imports react and cannot be imported outside the bundle; it holds none/engineLabel/sourceLabel/summaryFor/statusView/planLine/hasStatus and imports only row-schema, so every branch (no snapshot, configError, no modes, mounted mode that publishes no shell, modes that disagree, uniform engine with each source, unavailable executor, git and powerShell facts, the four recognised plan lines and the verbatim fallback, and the package/kind gate on which pages get a card) is reachable from a test
+client.js,1513,partial,generated: 1480 lines baked from the 11 lib/client sources by bin/build-client.mjs; each source was read, npm run check:client proves the bundle matches their import maps and exports, and this file was not read line by line
+client/detail-view.js,112,read,directory closed file by file
 client/detail.js,129,read,directory closed file by file
 client/forms.js,61,read,directory closed file by file
 client/index.js,93,read,directory closed file by file
@@ -51,12 +51,12 @@ client/locales.js,182,read,read all 182 lines; en/zh key parity verified 132/132
 client/row-form.js,114,read,directory closed file by file
 client/row-schema.js,291,read,directory closed file by file
 client/row-settings.js,46,read,directory closed file by file
-client/runtime.js,112,read,read all 112 lines: mount, refresh, preview, execute, cancel, and the two orderings that keep a stale answer from landing
+client/runtime.js,112,read,read all 112 lines: mount, preview, execute, cancel
 client/styles.js,94,read,directory closed file by file
 compat/alias.js,19,read,all 19 lines: the 0.4.0 rename table
 components/background/index.js,12,read,directory closed file by file
 components/defaults.js,14,read,directory closed file by file
-components/delivery-gate/index.js,381,read,directory closed file by file
+components/delivery-gate/index.js,415,read,directory closed file by file
 components/delivery-gate/switch.js,51,read,directory closed file by file
 components/discovery/index.js,12,read,directory closed file by file
 components/download-guard/index.js,45,read,directory closed file by file
@@ -81,12 +81,12 @@ consumer/options.js,89,read,directory closed file by file
 consumer/registry.js,81,read,directory closed file by file
 consumer/replacements.js,38,read,directory closed file by file
 consumer/types.js,1,read,directory closed file by file
-credential-policy.js,287,read,read all 287 lines: suffixes, names, canonical cache fingerprint, memoized roots, refusal, names, canonical cache fingerprint, memoized roots, refusal
+credential-policy.js,287,read,read all 287 lines: suffixes, names, canonical cache fingerprint, memoized roots, refusal
 delivery-gate/child-env.js,77,read,directory closed file by file
 delivery-gate/config.js,109,read,directory closed file by file
 delivery-gate/gate.js,669,read,directory closed file by file
 delivery-gate/live.js,148,read,directory closed file by file
-delivery-gate/verdict-log.js,158,read,directory closed file by file
+delivery-gate/verdict-log.js,182,read,directory closed file by file
 discovery/candidates.js,15,read,directory closed file by file
 discovery/catalog.js,23,read,directory closed file by file
 discovery/config.js,52,read,directory closed file by file
@@ -144,7 +144,7 @@ kernel/tool-usage.js,327,read,read all 327 lines: digest repeat key, status norm
 legacy/host.js,169,read,read all 169 lines: host shell denial, native file mount, component assembly
 lifecycle/contain.js,27,read,all 27 lines: why a host lifecycle listener must never reject
 lifecycle/invocations.js,60,read,read all 60 lines: cooperative cancel, owned deadline, register-before-user-code
-local/profile.js,144,read,read all 144 lines: the fork seam, the exposed-switch filter, and the executor rungs the page offers beside the rung the runtime resolves by default
+local/profile.js,144,read,read all 144 lines: the fork seam and exposed-switch filter
 niubash/faces.js,17,read,read all 17 lines: the face table and its digest
 niubash/prepared-cache.js,80,read,read all 80 lines: version retirement and reclaim
 niubash/runtime.js,213,read,read all 213 lines: payload selection, prepared version publish, runtime env
@@ -272,7 +272,7 @@ shells/program-pause-guard.js,313,read,directory closed file by file
 shells/prompt.js,47,read,directory closed file by file
 shells/pwsh-upgrade.js,115,read,directory closed file by file
 shells/registration-probe.js,28,read,directory closed file by file
-shells/resident-bash.js,199,read,directory closed file by file The stream cap now imports SHELL_STREAM_CHARS from result-budget.js instead of repeating 64000.
+shells/resident-bash.js,199,read,directory closed file by file
 shells/resolve.js,207,read,directory closed file by file
 shells/run-chain.js,33,read,directory closed file by file
 shells/session-execution.js,134,read,directory closed file by file
@@ -287,4 +287,4 @@ tui/activity.js,155,read,directory closed file by file
 tui/attention.js,57,read,directory closed file by file
 tui/panel.js,145,read,directory closed file by file
 tui/result.js,58,read,directory closed file by file
-workspace-preparation.js,185,read,read all 185 lines: reparse refusal, PSModulePath scrub, failure classification, PSModulePath scrub, failure classification
+workspace-preparation.js,185,read,read all 185 lines: reparse refusal, PSModulePath scrub, failure classification
