@@ -5,6 +5,31 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0-local.16] - 2026-12-30
+
+### Added
+- **A session's loaded APIs survive a restart.** The loaded set was a Set built at mount, so a host
+  restart -- or a compaction -- left it empty, and the only record of what a session had loaded was
+  the conversation itself; after every restart the tools it had been using were gone and the way
+  back was to notice and reload by hand. `lib/ptc/selection-store.js` keeps the names per session on
+  disk (16 per session, 64 sessions, tmp+rename, every failure reads as "nothing remembered"), and
+  `lib/publication/ptc.js` queues them at a session's `user/message` and writes the set at `step/end`.
+- `npm run sync`: the mechanical sync in the only order that converges, then the declared numbers
+  that still disagree printed and a non-zero exit. The counts stay a person's claim.
+- `npm run new:test <name>`: creates a test file with its `manifest-aux` row and its
+  `AUDIT-COVERAGE` entry already made.
+
+### Changed
+- `native-runtime stage` keeps a rollback window instead of growing without bound: the previous
+  worker is renamed with a timestamp and only the newest two survive. Eleven leftovers (47.2 MB) are
+  gone; the directory is 4.3 MB.
+
+### Tested
+- `docs-sections.test.mjs`: both configuration references must name every feature the resolver
+  accepts, and every dotted table key must still be a section. Removing the delivery gate had left
+  both of them describing a section that no longer existed.
+- `sdk-selection-store.test.mjs`: round trip, session isolation, both caps, and a broken file read as
+  "nothing remembered".
 ## [0.6.0-local.15] - 2026-12-30
 
 ### Removed
