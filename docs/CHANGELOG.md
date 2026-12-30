@@ -5,6 +5,15 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0-local.14] - 2026-12-30
+
+### Fixed
+- `local.13` shipped `docs/STATE.md` saying `tracked_files: 1487` while the package holds 1488:
+  the release notes are themselves a tracked file and the count was synced before they were
+  written. No plugin code differs from local.13 -- this release exists so that the package's own
+  `state-numbers` test stops reporting the package as inconsistent, and so the rule is written
+  down (MAINTENANCE 7.8) before the next release repeats it.
+
 ## [0.6.0-local.13] - 2026-12-30
 
 ### Changed
