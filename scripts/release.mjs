@@ -167,7 +167,11 @@ for (const ext of ['zip', 'tar.gz']) {
 }
 // The only check that keeps the Niubash payload out of the archive; if tar cannot read it, an
 // empty listing used to pass the assertion below without a word.
-const listingResult = run('tar', ['-tzf', archives.find((a) => a.ext === 'tar.gz').file])
+// MSYS tar reads `E:\path` as the remote host `E:` and fails, which is exactly what the hardened
+// check reports; before that it failed silently and this assertion never ran on Windows.
+const listingArgs = [process.platform === 'win32' ? '--force-local' : null, '-tzf',
+    archives.find((a) => a.ext === 'tar.gz').file].filter(Boolean)
+const listingResult = run('tar', listingArgs)
 if (listingResult.status !== 0)
     die('pack contents', 'tar could not list the archive (' + ((listingResult.stderr || '').trim().split(String.fromCharCode(10))[0] || 'no output') + '): nothing verified the payload is excluded', 'install tar, or list the archive another way before publishing')
 if (listingResult.stdout.includes('niubash/winuxcmd'))
