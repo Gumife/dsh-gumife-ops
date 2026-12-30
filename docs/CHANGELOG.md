@@ -5,7 +5,7 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.6.0-local.15] - 2026-12-30
 
 ### Removed
 - **The delivery gate is gone.** The `delivery-gate` section, its component, its turn-stopping

@@ -116,5 +116,5 @@ aux_lines 43431
 mutations 471
 mutated_files 141
 test_files 356
-tracked_files 1472
+tracked_files 1473
 ```
