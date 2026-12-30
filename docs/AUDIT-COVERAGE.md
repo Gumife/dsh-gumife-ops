@@ -4723,3 +4723,5 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 
 ## 用例登记（scripts/new-test.mjs）
 - test/local/docs-sections.test.mjs
+
+- test/local/sdk-selection-store.test.mjs

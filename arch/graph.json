@@ -2,8 +2,8 @@
   "generator": "arch/scan.mjs",
   "root": "lib",
   "scanned": {
-    "files": 282,
-    "edges": 810,
+    "files": 283,
+    "edges": 812,
     "excluded": [
       {
         "path": "native/target",
@@ -43,7 +43,7 @@
       "name": "primitives",
       "title": "Primitives — builds only on foundation",
       "maxDepth": 2,
-      "files": 75
+      "files": 76
     },
     {
       "name": "domain",
@@ -454,7 +454,7 @@
       "presets/preset-sync.js",
       "kernel/tool-usage.js"
     ],
-    "reachable": 276,
+    "reachable": 277,
     "unreachable": [
       "adapter/dsh/types.js",
       "capabilities/types.js",
@@ -1856,7 +1856,7 @@
       "dir": "(root)",
       "depth": 0,
       "layer": "foundation",
-      "indegree": 32,
+      "indegree": 33,
       "outdegree": 0,
       "generated": false
     },
@@ -2284,6 +2284,15 @@
       "generated": false
     },
     {
+      "id": "ptc/selection-store.js",
+      "dir": "ptc",
+      "depth": 1,
+      "layer": "primitives",
+      "indegree": 1,
+      "outdegree": 1,
+      "generated": false
+    },
+    {
       "id": "ptc/shell-file-work.js",
       "dir": "ptc",
       "depth": 0,
@@ -2397,7 +2406,7 @@
       "depth": 10,
       "layer": "surface",
       "indegree": 2,
-      "outdegree": 36,
+      "outdegree": 37,
       "generated": false
     },
     {
@@ -5836,6 +5845,11 @@
       "specifier": "../prompt-injection/index.js"
     },
     {
+      "from": "ptc/selection-store.js",
+      "to": "paths.js",
+      "specifier": "../paths.js"
+    },
+    {
       "from": "ptc/standing-guidance.js",
       "to": "prompt-injection/index.js",
       "specifier": "../prompt-injection/index.js"
@@ -6089,6 +6103,11 @@
       "from": "publication/ptc.js",
       "to": "ptc/quote-check.js",
       "specifier": "../ptc/quote-check.js"
+    },
+    {
+      "from": "publication/ptc.js",
+      "to": "ptc/selection-store.js",
+      "specifier": "../ptc/selection-store.js"
     },
     {
       "from": "publication/ptc.js",
@@ -7072,7 +7091,7 @@
         "dir": "(root)",
         "depth": 0,
         "layer": "foundation",
-        "indegree": 32,
+        "indegree": 33,
         "outdegree": 0,
         "generated": false
       },
@@ -7201,7 +7220,7 @@
         "depth": 10,
         "layer": "surface",
         "indegree": 2,
-        "outdegree": 36,
+        "outdegree": 37,
         "generated": false
       },
       {
@@ -7355,7 +7374,7 @@
       "a": "ptc",
       "b": "publication",
       "ab": 1,
-      "ba": 12
+      "ba": 13
     },
     {
       "a": "cli",

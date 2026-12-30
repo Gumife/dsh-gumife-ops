@@ -6,8 +6,8 @@ arch/layers.mjs and regenerate. Every number below is measured from the sources.
 ## Scan
 
 - root: lib/
-- files: 282
-- import edges: 810
+- files: 283
+- import edges: 812
 - strongly connected components with more than one member: 0
 - files inside a cycle: 0
 - unreachable from any entry: 6
@@ -30,7 +30,7 @@ which is why no rule in this repository may be derived from a directory name:
 | (root) | shells | 13 | 19 |
 | (root) | execution | 6 | 18 |
 | (root) | publication | 13 | 5 |
-| ptc | publication | 1 | 12 |
+| ptc | publication | 1 | 13 |
 | cli | shells | 11 | 1 |
 | (root) | settings | 5 | 6 |
 | consumer | (root) | 7 | 2 |
@@ -48,7 +48,7 @@ leaf, so a layer cannot be entered without the layers under it being loadable fi
 | layer | depth band | files | what it holds |
 | --- | --- | --- | --- |
 | foundation | 0 | 83 | Foundation — imports nothing from lib/ |
-| primitives | 2 | 75 | Primitives — builds only on foundation |
+| primitives | 2 | 76 | Primitives — builds only on foundation |
 | domain | 5 | 53 | Domain — feature logic over primitives |
 | surface | > 5 | 71 | Surface — entry points and adapters |
 
@@ -59,7 +59,7 @@ Most imported (a change here reaches the widest surface):
 | file | imported by |
 | --- | --- |
 | policy.js | 38 |
-| paths.js | 32 |
+| paths.js | 33 |
 | capabilities/registry.js | 22 |
 | publication/publication-ledger.js | 18 |
 | shells/types.js | 15 |
@@ -78,7 +78,7 @@ Most importing (a change here is the most likely to break something):
 
 | file | imports |
 | --- | --- |
-| publication/ptc.js | 36 |
+| publication/ptc.js | 37 |
 | index.js | 24 |
 | discovery/controller.js | 23 |
 | execution/files.js | 22 |

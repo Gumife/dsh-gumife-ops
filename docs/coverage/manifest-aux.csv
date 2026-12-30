@@ -413,3 +413,4 @@ test/local/fork-boundary.test.mjs,64,read,read all 64 lines: the fork seam lib/l
 scripts/sync-all.mjs,65,read,read all 65 lines: runs the mechanical sync in the only order that converges (counts, ranges, graph, snapshots) and then prints, without writing, the declared numbers that still disagree
 scripts/new-test.mjs,60,read,read all 60 lines: creates a test file with its manifest-aux row and its AUDIT-COVERAGE entry already made, so the two typing steps that were missed three times in one evening cannot be missed
 test/local/docs-sections.test.mjs,50,read,read all 50 lines: every feature the resolver accepts is documented in both configuration references, and every dotted table key names a section that still exists; prose is not parsed
+test/local/sdk-selection-store.test.mjs,61,read,read all 61 lines: the per-session selection store reads back what it wrote, isolates sessions, honours both caps and treats a broken file as nothing remembered

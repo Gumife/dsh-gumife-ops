@@ -201,6 +201,7 @@ ptc/lesson-latch.js,36,read,read all 36 lines
 ptc/missing-api.js,175,read,read all 175 lines: replaced names, program load scan, three exactly-named notices
 ptc/ownership.js,2,read,2 lines
 ptc/quote-check.js,256,read,read all 256 lines: span extraction, bare-name exemption, per-segment comparison, post-execute block
+ptc/selection-store.js,92,unread,not yet audited
 ptc/shell-file-work.js,93,read,read all 93 lines
 ptc/standing-guidance.js,32,read,read all 32 lines
 ptc/tool-index.js,155,read,full 155-line pass
@@ -213,7 +214,7 @@ publication/native.js,240,read,read all 240 lines: native publication, shared fi
 publication/ownership.js,65,read,read to the last line
 publication/presentation.js,93,read,read all 93 lines: AsyncLocalStorage probe depth, PTC text test, revisionMemo completed-only
 publication/providers.js,160,read,read all 160 lines: chosen-by-priority refresh, publish/withdraw ordering, ready() race, teardown aggregation
-publication/ptc.js,905,read,read all 905 lines: load/unload, lease rotation, batching guidance, attach/detach
+publication/ptc.js,916,read,read all 905 lines: load/unload, lease rotation, batching guidance, attach/detach
 publication/publication-ledger.js,163,read,read all 163 lines: closed record shape, bounded failures, one rotation
 publication/reentry.js,299,read,read all 299 lines: shared refusal queue, backoff, lease state verdicts
 publication/registrar.js,445,read,read all 445 lines: view memo, acquire routing, grant veto, lease rotation, close

@@ -69,7 +69,7 @@ lib/shells/spill-retention-runtime.js,152,read,1-152
 lib/shells/spill-retention.js,336,read,1-336
 lib/shells/tool.js,399,read,1-399
 lib/shells/types.js,3,read,1-3
-lib/publication/ptc.js,905,read,1-905
+lib/publication/ptc.js,916,read,1-916
 lib/publication/replacements.js,668,read,1-668
 lib/publication/registrar.js,445,read,1-445
 lib/cli/niubash-payload.js,416,read,1-416
@@ -281,3 +281,4 @@ lib/legacy/host.js,169,read,1-169
 lib/disk/measure.js,290,read,1-290
 lib/execution/host-smoke.js,349,read,1-349
 lib/execution/parent-smoke.js,233,read,1-233
+lib/ptc/selection-store.js,92,read,1-92
