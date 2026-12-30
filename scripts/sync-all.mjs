@@ -35,10 +35,14 @@ const run = (label, script, args) => {
     return ok;
 };
 
-let failed = 0;
-for (const [label, script, args] of STEPS) if (!run(label, script, args)) failed += 1;
-if (failed > 0) {
-    console.error('sync stopped: ' + failed + ' step(s) failed');
+// Each step reads what the previous one wrote, so running the rest after a failure means they all
+// work from stale input; `sync-snapshots` is the bad one, because it copies the ledgers into docs/
+// and those copies then look authoritative. Stop at the first failure rather than leave a tree that
+// is half-updated and a message that says "stopped" about a loop that did not stop (2026-12-30).
+for (const [label, script, args] of STEPS) {
+    if (run(label, script, args))
+        continue;
+    console.error('sync stopped at "' + label + '": nothing after it ran, because each step reads what the previous one wrote')
     process.exit(1);
 }
 console.log('sync: the mechanical parts are in step');
