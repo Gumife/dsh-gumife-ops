@@ -54,11 +54,11 @@
 | 指标 | 实测（2026-12-28） | 复现方式 |
 |---|---|---|
 | `lib/` 文件 | 283 | 递归数 `lib/` 下的 `.js`/`.mjs`/`.cjs` |
-| `if (` 判定点 | 3,194 | 各文件里 `if (` 子串出现次数之和 |
+| `if (` 判定点 | 3,197 | 各文件里 `if (` 子串出现次数之和 |
 | 至少有一条变异指向的文件 | 102（36%） | `MUTATIONS` 的 `file` 去重后与 `lib/` 文件取交集 |
-| 这些文件持有的判定点 | 2,201（**69%**） | 同上，对这些文件求和 |
-| 测试文件 | 358 | `test/local/*.test.mjs` |
-| 其中 import 了 `lib/` 模块 | 284 | 出现 `from '../../lib/` 或 `import('../../lib/` |
+| 这些文件持有的判定点 | 2,203（**69%**） | 同上，对这些文件求和 |
+| 测试文件 | 360 | `test/local/*.test.mjs` |
+| 其中 import 了 `lib/` 模块 | 286 | 出现 `from '../../lib/` 或 `import('../../lib/` |
 | 其余（不 import lib） | 74 | 上一行的补集 |
 
 后六项由 `test/local/mutation-naked-accounted.test.mjs` 按同一算法重算并比对。「行为断言 vs 只读源码文本」那层更细的分类基于正则，不纳入门禁；需要时现算，不要引用旧数。
@@ -75,7 +75,7 @@
 
 | 文件 | `if` | 行数 | 本轮处置 |
 |---|---|---|---|
-| `lib/publication/ptc.js` | 101 | 916 | 见下方已知缺口 |
+| `lib/publication/ptc.js` | 102 | 930 | 见下方已知缺口 |
 | `lib/client.js` | — | — | 生成物，不直接变异（源在 `lib/client/`）。两列都留 `—`：它的 `if (` 数随构建变，写死会每天漂 |
 | `lib/publication/replacements.js` | 79 | 668 | **已补 2 条**：fail-open 与 admission |
 | `lib/bash-ipc.js` | 61 | 805 | 待评估 |
@@ -106,7 +106,7 @@
 
 ## 结构性不可测：`publication/ptc.js` 的准入逻辑
 
-`publication/ptc.js` 有 101 个判定点（全库最密），决定哪些 API 能被 agent 加载、哪些工具被发布。它此前有五处「测试」，读进去全是 `source.includes('...')` 形状断言——检查代码里写着某句话，不检查那句话产生什么行为；重构改写法会红，行为错了可能仍绿。
+`publication/ptc.js` 有 102 个判定点（全库最密），决定哪些 API 能被 agent 加载、哪些工具被发布。它此前有五处「测试」，读进去全是 `source.includes('...')` 形状断言——检查代码里写着某句话，不检查那句话产生什么行为；重构改写法会红，行为错了可能仍绿。
 
 **判定：不再尝试为 `mountPtc` 内部判定补行为测试或变异。** 理由是该函数与 `entry`、`exec`、`fibers`、`ptcRuntime`、`subprocess` 和 tools 注册纠缠，搭一套能驱动它的 ctx 约 200 行，而这套假 ctx 自身就是未测代码，比它守护的代码还长；用未测代码验证未测代码，得到的是更贵的错觉。
 
@@ -129,7 +129,7 @@
 
 | 模块 | 判定数 | 测试引用 |
 |---|---|---|
-| `lib/publication/ptc.js` | 101 | 0（`bash-selfheal` 只做源码文本断言） |
+| `lib/publication/ptc.js` | 102 | 0（`bash-selfheal` 只做源码文本断言） |
 | `lib/discovery/controller.js` | 45 | 0（`grep -rn mountDiscovery test/local` 无命中） |
 
 替代做法：把其中能独立成纯函数的部分抽出来测（已做：`requestedIndexQuery`、`ptcVisibility`、`requiredModeFor`、`proxyFor`）。
@@ -179,7 +179,7 @@ node -e "import('./lib/client/row-form.js')"
 
 | 文件 | 判定 | 为什么不能单测 |
 |---|---|---|
-| `scripts/release.mjs` | 25 | `--dry-run` 在早退前已 spawn `bin/native-runtime.mjs check --staged` 校验 166 MB payload 收据，属于集成动作；pre-push 每次都跑它，单测再跑一遍只是重复昂贵子进程 |
+| `scripts/release.mjs` | 28 | `--dry-run` 在早退前已 spawn `bin/native-runtime.mjs check --staged` 校验 166 MB payload 收据，属于集成动作；pre-push 每次都跑它，单测再跑一遍只是重复昂贵子进程 |
 
 ### 第六类：必须真实宿主注册表（2026-12-28 补）
 

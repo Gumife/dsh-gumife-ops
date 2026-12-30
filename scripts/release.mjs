@@ -65,7 +65,11 @@ console.log('release ' + pkg.name + '@' + pkg.version + (dryRun ? '  (dry run)' 
 
 // 1. What gets archived is what is committed. git archive reads HEAD, so a dirty
 // tree produces an archive that silently omits the change under review.
-const dirty = run('git', ['status', '--porcelain']).stdout.trim()
+// A failed `git status` also prints nothing, so an unchecked tree looks exactly like a clean one.
+const tree = run('git', ['status', '--porcelain'])
+if (tree.status !== 0)
+    die('working tree', 'git could not report the tree (' + ((tree.stderr || '').trim().split(String.fromCharCode(10))[0] || 'no output') + '): whether the archive matches HEAD is unknown', 'run this from a git checkout with git on PATH')
+const dirty = tree.stdout.trim()
 if (dirty && !values['allow-dirty'])
     die('working tree', 'uncommitted changes: git archive would publish the last commit, not this tree', 'commit first, or pass --allow-dirty if that is what you want')
 ok('working tree', dirty ? 'dirty, allowed explicitly' : 'clean')
@@ -84,7 +88,13 @@ if (!values['allow-existing-tag']) {
     const known = run('gh', ['release', 'view', tag, '--repo', 'Gumife/dsh-gumife-ops', '--json', 'tagName'])
     if (known.status === 0)
         die('tag ' + tag, 'already published: the archive would change under a version people have downloaded', 'bump the version, add its changelog section, and accept the payload receipts for it')
-    ok('tag', tag + ' is not published yet')
+    // gh exits non-zero both for "no such release" and for "I could not ask". Treating every failure
+    // as "not published" turned an expired token into a green light on an already published version,
+    // and --upload then replaced its assets under the same version number.
+    const complaint = (String(known.stderr ?? '') + String(known.stdout ?? '')).trim()
+    if (!/404|not[ -]found/iu.test(complaint))
+        die('tag ' + tag, 'gh could not answer whether this version is published: ' + (complaint.split(String.fromCharCode(10))[0] || 'no output'), 'run `gh auth status`, then re-run')
+    ok('tag', tag + ' is not published (gh answered 404)')
 }
 
 // 3. The changelog section and the receipt acceptance are assertions, not prose.
@@ -155,8 +165,12 @@ for (const ext of ['zip', 'tar.gz']) {
     archives.push({ file, ext, bytes, sha: sha256(file) })
     ok('pack ' + ext, mb(bytes) + ' ' + path.basename(file))
 }
-const listing = run('tar', ['-tzf', archives.find((a) => a.ext === 'tar.gz').file]).stdout
-if (listing.includes('niubash/winuxcmd'))
+// The only check that keeps the Niubash payload out of the archive; if tar cannot read it, an
+// empty listing used to pass the assertion below without a word.
+const listingResult = run('tar', ['-tzf', archives.find((a) => a.ext === 'tar.gz').file])
+if (listingResult.status !== 0)
+    die('pack contents', 'tar could not list the archive (' + ((listingResult.stderr || '').trim().split(String.fromCharCode(10))[0] || 'no output') + '): nothing verified the payload is excluded', 'install tar, or list the archive another way before publishing')
+if (listingResult.stdout.includes('niubash/winuxcmd'))
     die('pack contents', 'the archive carries the Niubash payload it is supposed to exclude')
 
 // 7. Unpack and run it. A green pack proves bytes exist, not that they work, and

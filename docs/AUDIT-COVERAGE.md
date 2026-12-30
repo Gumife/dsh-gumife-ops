@@ -222,7 +222,7 @@
 
 `delivery-gate/gate.js`（669 行，全仓最长单一决策链）读完整，**无缺陷**。六处设计值得记：
 
-1. **提示注入的唯一实质防线是 `fenceFor`**：脚本输出会被贴进 steer 文本，而那段输出本身可能含一串反引号；固定三反引号的围栏会被它自己截断，剩余部分成为模型读到的指令。围栏长度取「体内最长连续反引号数 + 1」，最少三个。
+1. **提示注入的唯一实质防线是 `fenceFor`**：脚本输出会被贴进 steer 文本，而那段输出本身可能含一串反引号；固定三反引号的围栏会被它自己截断，剩余部分成为模型读到的指令。围栏长度取「体内最长连续反引号数 + 1」，最少三个。（2026-12-30：交付门已整块移除，`fenceFor` 随之删除，`lib/` 下已无此函数；本行保留为当时的记录，现状不存在这道防线。）
 2. **WSL 启动器要按两种编码各读一遍**：`System32\bash.exe` 与 `WindowsApps` 别名转交 `wsl.exe`，无发行版时打印一句并退 1，而它输出 UTF-16LE——按 UTF-8 解是替换字符，那句要识别的话永远匹配不上。所以除解码后的流，还留 64 KiB 裸字节按 `utf16le` 再读。识别为宿主缺口后是 **skip** 不是失败。
 3. **`timedOut` 与 `aborted` 拆成两个字段**：曾共用一个 flag，导致调用方的超时分支不可达，也分不清「脚本预算到期」与「turn 消失」。
 4. **三处「不升级到失败」各有依据**：同步 spawn 抛 ENOENT（换下一候选）、异步 `error`（EMFILE/EPERM/启动器 exec 前死掉，脚本没跑）、`acceptanceBroken`（127/超时/取消 = 仪器未判，不许花 steer 预算）。
@@ -4725,3 +4725,6 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 - test/local/docs-sections.test.mjs
 
 - test/local/sdk-selection-store.test.mjs
+
+- test/local/download-guard-bypass.test.mjs
+- test/local/spill-aside-visible.test.mjs

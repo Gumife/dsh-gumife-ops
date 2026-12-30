@@ -92,7 +92,10 @@ As of: 2026-12-27T20:20
 - DSH 0.4 适配：engines 区间、服务键保持点号、preflight 七项、0.4.0-rc.1 上套件 1402 项全绿 — 2026-12-27 — preflight + CI
 - 活文档防腐：路径引用门禁、数字单一来源、FORK-NOTES 只当历史读 — 2026-12-27 — 两个门禁测试
 - 结果缓存回收的误删风险：五条变异（软链、win32 uid、陌生条目、根预算、陌生名字）— 2026-12-27 — 三条 GC 测试
-- 交付门已移除（判词、监听、提示段、设置开关一并删除），验收改由收尾前手动跑 `verify.ps1` — 2026-12-30 — CHANGELOG；profile 里一条 stale bashPath 与整行幽灵 dsh-ops-local 已删 — 2026-12-27 — delivery-gate + verify.ps1
+- 交付门已移除（判词、监听、提示段、设置开关一并删除），验收改由收尾前手动跑 `verify.ps1` — 2026-12-30 — CHANGELOG；删后两篇配置参考仍写着该段，由 `test/local/docs-sections.test.mjs` 抓住
+- profile 里一条 stale bashPath 与整行幽灵 dsh-ops-local 已删 — 2026-12-27 — delivery-gate + verify.ps1
+- 按需工具（grep/glob/read_files/stat/edit_file）在压缩与重启后丢失 —— 已改为自动恢复：名单落 `~/.dsh/dsh-ops/sdk-selection.json`，`user/message` 补队列、`step/end` 写盘 — 2026-12-30 — `lib/ptc/selection-store.js` 6 条单测；`publication/ptc.js` 的接线**无自动化测试，只有两次重启实测**（19:13 首轮即可用、20:24 次轮可用）。两处差异未查清：宿主的声明何时恢复、为何一次落首轮一次落次轮，按「观察未复现」记，不要写成事实。复审后加固：恢复改走 `allowedApis`（受 `gate.dynamic === false` 约束，磁盘不能绕过披露策略）、空选择不写盘（边界在恢复发布前不会抹掉记录）、写失败经 `ctx.logger.warn` 留痕；读入侧同样执行 `MAX_NAMES`
+- 结果缓存回收的 TOCTOU（inspect 与 remove 之间不复检，中途被换成链接会顺着删）— 2026-12-30 — **判定不修**：窗口在一个同步函数内，Windows 建链接还需特权；完整修要 dev/ino 复检加 `fs` 注入口，而 `kernel/result-cache-gc.js` 正顶着 626 行预算（加 15 行即破）。等这个文件被拆开时一并做
 - ops_glob / ops_grep 在 0.4.0-rc.1 上实调通过（43 命中 / 30 文件，与升级前一致）— 2026-12-27 — 记录在 0.4 落地文档
 
 ## Next
@@ -108,13 +111,13 @@ As of: 2026-12-27T20:20
 
 ```
 js_files 283
-js_lines 37646
+js_lines 37675
 rust_files 191
 rust_lines 52382
-aux_files 415
-aux_lines 43678
+aux_files 417
+aux_lines 43759
 mutations 471
 mutated_files 141
-test_files 358
-tracked_files 1479
+test_files 360
+tracked_files 1481
 ```

@@ -39,7 +39,7 @@ is counted twice.
 | `renewable` | OPS-created state that can be rebuilt or discarded | `report-only`: only a cleanup entry with ownership evidence may reclaim it |
 | `diagnostic` | Panel capture, batch audit, ACL backup receipts | `never-touch`: the only record of what happened |
 | `user-artifact` | Session scratch directories: the file-tool write fence and the plugin's own result spill files | `never-touch`: the plugin never deletes them |
-| `host-owned` | Host subprocess spill directories | `report-only`: OPS never cleans another provider |
+| `host-owned` | Host subprocess spill directories | `report-only` **for the disk report and the reclaim command**: they never delete these. The spill-retention sweeper is a different mechanism and does delete the files this plugin recorded -- see the configuration reference |
 
 `report-only` means the row names why it is retained in `reclaimBlocked`; `explicit-command` means
 only the named operator command may reclaim it; `never-touch` means no OPS entry point removes it.
@@ -54,7 +54,7 @@ only the named operator command may reclaim it; `never-touch` means no OPS entry
 | R4 | Batch audit stores (nested in R2) | `<root>/.dsh-ops` | diagnostic | never-touch |
 | R5 | Session scratch directory (file-tool write fence) | `<OS temp>/dsh-ops-session-*` | user-artifact | never-touch |
 | R6 | Panel capture | `<workspace>/.dsh-ops/panel` | diagnostic | never-touch |
-| R7 | Host subprocess spill | `<OS temp>/dsh-subprocess-*` | host-owned | report-only |
+| R7 | Host subprocess spill | `<OS temp>/dsh-subprocess-*` | host-owned | report-only (reclaim never deletes it; the spill sweeper deletes recorded files separately) |
 | R8 | Confined-Bash generations | `<DSH_HOME>/dsh-ops/bash-ipc` | renewable | explicit-command |
 | R9 | Installed shells | `<DSH_HOME>/dsh-ops/shells` | renewable | explicit-command |
 | R11 | Niubash payload swap (nested in R9) | `<DSH_HOME>/dsh-ops/shells/niubash.{stage,previous}-*` | renewable | report-only |
@@ -99,6 +99,12 @@ Operator entries:
 
 The defaults above match `cordis.patch.yml`. The retention keys are validated so a future slice can
 implement eviction without a breaking config change; nothing reads them for deletion today.
+
+**These keys do not stop the deletion that does happen.** Spill files are swept on their own
+schedule by `spillRetentionDays`, `spillTotalBudgetMiB` and `spillSweepEnabled` (see the
+configuration reference), which are a different family: the sweep runs by default, and setting
+`disk.retention.maxAgeDays` to a week changes nothing about it. Reading this table as "nothing is
+deleted" would be wrong (2026-12-30 review).
 
 ## What the report never scans
 

@@ -107,3 +107,9 @@ Their exact versions and dependency rationale are recorded in docs/document-depe
 original license notices (MIT choices for dual-licensed packages, plus zlib-rs's Zlib license)
 are reproduced in licenses/documents/THIRD-PARTY-NOTICES.txt. Existing upstream notices above
 remain unchanged. No third-party code is relicensed by the plugin's own MIT grant.
+
+The native search/index worker pins its own Rust crates. Their versions and the reason each is
+pinned are recorded in docs/index-dependencies.md, and the original notices are reproduced per
+target in licenses/index/THIRD-PARTY-NOTICES.txt, licenses/windows-index/,
+licenses/mac-index/ and licenses/linux-index/. Those directories ship in the published package
+(package.json `files`), so a reader of this file can follow each one directly.

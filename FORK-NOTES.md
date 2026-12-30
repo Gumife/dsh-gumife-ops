@@ -1,6 +1,11 @@
 # 本地化改动清单（FORK-NOTES）
 
 > 本文提到的交付门（delivery-gate）已于 2026-12-30 整块移除；以下内容按历史记录阅读，见 CHANGELOG 与 AUDIT-COVERAGE 第 238 轮。
+>
+> 同理，文中 `dsh-ops-local` 路径、`<0.3.0-0` 的 peer 区间、以及「已删除」清单都是 0.5.x 时代的记录：
+> 当前包名是 `dsh-gumife-ops`；`lib/presets/ops-ptc/register.js`、`presets/ops-ptc.patch.yml`、
+> `docs/预设与默认模式.md` 仍在树内——它们是**退役**（`lib/local/profile.js` 的 `RETIRED_MODES`），不是删除。
+> 按此清单复核前，先以这三句为准（2026-12-30 审计）。
 
 本文件记录 `main` 相对 `upstream` 分支的**全部**差异。上游发版合并后，
 按这份清单复核一遍，确认本地化意图没有在合并中被冲掉。

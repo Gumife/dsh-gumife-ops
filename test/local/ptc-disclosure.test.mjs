@@ -124,7 +124,13 @@ test('the publication derives its disclosure from the plan', () => {
 });
 
 test('the publication keys the loader off the plan, not off the bundle switch alone', () => {
-    assert.match(ptcSource, /api === 'discover_tool' \|\| api === 'tool_info'\n\s+\? catalog && gate\.dynamic !== false : api === 'load_sdk' \? plan\.loader && !catalog/u);
+    // The loaded branch carries the same suppression `allowedApis` applies, so a disclosure setting
+    // narrowed at runtime also stops APIs this session had already selected (2026-12-30 review).
+    assert.match(ptcSource, /const suppressed = \(\) => gate\.dynamic === false && !plan\.full;/u);
+    assert.match(ptcSource, /api === 'discover_tool' \|\| api === 'tool_info'/u);
+    assert.match(ptcSource, /\? catalog && gate\.dynamic !== false/u);
+    assert.match(ptcSource, /: api === 'load_sdk' \? plan\.loader && !catalog/u);
+    assert.match(ptcSource, /: resident\.has\(api\) \|\| \(entry\.selected\.has\(api\) && !suppressed\(\)\);/u);
     assert.match(ptcSource, /if \(plan\.loader && !catalog\)\n\s+publish\(entry, 'load_sdk'/u);
     assert.match(ptcSource, /loader: plan\.loader && pool\.has\('load_sdk'\) && !catalog/u);
     assert.doesNotMatch(ptcSource, /if \(gate\.dynamic !== false\)\n\s+publish\(entry, 'load_sdk'/u);

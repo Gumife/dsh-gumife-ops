@@ -18,7 +18,7 @@
   "lib/presets/ops-ptc/register.js": 465,
   "lib/projections/ptc/outcome.js": 358,
   "lib/ptc/batching-guidance.js": 692,
-  "lib/publication/ptc.js": 916,
+  "lib/publication/ptc.js": 930,
   "lib/publication/registrar.js": 445,
   "lib/publication/replacements.js": 668,
   "lib/session-shells.js": 558,

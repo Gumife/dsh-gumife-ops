@@ -59,3 +59,13 @@ test('a session id that is not a name is refused without throwing', () => {
     assert.deepEqual(remembered(undefined, env), []);
     assert.equal(remember('', ['glob'], env), false);
 });
+
+test('a hand-written list longer than the cap still reads back capped', () => {
+    const env = home();
+    remember('s', ['glob'], env);
+    const many = Array.from({ length: MAX_NAMES + 40 }, (_, index) => 'hand' + index);
+    writeFileSync(storePath(env), JSON.stringify({ s: many }));
+    const kept = remembered('s', env);
+    assert.equal(kept.length, MAX_NAMES, 'the writer is not the only way in, so the reader enforces it too');
+    assert.deepEqual(kept, many.slice(-MAX_NAMES));
+});

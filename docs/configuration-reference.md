@@ -269,7 +269,7 @@ Built-in sections retain validated worker/Shell settings (`binaryPath`, `require
 `resultCache` is a YAML section: the default sweep only reclaims roots with no snapshot data left
 (empty roots, or scope directories holding just the lock). The aggregate root/byte budgets default
 to 0 and mark over-budget roots as blocked in the report; the sweep never deletes a root that still
-holds snapshot data. `dsh-ops result-cache status|reclaim [--apply]` reports and runs the same
+holds snapshot data. `dsh-ops result-cache [status|reclaim|forget-legacy] [--apply --all-hosts-stopped]` reports and runs the same
 bounded pass.
 
 Host subprocess spill retention is bounded by three more built-in keys. `spillRetentionDays`
