@@ -4731,3 +4731,11 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 于是“证据文字写着已删除的功能”看起来像刚生成的一样。现在它只刷新行数、只补没有的行，已存在的行属于写它的人。
 
 **验证**：重跑生成器，`manifest.csv` 只出现一处排序调整，人工文案一字未动。
+
+## 第 241 轮：两个临时脚本转正
+
+`docs/coverage/` 的刷新与 `js-ranges` 的区间同步，上一轮都还是我在 `.scratch` 里手写的一次性脚本——
+它们已经承担项目职责（快照否则会再次过期），却放在会被清理掉的临时区。现在收进仓库：
+`ops-coverage/sync-snapshots.mjs`（刷新三份快照 + 删审计台账里指向已删文件的行）与
+`ops-coverage/sync-ranges.mjs`（把 `1-N` 的全量区间同步到文件实际长度，**部分区间不动**，
+所以真正的缺口仍会让 `check-js-ranges` 红）。两者都支持 `--check`，且都是幂等的：对当前树重跑无改动。

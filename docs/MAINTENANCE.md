@@ -44,6 +44,8 @@ node ops-coverage/check.mjs            # 清单 vs 磁盘，打印 audited share
 node ops-coverage/check-js-ranges.mjs  # read 必须覆盖 1..N（含末尾无换行的最后一行）
 node ops-coverage/check-rust.mjs       # 191 文件 / 52,086 行
 node ops-coverage/check-aux.mjs        # 327 文件，且必须在 AUDIT-COVERAGE.md 被点名
+node ops-coverage/sync-ranges.mjs      # 文件长度变了：把 `1-N` 的全量区间同步到实际长度
+node ops-coverage/sync-snapshots.mjs   # 台账变了：刷新 docs/coverage 快照并删掉指向已删文件的行
 powershell -File verify.ps1            # 验收：PASS: 11 checks
 ```
 
