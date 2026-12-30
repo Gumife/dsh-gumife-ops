@@ -4718,3 +4718,16 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 
 **没做**：没有把清单收敛到单一来源、没有改 `build-manifest` 覆盖人工文案的行为。两件都能根治，
 但都要动生成语义；先让「漏改一处」和「快照过期」立刻变红，比现在重写生成器便宜。
+
+## 第 240 轮：把两处“必须手改两遍”的地方改成单一来源
+
+**问题**：`FEATURES` 与 `COMPONENTS` 各自存在两份——模块里的数组、`.d.ts` 里的字面量元组。删交付门时为它们各手改两遍；
+漏改一处没有任何症状：运行时照常、只有发布的类型是错的。上一轮加的断言只是“漏改会红”，重复本身还在。
+
+**改法**：新增 `bin/gen-declared-lists.mjs`（`--check` 报告过期），从运行时的数组重写两份元组；`declared-lists.test.mjs` 改成
+调用它的 `--check`，规则只有一份实现。npm 里加了 `decls:build` / `decls:check`。
+
+**同批的另一处**：`ops-coverage/build-manifest.mjs` 以前每次重建都会把台账里的人工文字（status 与 basis）覆盖掉，
+于是“证据文字写着已删除的功能”看起来像刚生成的一样。现在它只刷新行数、只补没有的行，已存在的行属于写它的人。
+
+**验证**：重跑生成器，`manifest.csv` 只出现一处排序调整，人工文案一字未动。

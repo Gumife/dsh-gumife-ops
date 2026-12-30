@@ -187,6 +187,8 @@
     "stage:ptc": "node bin/native-runtime.mjs stage",
     "check:ptc-runtime": "node bin/native-runtime.mjs check --staged",
     "build:client": "node bin/build-client.mjs",
+    "decls:build": "node bin/gen-declared-lists.mjs",
+    "decls:check": "node bin/gen-declared-lists.mjs --check",
     "check:client": "node bin/check-client.mjs",
     "check:catches": "node bin/check-silent-catches.mjs",
     "test:local": "node scripts/test-local.mjs",

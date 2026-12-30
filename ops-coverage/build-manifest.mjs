@@ -4,7 +4,7 @@ const WS_OPS = import.meta.dirname;
 const WS_REPO = path.resolve(WS_OPS, '..');
 
 /** Build the coverage manifest: one row per lib/*.js file, with its audited status. */
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const LIB = `${WS_REPO}/lib`;
@@ -138,13 +138,28 @@ const walk = (d) => {
 walk(LIB);
 files.sort();
 
+/**
+ * A row that is already in the file belongs to whoever wrote it. The generator refreshes the line
+ * count and adds rows for paths it has never seen; it does not rewrite a status or a basis someone
+ * asserted. It used to, so regenerating replaced the evidence text with a default and a basis that
+ * named a removed feature looked freshly generated (2026-12-30).
+ */
+const prior = new Map();
+if (existsSync(OUT)) {
+  for (const line of readFileSync(OUT, 'utf8').split('\n').slice(1)) {
+    if (line.trim() === '') continue;
+    const cells = line.split(',');
+    prior.set(cells[0], { status: cells[2], basis: cells.slice(3).join(',') });
+  }
+}
 const rows = ['path,lines,status,basis'];
 for (const rel of files) {
+  const seen = prior.get(rel);
   const known = EXCEPTIONS[rel];
   const top = rel.includes('/') ? rel.split('/')[0] : '(root)';
   const closed = CLOSED.includes(top);
-  const status = known ? known[0] : closed ? 'read' : 'unread';
-  const basis = known ? known[1] : closed ? 'directory closed file by file' : 'not yet audited';
+  const status = seen === undefined ? (known ? known[0] : closed ? 'read' : 'unread') : seen.status;
+  const basis = seen === undefined ? (known ? known[1] : closed ? 'directory closed file by file' : 'not yet audited') : seen.basis;
   rows.push([rel, lineCount(join(LIB, rel)), status, basis].join(','));
 }
 writeFileSync(OUT, rows.join('\n') + '\n');

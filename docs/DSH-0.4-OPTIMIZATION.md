@@ -127,6 +127,6 @@
 | 入口种子 | 1 | 58 |
 | 不可达 | 57 文件 | **7 文件 / 30 行** |
 
-残余 7 个是真正的孤立文件，已写成双向断言（新孤儿会红，清单过期也会红）：`adapter/dsh/types.js`、`capabilities/types.js`、`components/defaults.js`、`components/mode-ops-ptc/index.js`、`consumer/types.js`、`execution/child-env.js`、`kernel/outcome.js`（各 1 行类型桩）、`components/defaults.js`（14 行）、`components/mode-ops-ptc/index.js`（10 行，FORK-NOTES 记载它已从 `COMPONENTS` 列表移除）。
+残余 6 个是真正的孤立文件，已写成双向断言（新孤儿会红，清单过期也会红）：`adapter/dsh/types.js`、`capabilities/types.js`、`components/mode-ops-ptc/index.js`、`consumer/types.js`、`execution/child-env.js`、`kernel/outcome.js`（各 1 行类型桩）、`components/defaults.js`（14 行）、`components/mode-ops-ptc/index.js`（10 行，FORK-NOTES 记载它已从 `COMPONENTS` 列表移除）。
 
 **因此可删集合 = 28 行**，不是 1,000 行。目标里那条指标按代码事实不可达，已在轮 2/3 两轮独立核实。

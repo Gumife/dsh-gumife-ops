@@ -10,7 +10,7 @@ arch/layers.mjs and regenerate. Every number below is measured from the sources.
 - import edges: 810
 - strongly connected components with more than one member: 0
 - files inside a cycle: 0
-- unreachable from any entry: 7
+- unreachable from any entry: 6
 
 Excluded from the walk:
 

@@ -241,6 +241,16 @@
         "specifier": "../lib/review/cli.js"
       },
       {
+        "from": "bin/gen-declared-lists.mjs",
+        "to": "components/defaults.js",
+        "specifier": "../lib/components/defaults.js"
+      },
+      {
+        "from": "bin/gen-declared-lists.mjs",
+        "to": "settings/merged.js",
+        "specifier": "../lib/settings/merged.js"
+      },
+      {
         "from": "bin/gen-tool-contracts.mjs",
         "to": "capabilities/registry.js",
         "specifier": "../lib/capabilities/registry.js"
@@ -418,6 +428,8 @@
       "cli/doctor.js",
       "cli/usage.js",
       "review/cli.js",
+      "components/defaults.js",
+      "settings/merged.js",
       "capabilities/registry.js",
       "kernel/errors.js",
       "execution/provenance.js",
@@ -442,11 +454,10 @@
       "presets/preset-sync.js",
       "kernel/tool-usage.js"
     ],
-    "reachable": 275,
+    "reachable": 276,
     "unreachable": [
       "adapter/dsh/types.js",
       "capabilities/types.js",
-      "components/defaults.js",
       "components/mode-ops-ptc/index.js",
       "consumer/types.js",
       "execution/child-env.js",

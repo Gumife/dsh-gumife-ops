@@ -148,7 +148,6 @@ check('every lib file is reachable from an entry, except the six documented stub
     const expected = [
         'adapter/dsh/types.js',
         'capabilities/types.js',
-        'components/defaults.js',
         'components/mode-ops-ptc/index.js',
         'consumer/types.js',
         'execution/child-env.js',
