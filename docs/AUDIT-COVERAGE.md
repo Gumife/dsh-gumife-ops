@@ -4739,3 +4739,12 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 `ops-coverage/sync-snapshots.mjs`（刷新三份快照 + 删审计台账里指向已删文件的行）与
 `ops-coverage/sync-ranges.mjs`（把 `1-N` 的全量区间同步到文件实际长度，**部分区间不动**，
 所以真正的缺口仍会让 `check-js-ranges` 红）。两者都支持 `--check`，且都是幂等的：对当前树重跑无改动。
+
+## 第 242 轮：fork 边界写成规则
+
+删交付门时，同一份清单散在六处；更根本的是没人能回答「哪些模块凭什么依赖 `lib/local/profile.js`」。
+实测有 14 个模块引用这条接缝（大多只取 `IDENTITY`），它们分散在 settings、presets、client、components 四层。
+
+新增 `docs/FORK-BOUNDARY.md` 把 fork 专有与通用能力分开列清；`test/local/fork-boundary.test.mjs` 双向钉住：
+未登记的模块引用接缝即红，登记了却不再引用也红。写这条测试时它当场抓出我手工统计漏掉的三个文件
+（`client/row-form.js`、`client/row-schema.js`、`components/defaults.js`），说明清单靠人是数不准的。
