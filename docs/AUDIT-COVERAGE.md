@@ -813,7 +813,6 @@
 
 无缺陷。fail-open 贯穿全文件：探测失败保留官方工具（宿主上一个被拒的 `when` 会使整个 step resolve 失败）；latch 有释放点（agent/disposed 与 turn/start），注释承认环境长期损坏时每轮付一次失败调用，但「与 shell 层同等的代价」；宿主没接纳的租约（cancelled/failed）绝不缓存，下次重新注册；`pending` 租约不得重复注册，否则同层出现两个同名（#1044）；隐藏与引导文本取自同一事实，`shadow` 或 `restricted` 任一成立才算隐藏，避免提示介绍一个调不到的工具（#1102/#1101/#1085）。
 
-
 **覆盖率的权威口径在仓库内 `ops-coverage/`**：`manifest.csv` 是 `lib/` 287 个 `.js` 文件的完整映射，`check.mjs` 强制「文件集一致 + 状态值闭集 + partial 带区间」并打印统计。实测读数：read 197 文件 24 547 行、partial 3 文件 1 192 行、unread 87 文件 12 998 行，审计覆盖 **66.4%**。
 
 下表的目录级数字保留作历史记录，但不再作为覆盖率依据——它按顶层 `ls` 统计过，且与文件集对不上：脚本比对发现 40 个文件名从未出现在本台账中，其中一部分实际读过。无法区分「读过没记」与「没读」的声明不能当验收依据，因此改为清单制。
@@ -946,13 +945,11 @@ ptc.js 现状：360–905 已审无缺陷，1–359 未读。
 - `changes.js`：区分 host / local 归属；畸形 host scope 返回 undefined（不匹配任何 agent）；嵌套窗口合并时任一侧为空则整体视为全局。
 - `change-batch.js`：合并 `tools/change` 突发，issue #1104 实测每次挂载 N 个工具造成 88.5% CPU；一个 tick 一次，保留最强意图（rotate 优先），dispose 取消已预订的一趟。
 
-
 ### publication/deferred.js(73) 与 presentation.js(1–45)（第 33–34 轮）
 
 无缺陷。`teardownDeferred` 用**属性访问** `ctx.tools` 探测退役（在已退役 scope 上正是它抛错），而非 `ctx.get('tools')`（返回 undefined、永不抛错，用它探测永远报不出 teardown；注释记实测：两个宿主仍写下 `at reconcilePass` 行）。`deferredNote` 把栈帧放在消息前，因为台账把 `note` 截到 120 字符；帧只留文件名与行号，理由是该台账在远离本机处阅读。`presentation.js`：探测身份用精确 context 对象身份（WeakSet），深度用 AsyncLocalStorage 按执行上下文计数，避免慢探测器把后续无关变更误判为自身；`inspectPresentation` 必须携带真实 agent（`{{model}}`/`{{provider}}` 读 `context.agent?.options`，伪造会让插值抛错并漏警告，见 #954）；`tools:ptc-only` 的文本非空才是唯一判据。
 
 `publication/` 剩：`presentation.js` 46–93、`scope-owner.js`(158)、`registrar.js` 261–445，约 360 行。
-
 
 ## publication/ 面审完成（第 16–39 轮，17 文件 3540 行）
 
@@ -969,7 +966,6 @@ ptc.js 现状：360–905 已审无缺陷，1–359 未读。
 不对称没有理由：kill 那段本身整体包在 try/catch 里（抛错则 `escalated=false`），所以「terminate 抛错后照样尝试 kill」技术上是安全的。建议改法是删掉那个 `return`、让抛错路径也落到 kill 升级，只在 step 记录里保留 error 以便归因。
 
 **状态：已提出，等用户点头再改**（属产品代码，按规矩先列改前改后）。若决定不改，则本项作为「有意接受」保留。
-
 
 ## 第 7 处修复：结果存储失败不再静默（execution/，提交 8a7d086d）
 
@@ -1621,8 +1617,6 @@ const f = await tools.ops_grep({ path: dir, pattern: 'nextOffset', outputMode: '
 
 观察（未改）：`authority-paths.js:125-131` `sameAuthority` 只比 mode / workspaceRoot / additionalWritableRoots，不比 `denyRoots`/`denyNames`；`result-storage.js:211` 的 `authorityId` 才把它们算进摘要。deny 列表变化不会使 `sameAuthority` 判定为变。
 
-
-
 ## 第 12 轮：`lib/` 与 `native/*.rs` 之外的文本文件（306 文件 30,546 行，逐个读完）
 
 覆盖范围：`test/`（290 个 `.mjs` 套件及辅助脚本）、`bin/`（16 个 `.mjs`/`.ps1`）、`scripts/`（13 个 `.mjs`/`.sh`）、`native/bash-ipc/` 的 3 个 C/C++ 文件、`arch/` 的 5 个 `.mjs`（2026-12-27 纳入，此前不在 `pick()` 内）。逐个文件按行读到末行，逐文件依据（读法、看到的不变量）记在 `ops-coverage/manifest-aux.csv` 的 basis 列，`ops-coverage/check-aux.mjs` 校验行数、状态与点名。
@@ -1995,18 +1989,15 @@ const f = await tools.ops_grep({ path: dir, pattern: 'nextOffset', outputMode: '
 
 仍留在工作区根、仍无版本历史的只有 `verify.ps1`：它是常驻交付门，按工作区约定不移动。
 
-
 ## 第 93 轮：DSH 0.4 适配（release 范围 + 服务键冒号化）
 
 为了在 DSH 0.4 线上不被整体拒绝：`engines.dsh` 与 DSH peer 从 `<0.4.0-0` 移到 `<0.5.0-0`，cordis peer 覆盖 4.1–4.3；客户端三个关联服务键由 `remote.<ns>` 改为 `remote:<ns>`（0.4 只保留临时点号兼容），并重建 `lib/client.js`。依据是 v0.4.0-alpha.1/2/3 三份升级指南逐条对本插件源码核对，未在 0.4 宿主上实跑。
 
 - `test/local/dsh-release-compat.test.mjs`（78 行，read）
 
-
 ### 更正（同一轮内推翻）：服务键保持点号
 
 上面说「客户端三个关联服务键改为 `remote:<ns>`」是错的，已回退。依据：`cordis@4.3.0/lib/index.js:228` 的 `normalizeServiceName` 把点号全部替换为冒号并在 `get()` 中调用，所以**点号在 4.3 上同样解析**；而本地运行的 `cordis@4.2.1` 完全没有冒号处理（`normalizeServiceName` 命中 0 次）。冒号写法只在新宿主通、在现宿主静默失效——适配不能以弄坏当前可用状态为代价。保留的改动只有：`engines.dsh`/peer 放宽到 `<0.5.0-0`、cordis peer 覆盖 4.1–4.3。
-
 
 ## 第 94 轮：0.4 前置检查可执行化
 
@@ -2014,7 +2005,6 @@ const f = await tools.ops_grep({ path: dir, pattern: 'nextOffset', outputMode: '
 
 - `scripts/dsh-04-preflight.mjs`（139 行，read）
 - `test/local/dsh-04-preflight.test.mjs`（40 行，read）
-
 
 ## 第 95 轮：review 子命令的探针分支（226 行里先测 64 行）
 
@@ -2051,13 +2041,11 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/review-merge-real.test.mjs`（89 行，read）
 
-
 ## 第 100 轮：native 本地测试脚本
 
 把「Rust 测试只能靠 CI」这条长期误解固化成一条命令：`node scripts/test-native-local.mjs` 实测 **743 通过 / 0 失败 / EXIT 0 / 27 个测试二进制**，与手工配方独立吻合。脚本负责 vcvars 查找、两版 SDK 拼接（不硬编码哪版有 ucrt 哪版有 um）、可写 TEMP 探测与失败点名；非 Windows 或无 cargo 时 SKIP 退出 0，不制造假红。`-p <crate>` 收窄范围时会自动去掉 `--workspace`（两者互斥）。
 
 - `scripts/test-native-local.mjs`（114 行，read）
-
 
 ## 第 101 轮：发布收口检查（bin/check-release.mjs）
 
@@ -2069,14 +2057,12 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/check-release-contract.test.mjs`（77 行，read）
 
-
 ## 第 102 轮：hook 检查下沉进仓库（C 级 → A 级）
 
 `verify.ps1` 的 hook 检查此前只能在活体机器上人工观察。判定逻辑现移到 `scripts/check-hook-installed.mjs`，配真仓库单测与一条变异体（`hook-hooks-path-trusted`）；`verify.ps1` 改为调用它，无 node 时保留内联兜底（这是两处实现并存的唯一理由，已写在代码注释里）。12 项输出未变。
 
 - `scripts/check-hook-installed.mjs`（54 行，read）
 - `test/local/workspace-hook.test.mjs`（67 行，read）
-
 
 ## 第 103 轮：积分报告三项判定下沉
 
@@ -2085,13 +2071,11 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 - `scripts/check-credits-source.mjs`（68 行，read）
 - `test/local/credits-source.test.mjs`（67 行，read）
 
-
 ## 第 104 轮：doctor 与验收脚本的文本契约
 
 `verify.ps1` 先看退出码，再在失败时用 `\s+fail\s` 从输出里挑出要展示的行。这条 PowerShell 判定与 `renderDoctor` 的列布局是一份隐式契约：标签或对齐一变，脚本会退化成「最后三行就是故事」，运维读到摘要而读不到是哪项坏了。本轮把它变成断言：失败检查必须以能被该过滤器命中的形式出现**且仍带着它的 id**，只有告警的报告必须让每个检查行都落在过滤器之外。工作区里存在 `verify.ps1` 时，测试会回读它的正则与 `--quick` 作用域，两侧不能各自漂移。
 
 - `test/local/doctor-verify-contract.test.mjs`（61 行，read）
-
 
 ## 第 105 轮：discovery 的查询准入（此前零断言）
 
@@ -2099,13 +2083,11 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/discovery-query.test.mjs`（38 行，read）
 
-
 ## 第 106 轮：发布出去的输出 schema
 
 `canonicalOutput` 决定每个工具对 agent 公布的输出形状。此前无人断言两件事：未知工具应当抛错（否则会发布一个空形状），以及每个分支要补上该分支真正返回的行（schema 没有 items，等于调用方读不到结果）。现在五条断言正反两面都钉住，并配两条变异：丢守卫、丢 glob 分支。
 
 - `test/local/canonical-schema.test.mjs`（41 行，read）
-
 
 ## 第 107 轮：把两次真实返工变成提交前拦截
 
@@ -2113,13 +2095,11 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/pre-commit-hook.test.mjs`（72 行，read）
 
-
 ## 第 108 轮：指导文本里的「没发布就别提」
 
 `policy.js` 是入度最高的模块（38 个引用者），此前零变异，唯一相关测试只断言「段落非空、无旧标题」。它渲染的是 agent 判断「我能调什么」的依据，所以补了五条行为断言，并配三条变异：广告未发布的工具、空挂载不再返回空、shell 组件缺失后仍留 pwsh 行。
 
 - `test/local/policy-render.test.mjs`（39 行，read）
-
 
 ## 第 110 轮：下载守卫的检测方向
 
@@ -2127,20 +2107,17 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/download-detect.test.mjs`（37 行，read）
 
-
 ## 第 111 轮：provision 的代理取值
 
 `proxyFor` 决定私有 bash 的下载是否走代理。它此前未导出、无测试。现在导出（纯函数，零行为变化）并钉住优先级与「空值不算代理」；配两条变异：折叠优先级、把空值当代理。
 
 - `test/local/proxy-env.test.mjs`（23 行，read）
 
-
 ## 第 113 轮：采集目录与文件名
 
 `lib/panel/` 整个子系统此前零测试，而它决定「捕获写到哪里、文件叫什么」。三条路径穿越风险逐一钉住：会话 id 含分隔符、cwd 是相对路径、会话就跑在 DSH home 里。配三条变异：放开 id 字符集、去掉 home 判定、接受相对 cwd。
 
 - `test/local/panel-paths.test.mjs`（58 行，read）
-
 
 ## 第 114 轮：把记忆外置成命令
 
@@ -2149,13 +2126,11 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 - `scripts/session-brief.mjs`（56 行，read）
 - `test/local/state-card.test.mjs`（25 行，read）
 
-
 ## 第 115 轮：变异本身必须可解析
 
 发现两条「假 caught」：变异后文件语法就坏了，测试因模块解析失败而红，与断言无关。一条是我上一轮写的（字符类 `._-/` 是降序区间，正则非法），一条是既有条目（替换把对象字面量截断）。两条都改成保持语义、且仍可解析的替换；并新增守卫，逐条把变异写进临时文件后 `node --check`。
 
 - `test/local/mutation-mutants-parse.test.mjs`（33 行，read）
-
 
 ## 第 116 轮：活文档里的路径引用
 
@@ -2163,13 +2138,11 @@ GitHub 的回答被翻译成复核材料的过程此前没有断言。runner 是
 
 - `test/local/living-docs-paths.test.mjs`（NaN 行，read）
 
-
 ## 第 117 轮：数字的唯一出处
 
 README 与 0.4 优化文档里的数字已过期（786 文件 / 1302 项 / 283 个测试文件）。不再手改，而是把数字集中到 `docs/STATE.md` 的实测块，由 `state-numbers.test.mjs` 每次重算比对；README 与优化文档改为引用它。
 
 - `test/local/state-numbers.test.mjs`（44 行，read）
-
 
 ## 第 118 轮：陌生条目使整根不可回收
 
@@ -2177,13 +2150,11 @@ README 与 0.4 优化文档里的数字已过期（786 文件 / 1302 项 / 283 �
 
 - `test/local/result-cache-gc-unknown-entry.test.mjs`（61 行，read）
 
-
 ## 第 121 轮：简报的两处易错读法
 
 `session-brief.mjs` 现在支持 `DSH_OPS_BRIEF_ROOT` / `DSH_OPS_BRIEF_WORKSPACE` 覆盖（默认行为不变），于是 stamp 年龄与 workspace gate 两处可以在临时树上用真实子进程验证：无 stamp/无脚本各有明确措辞，有则按键前 8 位与时间报出、并按名字报出旁边的验收脚本。
 
 - `test/local/brief-parts.test.mjs`（55 行，read）
-
 
 ## 第 124 轮：证据等级的约定与一条窄门禁
 
@@ -2191,18 +2162,15 @@ README 与 0.4 优化文档里的数字已过期（786 文件 / 1302 项 / 283 �
 
 - `test/local/doc-evidence-levels.test.mjs`（28 行，read）
 
-
 ## 第 125 轮：WSL 路径换算与不透明游标
 
 `lib/execution/wsl-paths.js`（72 行 / 10 个判定）此前没有任何测试导入。补五条行为断言：UNC 形状与发行版尾段、驱动器盘符、跨发行版拒绝、游标身份绑定、超长与畸形游标拒绝。配三条变异。
 
 - `test/local/wsl-paths.test.mjs`（47 行，read）
 
-
 ## 第 126 轮：一条等价变异体（长度上限）
 
 `unwrapCursor` 的 `value.length > 254` 一时看着像安全上限，实测存活：合法游标最长恰为 254 字符（`w1:` + 32 位身份 + 20 位偏移 + 形状），更长的必然过不了随后的 `/^s1:…$/` 形状正则。所以它是**防御性早退**，不是独立判定——按既有规矩删掉该变异，而不是给它补一个造不出来的断言。
-
 
 ## 第 127 轮：WSL 桥的每一条拒绝
 
@@ -2211,7 +2179,6 @@ README 与 0.4 优化文档里的数字已过期（786 文件 / 1302 项 / 283 �
 覆盖：未开 opt-in 标志、工具不在白名单、显式指定 binaryPath、按环境变量指定 worker、非打包二进制、Windows 游标不得回放到 Linux 后端、无后端的 pinned continuation 报 `SEARCH_STALE`、payload 校验失败要 `warn` 且退回剩余预算、版本 bump 使 provenance 重新存疑、跨发行版路径与 `deny_roots` 一律拒绝。
 
 - `test/local/wsl-worker-guards.test.mjs`（136 行，read）
-
 
 ## 第 128 轮：六条永真的拒绝断言，以及一个差点被当成「等价变异体」的坑
 
@@ -2226,7 +2193,6 @@ README 与 0.4 优化文档里的数字已过期（786 文件 / 1302 项 / 283 �
 
 另修一处过期陈述：`docs/STATE.md` 的 Next 里手写着「61 个文件有变异（21%）」，实际已 64（`lib/` 内）。不再复写：把 `mutated_files` 加进自动重算的数字块（现 80 个 distinct 目标文件），正文改为指向数字块，并把这个反例写进同一行。
 
-
 ## 第 129 轮：父 shell 探针的三处未断言判定
 
 `lib/execution/parent-smoke.js`（234 行 / 12 个判定）原本已有测试，但三条判定没有任何断言：
@@ -2238,7 +2204,6 @@ README 与 0.4 优化文档里的数字已过期（786 文件 / 1302 项 / 283 �
 | `!pipes.stdin \|\| !pipes.stdout` | stdin 不可写时仍去写帧，写进了空处，错误现场变成「超时」而不是「拿不住」 |
 
 三条断言补上后配三条变异，均 `caught 1` 且可归因（gate 文本即被测用例名）。`test/local/parent-smoke.test.mjs` 现 178 行 / 12 个用例。
-
 
 ## 第 130 轮：两个零变异模块，以及计数器自己的盲点
 
@@ -3025,7 +2990,6 @@ read-files 补两处真正会漏的判定：
 
 ### 变异
 
-
 7 条：负数 `seq` 放行 / 负时间放行 / 可选字符串不校验 / 文本块计数不校验 / token 总数不校验 / `toolCalls` 不校验 / bucket 元素类型不校验。
 
 ## 第 156 轮：TUI 的结论阶梯，没有任何测试 import 过
@@ -3337,7 +3301,6 @@ read-files 补两处真正会漏的判定：
 
 其中"写不进 owner 时把锁留下"这条**没进表**：它的锚点 `fs.rmdirSync(lock);` 在文件里出现两次（临界区释放与 operator 恢复各一次），而 `countAnchor` 会归一化空白，于是计数为 2、`mutation-anchors` 直接拦下。我事先用"数 12 个空格"的方式数到 1，是假象——**空白归一化让"缩进不同"不再是区分依据**。
 
-
 ## 第 178 轮：结果生命周期只被间接信任过
 
 `lib/kernel/result-lifecycle.js`（50 判定 / 223 行）此前只在 `session-cleanup-concurrency` 里被间接覆盖，三个对外承诺本身没有断言：**一个身份只能有一个活会话**、**清理先于遗忘**、**取消的调用不得进入 worker**。
@@ -3424,9 +3387,6 @@ read-files 补两处真正会漏的判定：
 第一次：两条变异的 `find` 跨了两行，被「脆弱锚点债务只许缩小」拦下（`mutation-anchor-shape`）。改成单行时我又写反了方向——`find` 写成了变异后的文本 `if (a.pre === '' && false)`，源码里当然不存在，`mutation-anchors` 报「锚点移动或变得不唯一」。
 
 判据：`find` 必须是**当前源码**里出现且只出现一次的那一行，`replace` 才是变异后的文本；这两件事在写入时最容易对调，而症状（锚点不唯一 / 焦虑不匹配）看起来又很像“代码变了”。
-
-
-
 
 ## 第 177 轮：活动面板的数字没人看着
 
@@ -4647,7 +4607,6 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 
 这比此前只看当前文件（445 行）时得到的数字完整得多：**同一个账本，读法不同，结论的覆盖面差了一个量级**。
 
-
 ## 第 234 轮：按步数量化两种工具面
 
 **为什么做**：论文《The Devil Is in the Interface》(arXiv 2608.11386) 用 11,700 条轨迹测出 CodeAct 风格比逐工具调用少 41.6% 的步数。本项目同时发布 Native 与 PTC 两面，但从未量过自己实际批了多少。
@@ -4748,3 +4707,16 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 新增 `docs/FORK-BOUNDARY.md` 把 fork 专有与通用能力分开列清；`test/local/fork-boundary.test.mjs` 双向钉住：
 未登记的模块引用接缝即红，登记了却不再引用也红。写这条测试时它当场抓出我手工统计漏掉的三个文件
 （`client/row-form.js`、`client/row-schema.js`、`components/defaults.js`），说明清单靠人是数不准的。
+
+
+## 第 243 轮：把两件「每天都在收税」的事交给命令
+
+改一个文件要连锁更新六到八个数（三本台账、预算、架构图、STATE 五项、清单五项、发布快照），
+而且**顺序有讲究**：快照复制台账，先刷快照就会把即将被修正的数字复制过去。今晚为此红了十几轮，
+其中三次是我把顺序搞错。
+
+`scripts/sync-all.mjs`（`npm run sync`）按唯一收敛的顺序跑：台账行数 → 读区间 → 架构扫描 → 架构文档 →
+发布快照，然后**只打印不写入**仍不一致的声明数字并退出非零——数字属于人，编排属于机器。
+
+`scripts/new-test.mjs`（`npm run new:test <name>`）建测试文件时同时写好 `manifest-aux.csv` 一行与
+`AUDIT-COVERAGE.md` 登记，因为这两步纯打字，今晚漏了三次；文件的 basis 文字留成占位，由作者补。

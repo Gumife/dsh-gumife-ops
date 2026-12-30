@@ -207,7 +207,9 @@
     "check:types": "node bin/check-types.mjs",
     "contracts:build": "node bin/gen-tool-contracts.mjs",
     "mutate:gates": "node scripts/mutate-gates.mjs",
-    "contracts:check": "node bin/gen-tool-contracts.mjs --check"
+    "contracts:check": "node bin/gen-tool-contracts.mjs --check",
+    "sync": "node scripts/sync-all.mjs",
+    "new:test": "node scripts/new-test.mjs"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": ">=4.1.0 <4.4.0-0",
