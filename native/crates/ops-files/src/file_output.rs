@@ -74,7 +74,13 @@ pub(super) fn bounded(
     // those same bytes. Filling to the exact edge leaves the two estimators to disagree on the
     // last character, so reserve a margin rather than spend it: the page keeps a boundary it
     // cannot miscalculate, at the cost of a kilobyte the caller never notices.
-    let mut room = budget.saturating_sub(size(&value) + ENVELOPE_MARGIN);
+    // A caller may pass the smallest legal budget (1024) while the page skeleton already costs a
+    // few hundred bytes; subtracting a flat kilobyte then leaves no room, and a page that keeps no
+    // row also keeps its offset -- the caller resumes exactly where it started and no page ever
+    // advances, while the response looks like an ordinary truncated page (2026-12-30 review).
+    // Scale the margin to the budget so a small budget still fits at least one row.
+    let margin = ENVELOPE_MARGIN.min(budget / 4);
+    let mut room = budget.saturating_sub(size(&value) + margin);
     let mut kept = Vec::new();
     let mut stopped = false;
     let mut incomplete_line = false;

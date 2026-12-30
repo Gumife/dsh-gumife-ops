@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::mpsc;
+use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};
 
 const MAX_ARGV: usize = 64;
@@ -19,6 +19,7 @@ const POLL: Duration = Duration::from_millis(5);
 
 /// One captured stream: the model-visible text, how much arrived in total, and
 /// where the overflow went when the caller asked for a spill file.
+#[derive(Clone, Default)]
 struct Captured {
     text: Vec<u8>,
     total: u64,
@@ -43,6 +44,7 @@ fn read_limited(
     mut source: impl Read,
     cap: usize,
     spill: Option<PathBuf>,
+    shared: &Arc<Mutex<Captured>>,
 ) -> Captured {
     let mut text = Vec::new();
     let mut total = 0u64;
@@ -70,6 +72,15 @@ fn read_limited(
             // The spill file is the honest copy: it keeps everything the cap dropped.
             let _ = file.write_all(&buffer[..read]);
         }
+        // Publish as we read. A grandchild can hold the write end of the pipe after the command
+        // itself exits; a reader that only speaks at EOF then reports nothing at all, and the
+        // caller is told an empty stream was not truncated (2026-12-30 review).
+        if let Ok(mut slot) = shared.lock() {
+            slot.text.clone_from(&text);
+            slot.total = total;
+            slot.truncated = truncated;
+            slot.spill.clone_from(&spill);
+        }
     }
     Captured { text, total, truncated, spill: spill.filter(|_| total > 0) }
 }
@@ -81,18 +92,16 @@ fn spawn_reader<R: Read + Send + 'static>(
     cap: usize,
     spill: Option<PathBuf>,
     sender: mpsc::Sender<(usize, Captured)>,
-) {
+) -> Arc<Mutex<Captured>> {
+    let published = Arc::new(Mutex::new(Captured::default()));
+    let shared = Arc::clone(&published);
     std::thread::spawn(move || {
         let captured = source
-            .map(|stream| read_limited(stream, cap, spill))
-            .unwrap_or(Captured {
-                text: Vec::new(),
-                total: 0,
-                truncated: false,
-                spill: None,
-            });
+            .map(|stream| read_limited(stream, cap, spill, &shared))
+            .unwrap_or_default();
         let _ = sender.send((index, captured));
     });
+    published
 }
 
 fn text_cap(request: &Request) -> usize {
@@ -189,8 +198,10 @@ pub fn run(request: &Request) -> Result<Value> {
     let stdout = child.stdout.take();
     let stderr = child.stderr.take();
     let (sender, receiver) = mpsc::channel();
-    spawn_reader(0, stdout, cap, stdout_spill.clone(), sender.clone());
-    spawn_reader(1, stderr, cap, stderr_spill.clone(), sender.clone());
+    let published = [
+        spawn_reader(0, stdout, cap, stdout_spill.clone(), sender.clone()),
+        spawn_reader(1, stderr, cap, stderr_spill.clone(), sender.clone()),
+    ];
     drop(sender);
 
     let mut timed_out = false;
@@ -210,14 +221,25 @@ pub fn run(request: &Request) -> Result<Value> {
         }
         std::thread::sleep(POLL);
     };
-    let mut streams = [
-        Captured { text: Vec::new(), total: 0, truncated: false, spill: None },
-        Captured { text: Vec::new(), total: 0, truncated: false, spill: None },
-    ];
+    let mut streams = [Captured::default(), Captured::default()];
     for _ in 0..2 {
         match receiver.recv_timeout(Duration::from_secs(5)) {
             Ok((index, captured)) => streams[index] = captured,
             Err(_) => break,
+        }
+    }
+    // A reader still parked on a pipe its grandchild holds open never sends: what it published
+    // along the way is real, so answer with that and mark the stream cut, instead of reporting an
+    // empty, untruncated stream for a command that clearly printed (2026-12-30 review).
+    for (index, slot) in published.iter().enumerate() {
+        if streams[index].total == 0
+            && streams[index].text.is_empty()
+            && let Ok(snapshot) = slot.lock()
+            && (snapshot.total > 0 || !snapshot.text.is_empty())
+        {
+            let mut partial = snapshot.clone();
+            partial.truncated = true;
+            streams[index] = partial;
         }
     }
     let duration = started.elapsed().as_millis() as u64;

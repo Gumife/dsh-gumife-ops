@@ -5,6 +5,36 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0-local.17] - 2026-12-31
+
+### Fixed
+- **The PTC restore obeys the same admission policy a loader does.** Reading the remembered set from
+  disk skipped `allowedApis`, so a session whose disclosure setting had narrowed could get its old
+  APIs back from the file; an empty selection was also written on every boundary, which could erase
+  the only copy before the restore had published, and a failed write left no trace. The restore now
+  goes through `allowedApis`, an empty selection is not written, and a failed write is logged.
+- **`selected()` applies the disclosure suppression too**, so narrowing at runtime also stops APIs
+  that were already selected instead of waiting for the next presentation rebuild.
+- **`bash` is left to the shell owner.** It was filtered against `permitted` before the branch that
+  hands it to the owner, so a read-only session asking for it was rejected wholesale and the
+  recovery path below could never run.
+- **A missing gate denies.** Two mount entry points defaulted their gate to allow-all.
+- **The download guard no longer gives up on a whole command** because it contains a trailing
+  comment, and reads `-o` out of a clustered short option (`-fsSLo out.sh`).
+- **`sync` stops at the first failed step** instead of running the rest on stale input and then
+  reporting "stopped" about a loop that did not stop.
+- **A spill removal that failed after its rename stays visible** to the later inventory.
+- **Native worker:** the smallest legal budget no longer returns an empty page that cannot advance
+  (it also claimed to have consumed a row it never delivered); `mark_head` runs after the reference
+  exists, so the branch that avoids skipping undelivered lines is reachable; the resident reader
+  publishes as it reads, so a grandchild holding the pipe no longer turns a real stream into
+  "empty, not truncated"; `serve` reads frames under a hard cap and resynchronises after one too
+  large, instead of growing the buffer until the process aborts.
+
+### Changed
+- Documentation now separates the keys that delete (`spillRetention*`) from the ones that do not
+  (`disk.retention.*`), names the native index third-party notices in `NOTICE`, dates the
+  `FORK-NOTES` era, and states the `result-cache` flag `--apply` actually requires.
 ## [0.6.0-local.16] - 2026-12-30
 
 ### Added

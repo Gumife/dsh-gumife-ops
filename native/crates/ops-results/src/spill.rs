@@ -191,7 +191,6 @@ pub fn finish(request: &Request, mut value: Value) -> Value {
     source["capturedItems"] = json!(capture.logical_items);
     source["captureComplete"] =
         json!(capture.error.is_none() && !request.read_only && !fallback_clipped);
-    mark_head(request, &mut value);
     value["nextAction"] = json!(RECOVERY);
     let mut error = capture.error;
     // Bound the initial handle before creating any persistent blob, including long root/session metadata.
@@ -225,6 +224,10 @@ pub fn finish(request: &Request, mut value: Value) -> Value {
             Err(failure) => error = Some(failure),
         }
     }
+    // After the reference is attached, not before: `mark_head` only rewinds `nextOffset` when a
+    // reference exists, so calling it earlier made that branch dead code and let a clipped inline
+    // page skip rows the reference still held (2026-12-30 review).
+    mark_head(request, &mut value);
     if value.get("reference").is_none() && error.is_none() {
         error = Some(Failure::new(
             "OUTPUT_LIMIT",

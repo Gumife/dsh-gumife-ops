@@ -1427,4 +1427,45 @@ mod tests {
         }
         std::fs::remove_dir_all(&root).ok();
     }
+
+    /// The smallest legal budget must still produce a page that advances: a page that keeps no row
+    /// also keeps its offset, so the caller resumes exactly where it started and no page ever moves.
+    /// Found 2026-12-30: the fixed envelope margin could exceed the whole budget.
+    #[test]
+    fn the_smallest_budget_returns_a_row_that_advances() {
+        let root = std::env::temp_dir()
+            .canonicalize()
+            .unwrap()
+            .join(format!("dsh-ops-small-budget-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&root).unwrap();
+        let path = root.join("page.txt");
+        let mut body = String::new();
+        for n in 1..=50 {
+            body.push_str(&format!("L{:03} {}\r\n", n, "x".repeat(60)));
+        }
+        std::fs::write(&path, &body).unwrap();
+        let sink = ops_protocol::capture::OutputSink::default();
+        let value = inspect_args(
+            InspectArgs {
+                path: path.to_string_lossy().into_owned(),
+                offset: 0,
+                limit: 50,
+                encoding: utf8(),
+                view: "text".into(),
+            },
+            1_024,
+            false,
+            Some((&sink, false)),
+        )
+        .unwrap();
+        let offset = value["offset"].as_u64().unwrap_or(0);
+        let rows = value["items"].as_array().map(|a| a.len()).unwrap_or(0)
+            + value["text"].as_str().map(|t| t.lines().count()).unwrap_or(0);
+        assert!(rows >= 1, "the smallest budget returned no row at all: {value}");
+        assert!(
+            value["nextOffset"].as_u64().is_some_and(|next| next > offset),
+            "nextOffset must advance past {offset}: {value}",
+        );
+        std::fs::remove_dir_all(&root).ok();
+    }
 }

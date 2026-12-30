@@ -98,8 +98,17 @@ for (const target of targets) {
     }
     const prefix = name + '.old-'
     const backups = fs.readdirSync(directory).filter((entry) => entry.startsWith(prefix)).sort()
-    for (const entry of backups.slice(0, Math.max(0, backups.length - 2)))
-        fs.rmSync(path.join(directory, entry), { force: true })
+    for (const entry of backups.slice(0, Math.max(0, backups.length - 2))) {
+        // A backup can be the very file a running host was started from: it was renamed after the
+        // process opened it, so the name is gone but the handle is not. Refusing to stage because a
+        // leftover cannot be removed would leave the destination missing (2026-12-31).
+        try {
+            fs.rmSync(path.join(directory, entry), { force: true })
+        }
+        catch {
+            console.warn('native-runtime: kept ' + entry + ' (in use by a running process)')
+        }
+    }
     fs.copyFileSync(source,destination)
     if (!target.startsWith('win32-')) fs.chmodSync(destination,0o755)
     // A receipt carries hand-written provenance the build cannot derive (upstream origin, toolchain,

@@ -105,6 +105,45 @@ impl Answer {
     }
 }
 
+/// Read one newline-terminated frame with a hard cap.
+///
+/// `one_shot` already bounds its read; this loop did not, so a client that wrote a huge frame
+/// without a newline grew the buffer until the process aborted -- memory the caller controls, in a
+/// process that must stay up (2026-12-30 review). On overflow the rest of the line is consumed so
+/// the next frame still starts at a frame boundary, and the caller answers FRAME_TOO_LARGE.
+fn read_frame(reader: &mut impl BufRead, limit: usize) -> std::io::Result<Option<Vec<u8>>> {
+    let mut line = Vec::new();
+    let read = reader
+        .by_ref()
+        .take(limit as u64 + 1)
+        .read_until(b'\n', &mut line)?;
+    if read == 0 {
+        return Ok(None);
+    }
+    if line.len() > limit {
+        loop {
+            let available = match reader.fill_buf() {
+                Ok(buffer) => buffer,
+                Err(_) => break,
+            };
+            if available.is_empty() {
+                break;
+            }
+            match available.iter().position(|byte| *byte == b'\n') {
+                Some(position) => {
+                    reader.consume(position + 1);
+                    break;
+                }
+                None => {
+                    let length = available.len();
+                    reader.consume(length);
+                }
+            }
+        }
+    }
+    Ok(Some(line))
+}
+
 /// Resident mode: one request per line, one answer per line. A frame that fails,
 /// times out or is malformed ends that frame -- never the stream, unless the
 /// deadline fired, in which case the process exits nonzero and the client rebuilds it.
@@ -112,12 +151,11 @@ fn serve() {
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
     loop {
-        let mut line = Vec::new();
-        match reader.read_until(b'\n', &mut line) {
-            Ok(0) => break,
-            Ok(_) => {}
+        let line = match read_frame(&mut reader, frame::MAX_FRAME_BYTES) {
+            Ok(Some(line)) => line,
+            Ok(None) => break,
             Err(_) => break,
-        }
+        };
         let body = frame::strip(&line);
         if frame::is_blank(body) {
             continue;
