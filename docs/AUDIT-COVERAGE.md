@@ -4720,3 +4720,6 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 
 `scripts/new-test.mjs`（`npm run new:test <name>`）建测试文件时同时写好 `manifest-aux.csv` 一行与
 `AUDIT-COVERAGE.md` 登记，因为这两步纯打字，今晚漏了三次；文件的 basis 文字留成占位，由作者补。
+
+## 用例登记（scripts/new-test.mjs）
+- test/local/docs-sections.test.mjs

@@ -89,6 +89,17 @@ for (const target of targets) {
     if (!fs.existsSync(source)) throw Error(`Missing target build: ${source}. Build it on that target with npm run build:ptc, or pass --input <dir> laid out as <input>/<platform>-<arch>/${name}.`)
     if (!fs.statSync(source).isFile()) throw Error(`Target build is not a regular file: ${source}`)
     fs.mkdirSync(directory,{recursive:true})
+    // A worker overwritten in place has no rollback; a backup per stage has no bound. Keep the last
+    // two: enough to step back one build, and the directory stops growing (2026-12-30: eleven
+    // leftovers, 47 MB).
+    if (fs.existsSync(destination)) {
+        const stamp = new Date().toISOString().replace(/[-:]/gu,'').replace(/\..*/u,'')
+        fs.renameSync(destination, destination + '.old-' + stamp)
+    }
+    const prefix = name + '.old-'
+    const backups = fs.readdirSync(directory).filter((entry) => entry.startsWith(prefix)).sort()
+    for (const entry of backups.slice(0, Math.max(0, backups.length - 2)))
+        fs.rmSync(path.join(directory, entry), { force: true })
     fs.copyFileSync(source,destination)
     if (!target.startsWith('win32-')) fs.chmodSync(destination,0o755)
     // A receipt carries hand-written provenance the build cannot derive (upstream origin, toolchain,
