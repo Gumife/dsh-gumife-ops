@@ -104,6 +104,19 @@ As of: 2026-12-27T20:20
 - 已判结构性不可测：`publication/ptc.js`、`discovery/controller.js`（判据在 `docs/VERIFICATION-INVENTORY.md`）。
 - 0.4 运行时：套件已在 0.4.0-rc.1 全绿（1402 项）；面板 remote 未验，需人眼看 UI。
 
+## 待修清单（记录未修，非通过）
+
+这几条由 2026-12-30 的只读评审发现。**本机没有 MSVC 的 `link.exe`，`cargo check` 编译不了**，所以既没改也没验证——它们不是「已修」，是「知道在哪、等有工具链时再做」。
+
+| 位置 | 问题 | 证据 |
+| --- | --- | --- |
+| `native/src/bash.rs:217` | 孙进程继承管道时读者线程等不到 EOF，5 秒后整条流被丢弃，却报 `stdout:""`、`bytesTotal:0`、`truncated:false` | 只读推断；现有测试只覆盖超时与 spill |
+| `native/crates/ops-files/src/file_output.rs:77` | `budget ≤ ~1212` 时 `room` 归零：返回 0 条、`consumed=0`、`nextOffset` 等于请求的 offset，分页方永远推进不了，且看起来像正常截断页 | 算术确定（`ENVELOPE_MARGIN` 1024 + 骨架 ~188） |
+| `native/src/main.rs:116` | `serve` 用 `read_until` 读行、2 MiB 上限在读完之后才判；`one_shot` 已用 `take(...)` 限流，两种模式不一致 | 只读推断 |
+| `native/crates/ops-results/src/spill.rs:194` | `mark_head` 在插入 `reference`（`:219`）之前调用，`paged` 恒为 false，跳过行的回退分支永不执行；内联页被裁剪时调用方按 `nextOffset` 续读会跳过未交付的行 | 结构确定（字段顺序可证） |
+
+重开条件：能编译 native 的环境（VS Build Tools 的 `link.exe`）。届时应先补一条 `maxBytes` 取最小合法值时的分页推进用例，和一条孙进程持管道时的部分输出用例。
+
 ## 实测数字
 
 下面是门禁与变异器的**输出**，不是质量结论。`test/local/state-numbers.test.mjs` 每次重算并逐项比对：
