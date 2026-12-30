@@ -120,7 +120,7 @@ execution/spill.js,122,read,directory closed file by file
 execution/transport.js,31,read,directory closed file by file
 execution/wsl-paths.js,71,read,directory closed file by file
 execution/wsl-worker.js,143,read,directory closed file by file
-index.js,151,read,read all 151 lines: merged resolution before any mount, ConfigError notice, host floor, per-feature mount, hot delivery-gate adoption
+index.js,151,read,read all 151 lines: merged resolution before any mount, ConfigError notice, host floor, per-feature mount, retired-section cleanup
 integration/admission-ledger.js,141,read,directory closed file by file
 integration/diagnostics.js,205,read,directory closed file by file
 integration/index.js,66,read,directory closed file by file

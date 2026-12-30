@@ -10,7 +10,7 @@ import { join } from 'node:path';
 const LIB = `${WS_REPO}/lib`;
 const OUT = `${WS_OPS}/manifest.csv`;
 
-const CLOSED = ['execution','cli','adapter','presets','consumer','panel','discovery','integration','shells','settings','projections','client','components','tui','delivery-gate','disk'];
+const CLOSED = ['execution','cli','adapter','presets','consumer','panel','discovery','integration','shells','settings','projections','client','components','tui','disk'];
 
 const EXCEPTIONS = {
   'publication/deferred.js': ['read', 'read all 73 lines: required-accessor teardown probe, frame-prefixed note within the 120-char clip'],
@@ -117,7 +117,7 @@ const EXCEPTIONS = {
   'ptc/shell-file-work.js': ['read', 'read all 93 lines'],
   'ptc/quote-check.js': ['read', 'read all 256 lines: span extraction, bare-name exemption, per-segment comparison, post-execute block'],
   'official-tool-hiding.js': ['read', 'read all 311 lines: readiness/maskable plans, surface snapshot guard, guard waterfall, assemble verification, collapse handling'],
-  'index.js': ['read', 'read all 177 lines: merged resolution before any mount, ConfigError notice, host floor, per-feature mount, hot delivery-gate adoption'],
+  'index.js': ['read', 'read all 177 lines: merged resolution before any mount, ConfigError notice, host floor, per-feature mount, hot-row adoption'],
   'config-updates.js': ['read', 'read all 244 lines: three version steps, deferred editor.edit from the authoritative current, never EntryTree.write'],
   'config.js': ['read', 'read all 337 lines: no-echo describe, legacy keys validated then dropped, download-guard template rules, resultCache limits'],
   'permissions.js': ['read', 'read all 41 lines: permissionError wording and native-denial normalization'],

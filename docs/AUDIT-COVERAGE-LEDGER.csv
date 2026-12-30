@@ -55,7 +55,6 @@ client/styles.js,94,read,directory closed file by file
 compat/alias.js,19,read,all 19 lines: the 0.4.0 rename table
 components/background/index.js,12,read,directory closed file by file
 components/defaults.js,14,read,directory closed file by file
-components/delivery-gate/index.js,377,read,directory closed file by file
 components/discovery/index.js,12,read,directory closed file by file
 components/download-guard/index.js,45,read,directory closed file by file
 components/file/index.js,26,read,directory closed file by file
@@ -80,11 +79,6 @@ consumer/registry.js,81,read,directory closed file by file
 consumer/replacements.js,38,read,directory closed file by file
 consumer/types.js,1,read,directory closed file by file
 credential-policy.js,287,read,read all 287 lines: suffixes, names, canonical cache fingerprint, memoized roots, refusal, names, canonical cache fingerprint, memoized roots, refusal
-delivery-gate/child-env.js,77,read,directory closed file by file
-delivery-gate/config.js,109,read,directory closed file by file
-delivery-gate/gate.js,669,read,directory closed file by file
-delivery-gate/live.js,148,read,directory closed file by file
-delivery-gate/verdict-log.js,158,read,directory closed file by file
 discovery/candidates.js,15,read,directory closed file by file
 discovery/catalog.js,23,read,directory closed file by file
 discovery/config.js,52,read,directory closed file by file
@@ -236,7 +230,6 @@ session-temp.js,62,read,read all 62 lines: session-derived dirs, write fence bes
 settings/companion.js,169,read,directory closed file by file
 settings/config-guard.js,107,read,directory closed file by file
 settings/file-config.js,11,read,directory closed file by file
-settings/hot-row.js,67,read,directory closed file by file
 settings/legacy.js,62,read,directory closed file by file
 settings/merged.js,363,read,directory closed file by file
 settings/preset-schema.js,20,read,directory closed file by file
