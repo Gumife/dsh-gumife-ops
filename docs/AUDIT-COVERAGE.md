@@ -4704,3 +4704,17 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 
 **没做的**：没有把门改成「只记录不注入」或「交付时拦一次」。前者保留一个每小时都可能说谎的判据；后者要先验证宿主
 是否存在交付动作钩子。两件都要再造一套机制，而它们要解决的问题（回合末自动发现验收失败）已由收尾前的 `verify.ps1` 覆盖。
+
+## 第 239 轮：两条只加断言、不改行为的防线
+
+**背景**：删掉交付门时，同一份清单散在 `merged.js`、`merged.d.ts`、`components/defaults.js`、
+`defaults.d.ts`、`index.js`、`client.js` 六处，每处都要手改；而 `docs/coverage/` 那份「可回滚快照」
+还列着 8 个已删文件，**没有任何门禁比较它和台账**——是我手工 grep 才发现的。两件事的共同点是：
+东西已经不对了，所有门都是绿的。
+
+**加的两条**：`test/local/coverage-snapshot.test.mjs` 断言快照的每一行都指向存在的文件且行数与当前一致
+（快照允许比台账旧，但不允许是错的）；`test/local/declared-lists.test.mjs` 断言 `FEATURES` 与
+`COMPONENTS` 各自等于其 `.d.ts` 里的字面量元组，含顺序。
+
+**没做**：没有把清单收敛到单一来源、没有改 `build-manifest` 覆盖人工文案的行为。两件都能根治，
+但都要动生成语义；先让「漏改一处」和「快照过期」立刻变红，比现在重写生成器便宜。
