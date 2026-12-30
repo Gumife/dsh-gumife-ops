@@ -42,7 +42,10 @@ const row = ({ systemPrompt, inject, thrown = null } = {}) => {
 const mount = (ctx) => {
     const records = [];
     apply(ctx, { enabled: true }, { probe: usable, record: (fields) => records.push(fields) });
-    return records;
+    // Every case below asserts on what went wrong while mounting, so the mount record is
+    // filtered out here and pinned by its own test: it has to exist, and it must not mask a
+    // failure record that went missing.
+    return records.filter((fields) => fields.reason !== 'mounted');
 };
 
 test('the section lands on the injected scope, not on the row context', () => {
@@ -104,5 +107,14 @@ test('an inject that throws falls back instead of unmounting the row', () => {
     const records = mount(ctx);
     assert.deepEqual(records, []);
     assert.equal(ctx.seen.section?.name, 'delivery-gate');
+    clearLiveGate(liveGate());
+});
+
+test('mounting records that the gate is armed, once', () => {
+    // The one fact that separates "the gate declined" from "apply() never ran": an empty
+    // ledger had no way to tell them apart, which is how a whole day went into guessing.
+    const records = [];
+    apply(row(), { enabled: true }, { probe: usable, record: (fields) => records.push(fields) });
+    assert.deepEqual(records.filter((fields) => fields.reason === 'mounted'), [{ verdict: 'skipped', reason: 'mounted' }]);
     clearLiveGate(liveGate());
 });
