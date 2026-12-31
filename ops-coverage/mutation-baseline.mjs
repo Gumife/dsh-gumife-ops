@@ -8,8 +8,10 @@
  * can fail is the exact risk `docs/VERIFICATION-INVENTORY.md` exists to name.
  *
  * `SCOPES` is a hand-written list and nothing enumerates top-level directories, so this comment used
- * to promise more than the code does: adding a directory -- or leaving dense files in one of the
- * directories below -- creates an unguarded area that no gate mentions. What is actually enforced is
+ * to promise more than the code does: adding a directory creates an unguarded area that no gate
+ * mentions. Files inside the four scopes are covered -- the ratchet names every dense one, and the
+ * inventory test makes each recorded file say why it has no mutant -- so the gap is the directory
+ * itself, not the files already under it. What is actually enforced is
  * narrower: a scope named in `SCOPES` must exist on disk and must match the recorded thresholds.
  * Measured 2026-12-31 with this file's own counter: `test/` has 366 `.mjs` files, 13 of them past the
  * 50-marker line, and none of them is in this ledger (2026-12-31 review).
