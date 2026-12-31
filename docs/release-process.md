@@ -50,7 +50,17 @@ gh workflow run publish.yml --repo Gumife/dsh-gumife-ops -f dry_run=false   # �
 ## npm 渠道的两个事实
 
 - token 是仓库 secret `NPM_TOKEN`，granular、**30 天轮换**（当前这枚 2027-01-30 到期）。过期的表现是 401/403，不是静默成功。
-- 账号开着**暂存发布**：`npm publish` 先落 staging，registry 上出现占位版本 `0.0.0-stage`（描述写着 "Temporary package placeholder for staged publishing"），需在 npmjs.com 的 **Staged Packages** 点 Approve 才生效。**CI 发版同样如此**，即最后一步仍是一次人工点击。批准后占位版本 `0.0.0-stage` 仍留在 `versions` 里（`npm i <pkg>@0.0.0-stage` 可解析到它），要清掉得 `npm unpublish`。
+- 账号开着**暂存发布**：`npm publish` 先落 staging，registry 上出现占位版本 `0.0.0-stage`（描述写着 "Temporary package placeholder for staged publishing"），需在 npmjs.com 的 **Staged Packages** 点 Approve 才生效。**CI 发版同样如此**，即最后一步仍是一次人工点击。批准后占位版本 `0.0.0-stage` 仍留在 `versions` 里（`npm i <pkg>@0.0.0-stage` 可解析到它）。
+
+**它删不掉，别再试（2026-12-31 实测三次，每次都换了一种凭据）：**
+
+1. 账号的 2FA 是 `auth-and-writes`（`npm profile get` 可读），写入类操作要一次性验证码；
+2. `npm login --auth-type=web` 发出来的是**免 2FA 的 granular token**（登录时 npm 自己会警告一句），而 npm 禁止这类 token 执行 unpublish：`403 … may not perform this action`；
+3. 带 `--otp=<真实验证码>` 一样被拒：`403 … Two-factor authentication or granular access token with bypass 2fa enabled is required`。
+
+官方文档里**单版本删除只有命令行一条路**，网页端只能删整包（`docs.npmjs.com/unpublishing-packages-from-the-registry`），所以没有旁的入口。
+
+**结论：留着。** 没有任何 dist-tag 指向它，`npm i dsh-gumife-ops` 仍解析到最新真实版本；只有显式写 `@0.0.0-stage` 才会碰到它，而它里面没有代码。
 
 ## 发完之后：两个 `latest` 要手工挪
 
