@@ -77,7 +77,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
     const covered = removed.filter((file) => mutantFiles.has(file));
     const dropped = removed.filter((file) => !mutantFiles.has(file));
     const grown = Object.keys(next.files).filter((file) => file in currentFiles && next.files[file] > currentFiles[file]);
-    console.log('naked files', Object.keys(next.files).length, '| new', added.length, '| covered since', covered.length, '| dropped', dropped.length, '| grown', grown.length);
+    const shrank = Object.keys(next.files).filter((file) => file in currentFiles && next.files[file] < currentFiles[file]);
+    console.log('naked files', Object.keys(next.files).length, '| new', added.length, '| covered since', covered.length, '| dropped', dropped.length, '| grown', grown.length, '| shrank', shrank.length);
     for (const file of added) console.log('  new     ', file, next.files[file]);
     for (const file of covered) console.log('  covered ', file);
     for (const file of dropped) {
@@ -91,9 +92,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
     for (const file of grown) console.log('  grown   ', file, currentFiles[file], '->', next.files[file]);
     // A file that shrank leaves its recorded number above the tree, which quietly widens the tripwire
     // by the difference; nothing else reports it (2026-12-31 review).
-    for (const file of Object.keys(next.files))
-        if (file in currentFiles && next.files[file] < currentFiles[file])
-            console.log('  shrank  ', file, currentFiles[file], '->', next.files[file], '(lower it by hand)');
+    for (const file of shrank)
+        console.log('  shrank  ', file, currentFiles[file], '->', next.files[file], '(lower it by hand)');
     if (process.argv.includes('--write')) {
         // One `--write` rewrote all ten numbers: it absorbed unaudited growth into the baseline and
         // silently reverted every hand decision (the recorded 312 for ptc.js, the corrected 1159
