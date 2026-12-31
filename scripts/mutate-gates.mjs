@@ -62,12 +62,19 @@ const testHomePath = () => {
             const full = path.join(tmpdir(), entry)
             const pid = Number(entry.slice(HOME_PREFIX.length).split('-')[0])
             const named = Number.isInteger(pid) && pid > 0
-            const owner = named ? stillRunning(pid) : false
+            // An un-named directory proves nothing about who owns it, so it is not 'dead': the age rule
+            // below decides. Treating it as dead deleted every old directory immediately and made that
+            // rule dead code (2026-12-31 review).
+            const owner = named ? stillRunning(pid) : true
             try {
                 // The age rule is for directories from before the pid was in the name: applying it to a
                 // named one deletes the home of a run that has simply been going for a day, and its
                 // gate children then fail against a directory that no longer exists (2026-12-31 review).
-                if (!owner || (!named && Date.now() - statSync(full).mtimeMs > 86_400_000))
+                const age = Date.now() - statSync(full).mtimeMs
+                // A named directory whose pid was recycled by an unrelated process never looks dead; the
+                // cap keeps that from meaning 'forever'. Fourteen days is well past the longest honest
+                // run (473 mutations at up to 600s is about three).
+                if (!owner || age > (named ? 14 * 86_400_000 : 86_400_000))
                     removeHome(full)
             }
             catch {
