@@ -36,8 +36,10 @@ const stillRunning = (pid) => {
         process.kill(pid, 0);
         return true;
     }
-    catch {
-        return false;
+    catch (error) {
+        // EPERM means a live process we may not signal -- another account, or an elevated one. Only
+        // ESRCH means the owner is gone (2026-12-31 review).
+        return error?.code !== 'ESRCH';
     }
 };
 const removeHome = (directory) => {
@@ -59,9 +61,13 @@ const testHomePath = () => {
                 continue
             const full = path.join(tmpdir(), entry)
             const pid = Number(entry.slice(HOME_PREFIX.length).split('-')[0])
-            const owner = Number.isInteger(pid) && pid > 0 ? stillRunning(pid) : true
+            const named = Number.isInteger(pid) && pid > 0
+            const owner = named ? stillRunning(pid) : false
             try {
-                if (!owner || Date.now() - statSync(full).mtimeMs > 86_400_000)
+                // The age rule is for directories from before the pid was in the name: applying it to a
+                // named one deletes the home of a run that has simply been going for a day, and its
+                // gate children then fail against a directory that no longer exists (2026-12-31 review).
+                if (!owner || (!named && Date.now() - statSync(full).mtimeMs > 86_400_000))
                     removeHome(full)
             }
             catch {
