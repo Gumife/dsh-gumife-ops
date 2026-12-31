@@ -37,8 +37,11 @@ test('two different failures name both, and point at the archive first', () => {
 });
 
 test('one failure is not doubled in the message', () => {
+    // Two results with the same complaint, as two objects: the production shape when the retry fails
+    // the same way.
     const plain = failed('tar: Failed to open');
-    const verdict = classifyTarFailure(plain, plain);
+    const retry = failed('tar: Failed to open');
+    const verdict = classifyTarFailure(plain, retry);
     assert.equal(verdict.problem.match(/Failed to open/gu)?.length, 1);
     assert.match(verdict.next, /cannot read this archive/u);
 });

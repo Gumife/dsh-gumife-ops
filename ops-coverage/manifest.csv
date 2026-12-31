@@ -282,4 +282,4 @@ tui/attention.js,57,read,directory closed file by file
 tui/panel.js,145,read,directory closed file by file
 tui/result.js,58,read,directory closed file by file
 workspace-preparation.js,185,read,read all 185 lines: reparse refusal, PSModulePath scrub, failure classification
-release/tar-listing.js,45,read,1-45
+release/tar-listing.js,48,read,1-45
