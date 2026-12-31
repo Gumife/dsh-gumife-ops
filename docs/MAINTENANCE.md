@@ -111,6 +111,16 @@ bash scripts/build-native-worker.sh install
 
 它自带回执校验：新二进制与 `provenance.json` 记的 sha256 不一致时**回滚并报错**，不会留下「源码与二进制各说各话」的状态。
 
+**实测成本**（2026-12-31，本机）：全量 `cargo build --release` **33.1 秒**；`bash scripts/build-native-worker.sh test --all` **5.2 秒**，跑 8 个 core 用例 + 1 个 worker 用例。所以「改了 Rust 就得等很久」不成立，改完就该立刻编一次、跑一次测试。
+
+**`install` 不一定需要先停 worker。** 本次 worker 未被常驻进程占用时直接 `install` 成功；§5 那条「先 `Stop-Process`」是针对 exe 被映像锁住、`copy` 报 `EBUSY` 的情况——报错再停，不要无条件杀进程（那是正在跑的实例）。
+
+**本机 `install` 与「发布」是两件事，不要混为一谈：**
+
+- `install` 只改本机的 `runtime/win32-x64/`，让**本机**重启宿主后加载新 worker；
+- 发布时 `publish.yml` 在 runner 上**重新编译**一份，字节与本机那份**不必相同**——两边各自与自己的收据自洽即可，不要拿本机的 sha 去比对归档里的；
+- 但**只要 worker 字节变了，就必须发新版本号**：同一个版本号在 GitHub/npm 上是旧字节、本机是新字节，是最难查的那种不一致（`.19` 发的是 `34269f6b…`，`.20` 换成 `6d424ac5…` 并因此升版本）。
+
 本机的 Windows SDK 是分裂的——`um` 在 `10.0.26100.0`、`ucrt` 在 `10.0.22621.0`（都在 `E:\VS\sdk-libs`），vcvars 只认出其中一半，直接编译会在链接阶段报 `LNK1181: cannot open input file 'kernel32.lib'`。先拼环境：
 
 ```powershell
