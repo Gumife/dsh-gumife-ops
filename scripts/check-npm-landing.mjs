@@ -1,5 +1,5 @@
 /**
- * Does each version the GitHub releases announce exist on the npm registry?
+ * Is the newest GitHub release on the npm registry?
  *
  * `npm publish` returns success once the registry accepts the upload. This account has staged
  * publishing on, so the version stays private until a maintainer approves it with 2FA; a green
@@ -7,12 +7,12 @@
  * printed success for 0.6.0-local.20 at 09:03:43Z, and the registry's time field shows the
  * version appeared at 09:07:52Z.
  *
- * This script is the check the scheduled npm-landing workflow runs. It compares non-draft releases
- * from the last WINDOW_DAYS with the registry's version list, opens an issue when a version is
- * still missing after GRACE_HOURS, and closes that issue once the version appears. Closing an
- * issue by hand marks a version as never going to npm and silences the alert for it. Run it with
- * --dry-run to print without writing. The pure functions are exported so tests drive every branch
- * without the network.
+ * The check looks at the newest non-draft release only: earlier releases predate the npm channel
+ * in places and were never meant to be on npm, so a wider window reports them as missing. A
+ * newest version missing past GRACE_HOURS opens (or reuses) an issue, and an issue for a version
+ * that appears is closed. Closing an issue by hand marks a version as never going to npm and
+ * silences the alert for it. Run with --dry-run to print without writing. The pure functions are
+ * exported so tests drive every branch without the network.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -21,18 +21,17 @@ import { fileURLToPath } from 'node:url';
 import { repositoryOf } from './published-checks.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const WINDOW_DAYS = 30;
 export const GRACE_HOURS = 12;
 export const ISSUE_PREFIX = 'npm landing: ';
 
-/** Non-draft releases from the window, newest first, as { tag, version, publishedAt }. */
-export function releasedVersions(releases, now, windowDays = WINDOW_DAYS) {
-    const cutoff = now.getTime() - windowDays * 24 * 60 * 60 * 1000;
-    return (releases ?? [])
+/** The newest non-draft release whose tag is a version, or null when there is none. */
+export function latestRelease(releases) {
+    const candidates = (releases ?? [])
         .filter((r) => r && !r.draft && typeof r.tag_name === 'string' && r.tag_name.startsWith('v'))
         .map((r) => ({ tag: r.tag_name, version: r.tag_name.slice(1), publishedAt: new Date(r.published_at ?? r.created_at ?? 0) }))
-        .filter((r) => !Number.isNaN(r.publishedAt.getTime()) && r.publishedAt.getTime() >= cutoff)
+        .filter((r) => !Number.isNaN(r.publishedAt.getTime()))
         .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
+    return candidates[0] ?? null;
 }
 
 /** 'landed' when the registry lists the version, 'overdue' once the grace period is over. */
@@ -85,54 +84,46 @@ async function main() {
     const api = 'https://api.github.com/repos/' + repo;
 
     const releases = await call(api + '/releases?per_page=100', token);
-    const listed = releasedVersions(releases, now);
+    const release = latestRelease(releases);
+    if (release === null) { console.log('check-npm-landing: no non-draft release'); return; }
     const registry = await call('https://registry.npmjs.org/' + encodeURIComponent(pkg.name), '');
     const versions = Object.keys(registry.versions ?? {});
 
     const issues = (await call(api + '/issues?state=all&per_page=100', token)).filter((i) => !i.pull_request);
-    const byTitle = new Map(issues.map((i) => [i.title, i]));
+    const existing = issues.find((i) => i.title === issueTitle(release.version));
+    const verdict = landingVerdict(release, versions, now);
 
-    let overdue = 0;
-    for (const release of listed) {
-        const verdict = landingVerdict(release, versions, now);
-        const title = issueTitle(release.version);
-        const existing = byTitle.get(title);
-        if (verdict === 'landed') {
-            console.log('  ok       ' + release.tag + ' is listed on npm');
-            if (existing && existing.state === 'open') {
-                if (dryRun) console.log('           would close issue #' + existing.number);
-                else {
-                    await call(api + '/issues/' + existing.number + '/comments', token, { method: 'POST', body: { body: release.tag + ' is now listed on the npm registry: https://www.npmjs.com/package/' + pkg.name } });
-                    await call(api + '/issues/' + existing.number, token, { method: 'PATCH', body: { state: 'closed' } });
-                    console.log('           closed issue #' + existing.number);
-                }
+    if (verdict === 'landed') {
+        console.log('  ok       ' + release.tag + ' is listed on npm');
+        if (existing && existing.state === 'open') {
+            if (dryRun) console.log('           would close issue #' + existing.number);
+            else {
+                await call(api + '/issues/' + existing.number + '/comments', token, { method: 'POST', body: { body: release.tag + ' is now listed on the npm registry: https://www.npmjs.com/package/' + pkg.name } });
+                await call(api + '/issues/' + existing.number, token, { method: 'PATCH', body: { state: 'closed' } });
+                console.log('           closed issue #' + existing.number);
             }
-            continue;
         }
-        if (verdict === 'grace') {
-            console.log('  wait     ' + release.tag + ' is not listed yet (within the ' + GRACE_HOURS + 'h grace period)');
-            continue;
-        }
-        if (existing && existing.state === 'closed') {
-            console.log('  ack      ' + release.tag + ' is not listed; issue #' + existing.number + ' was closed, leaving it alone');
-            continue;
-        }
-        overdue += 1;
-        console.log('  overdue  ' + release.tag + ' is not listed on npm');
-        if (existing) {
-            console.log('           issue #' + existing.number + ' is already open');
-        } else if (dryRun) {
-            console.log('           would open an issue: ' + title);
-        } else {
-            const created = await call(api + '/issues', token, { method: 'POST', body: { title, body: issueBody(release, pkg.name, repo) } });
-            console.log('           opened issue #' + created.number);
-        }
+        return;
     }
-    if (overdue > 0) {
-        console.error('check-npm-landing: ' + overdue + ' release(s) are not on npm; approve the staged publish, or close the issue to mark one as never published');
-        process.exit(1);
+    if (verdict === 'grace') {
+        console.log('  wait     ' + release.tag + ' is not listed yet (within the ' + GRACE_HOURS + 'h grace period)');
+        return;
     }
-    console.log('check-npm-landing: every release in the window is on npm');
+    if (existing && existing.state === 'closed') {
+        console.log('  ack      ' + release.tag + ' is not listed; issue #' + existing.number + ' was closed, leaving it alone');
+        return;
+    }
+    console.log('  overdue  ' + release.tag + ' is not listed on npm');
+    if (existing) {
+        console.log('           issue #' + existing.number + ' is already open');
+    } else if (dryRun) {
+        console.log('           would open an issue: ' + issueTitle(release.version));
+    } else {
+        const created = await call(api + '/issues', token, { method: 'POST', body: { title: issueTitle(release.version), body: issueBody(release, pkg.name, repo) } });
+        console.log('           opened issue #' + created.number);
+    }
+    console.error('check-npm-landing: ' + release.tag + ' is not on npm; approve the staged publish, or close the issue to mark it as never published');
+    process.exit(1);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

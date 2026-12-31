@@ -4746,7 +4746,7 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 
 ## 第 244 轮：把 npm 上线检查写进流程
 
-`publish.yml` 在 `npm publish` 之后立刻查一次 registry 并把结果写进 run summary；新增 `.github/workflows/npm-landing.yml` 每天 03:17 UTC（也可手动触发）对比最近 30 天 release 与 npm 的 `versions`：超过 12 小时仍未上线就开 issue，上线后自动关闭对应 issue。纯判据在 `scripts/check-npm-landing.mjs`，配套 5 条测试与两条变异（草稿 release 未过滤、宽限边界多等一次）。
+`publish.yml` 在 `npm publish` 之后立刻查一次 registry 并把结果写进 run summary；新增 `.github/workflows/npm-landing.yml` 每天 03:17 UTC（也可手动触发）只看最新的未草稿 release，与 npm 的 `versions` 对比：超过 12 小时仍在 registry 找不到就开 issue，上线后自动关闭对应 issue。第一版按「最近 30 天」扫描，手动试跑时把 11 个早期从未上 npm 的版本全开了误报 issue，已删除并把范围收窄为最新 release。纯判据在 `scripts/check-npm-landing.mjs`，配套 6 条测试与两条变异（草稿 release 未过滤、宽限边界多等一次）。
 
-- `scripts/check-npm-landing.mjs`（140 行，read）
-- `test/local/npm-landing.test.mjs`（46 行，read）
+- `scripts/check-npm-landing.mjs`（131 行，read）
+- `test/local/npm-landing.test.mjs`（49 行，read）

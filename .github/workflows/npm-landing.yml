@@ -5,7 +5,7 @@ name: npm landing check
 # not proof that the version is installable. This check runs on a schedule so the comparison does
 # not depend on anyone remembering to make it.
 #
-# A missing version opens one issue per release after the grace period. Closing that issue by hand
+# A missing newest version opens one issue after the grace period. Closing that issue by hand
 # marks the version as never going to npm, and the check leaves it alone afterwards. When a version
 # appears, its open issue is commented on and closed. Run node scripts/check-npm-landing.mjs --dry-run
 # to look without writing.

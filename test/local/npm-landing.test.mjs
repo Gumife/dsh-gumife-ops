@@ -1,10 +1,10 @@
 /**
- * The npm landing check decides which releases are on the registry and when a missing one is due
- * an alert. These tests pin the pure decisions; the network side is the scheduled workflow.
+ * The npm landing check decides whether the newest release is on the registry and when a missing
+ * one is due an alert. These tests pin the pure decisions; the network side is the workflow.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GRACE_HOURS, issueBody, issueTitle, landingVerdict, releasedVersions } from '../../scripts/check-npm-landing.mjs';
+import { GRACE_HOURS, issueBody, issueTitle, landingVerdict, latestRelease } from '../../scripts/check-npm-landing.mjs';
 
 const NOW = new Date('2027-01-01T00:00:00Z');
 const release = (version, hoursAgo) => ({
@@ -13,15 +13,18 @@ const release = (version, hoursAgo) => ({
     publishedAt: new Date(NOW.getTime() - hoursAgo * 3600 * 1000),
 });
 
-test('releasedVersions keeps non-draft v-tags inside the window, newest first', () => {
+test('latestRelease picks the newest non-draft v-tag and ignores drafts and other tags', () => {
     const releases = [
         { tag_name: 'v0.6.0-local.20', draft: false, published_at: '2026-12-31T09:00:00Z' },
         { tag_name: 'v0.6.0-local.19', draft: false, published_at: '2026-12-31T08:00:00Z' },
         { tag_name: 'v0.6.0-local.21', draft: true, published_at: '2026-12-31T10:00:00Z' },
-        { tag_name: 'v0.5.0', draft: false, published_at: '2026-11-01T00:00:00Z' },
-        { tag_name: 'nightly', draft: false, published_at: '2026-12-31T09:00:00Z' },
+        { tag_name: 'nightly', draft: false, published_at: '2026-12-31T11:00:00Z' },
     ];
-    assert.deepEqual(releasedVersions(releases, NOW).map((r) => r.version), ['0.6.0-local.20', '0.6.0-local.19']);
+    assert.equal(latestRelease(releases)?.version, '0.6.0-local.20');
+});
+
+test('latestRelease returns null when there is no released v-tag', () => {
+    assert.equal(latestRelease([{ tag_name: 'v1.0.0', draft: true, published_at: '2026-12-31T09:00:00Z' }]), null);
 });
 
 test('landingVerdict says landed when the registry lists the version', () => {
