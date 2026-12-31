@@ -125,6 +125,8 @@ As of: 2026-12-27T20:20
 
 **pre-commit 的四个 `node --test` 门读工作树、不读暂存区**：把改动只留在 index、用 `git show HEAD:<file>` 还原工作树后再提交，钩子会放行（实测），而提交内容是坏的；CI 仍能抓住。要修得让这几道门读 `git show :<path>`，属结构性改动，未做。
 
+**`bin/check-types.mjs` 有意跳过没有同名 `.js` 的 `.d.ts`**：那条 `continue` 被变异 `type-drift-sibling-skip-dropped` 守着，变异说明写的是「把无运行时的声明报成 stale 会让每条孤儿注解变成误报」。代价是死声明无人发现——`lib/settings/` 下一个声明（其实现已在 `c7b9306` 那次提交里删除）从那时起一直留到本轮才被删掉，期间类型门照常打印「every one of them still exported」。要收紧得先证明不存在合法的「只有声明、没有运行时」模块，属设计改动，未做。
+
 重开条件：能编译 native 的环境（VS Build Tools 的 `link.exe`）。届时应先补一条 `maxBytes` 取最小合法值时的分页推进用例，和一条孙进程持管道时的部分输出用例。
 
 ## 实测数字
@@ -138,9 +140,9 @@ js_lines 37744
 rust_files 191
 rust_lines 52498
 aux_files 418
-aux_lines 43976
+aux_lines 43988
 mutations 473
 mutated_files 142
 test_files 361
-tracked_files 1485
+tracked_files 1484
 ```

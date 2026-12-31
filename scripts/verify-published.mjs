@@ -59,16 +59,26 @@ if (pack.status !== 0) {
 const tagCommit = spawnSync('git', ['rev-list', '-n', '1', tag], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
 const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
 const sameTree = tagCommit !== '' && tagCommit === head;
+// A digest describes the bytes that were published. An uncommitted edit packs different bytes from
+// the same commit, and calling that a publishing failure sends the reader to --clobber with a dirty
+// tree still in front of them (2026-12-31 review).
+const dirty = spawnSync('git', ['status', '--porcelain'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim() !== '';
+const comparable = sameTree && !dirty;
 if (!sameTree) {
-    console.log('  skip  digests -- this tree has moved past ' + tag + '; only the archive itself is checked');
+    console.log('  skip  digests -- this tree has moved past ' + tag + '; only the attached assets are checked');
     console.log('        HEAD ' + head.slice(0, 8) + ' vs tag ' + (tagCommit.slice(0, 8) || '(tag not fetched)'));
 }
+else if (dirty)
+    console.log('  skip  digests -- the working tree has uncommitted changes, which would make a mismatch this tree, not the release');
 
 let failures = 0;
-for (const ext of sameTree ? ['zip', 'tar.gz'] : []) {
+// Whether both archives are attached is a property of the release, not of this tree: that question
+// has to be asked even after HEAD moved on, which is the normal state here (2026-12-31 review).
+for (const ext of ['zip', 'tar.gz']) {
     const local = path.join(work, name + '.' + ext);
     const asset = release.assets.find((a) => a.name === name + '.' + ext);
     if (!asset) { console.error('  FAIL  ' + ext + ' -- not attached to the release'); failures += 1; continue; }
+    if (!comparable) { console.log('  ok    ' + ext + ' -- attached, ' + asset.size + ' bytes (bytes not compared)'); continue; }
     const localSha = sha256(local);
     const remoteSha = (asset.digest ?? '').replace('sha256:', '');
     if (remoteSha === '') { console.log('  skip  ' + ext + ' -- the release carries no digest'); continue; }
@@ -109,4 +119,6 @@ if (unpacked) {
 
 if (failures > 0) { console.error(''); console.error(failures + ' check(s) failed'); process.exit(1); }
 console.log('');
-console.log('the published release matches this tree');
+console.log(comparable
+    ? 'the published release matches this tree'
+    : 'the release carries both archives; their bytes were not compared with this tree');
