@@ -26,4 +26,9 @@ test('a spill removal that left its aside file stays visible to the inventory', 
     const spills = inventory.items.filter((item) => item.kind === 'spill-result').map((item) => path.basename(item.path));
     assert.ok(spills.includes(path.basename(kept)), 'the live file is counted: ' + JSON.stringify(spills));
     assert.ok(spills.includes(path.basename(aside)), 'a failed removal stays visible and retryable: ' + JSON.stringify(spills));
+    // Visible is not enough: reclaiming the aside must delete it in place. Renaming it again would
+    // add a second suffix, which the inventory pattern refuses to match -- visible this run, gone
+    // from every later one.
+    const asideItem = inventory.items.find((item) => path.basename(item.path) === path.basename(aside));
+    assert.equal(asideItem?.aside, true, 'the aside is removed in place, never renamed twice: ' + JSON.stringify(asideItem));
 });

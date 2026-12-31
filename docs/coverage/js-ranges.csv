@@ -52,7 +52,7 @@ lib/shells/json-digest.js,140,read,1-140
 lib/shells/manager.js,226,read,1-226
 lib/shells/output-tail.js,62,read,1-62
 lib/shells/paths.js,522,read,1-522
-lib/shells/persistent-shell.js,200,read,1-200
+lib/shells/persistent-shell.js,203,read,1-203
 lib/shells/pinned.js,38,read,1-38
 lib/shells/pins.js,167,read,1-167
 lib/shells/presentation.js,34,read,1-34
@@ -95,7 +95,7 @@ lib/review/process.js,14,read,1-14
 lib/tui/activity.js,155,read,1-155
 lib/tui/panel.js,145,read,1-145
 lib/download-guard/detect.js,296,read,1-296
-lib/disk/ownership.js,220,read,1-220
+lib/disk/ownership.js,235,read,1-235
 lib/components/background/index.js,12,read,1-12
 lib/components/discovery/index.js,12,read,1-12
 lib/components/download-guard/index.js,45,read,1-45
