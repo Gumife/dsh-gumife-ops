@@ -4,9 +4,9 @@ name: Publish release
 # entry that points api.github.com at 127.0.0.1 and a TLS layer that fails
 # revocation checks; both have broken gh here. The runner has neither problem.
 #
-# The payload is deliberately NOT rebuilt on the runner: release.mjs packs from
-# HEAD, and a binary built here would not be in HEAD. Build and commit the payload
-# locally (scripts/build-native-worker.sh install), then dispatch this.
+# The payload IS rebuilt here: release.mjs packs from HEAD, and a binary built on the
+# runner is not in HEAD, so the step below stages it and makes a local commit that
+# exists only in this checkout. Nothing is pushed.
 on:
   workflow_dispatch:
     inputs:
@@ -60,6 +60,10 @@ jobs:
       # Non-dry-run on purpose: this refuses an already-published version, which is
       # the whole point, and it prints the digests the notes must carry.
       - name: Check, pack, and run the archive
+        # release.mjs asks gh whether this version is already published and refuses when gh cannot
+        # answer, so this step needs the token as well; without it the gate can never pass.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/release.mjs --out "${{ runner.temp }}"
 
       - name: Publish
