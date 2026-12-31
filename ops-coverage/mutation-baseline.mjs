@@ -70,10 +70,18 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
     const currentFiles = current.files ?? {};
     const added = Object.keys(next.files).filter((file) => !(file in currentFiles));
     const removed = Object.keys(currentFiles).filter((file) => !(file in next.files));
+    // Leaving the table has two meanings: a mutant now covers the file, or its density fell below the
+    // scope threshold. Only the first is 'covered'; reporting both as such hid a file that had lost
+    // its density, and `--write` then deleted its entry without a word (2026-12-31 review).
+    const mutantFiles = new Set(MUTATIONS.map((mutation) => String(mutation.file ?? '')));
+    const covered = removed.filter((file) => mutantFiles.has(file));
+    const dropped = removed.filter((file) => !mutantFiles.has(file));
     const grown = Object.keys(next.files).filter((file) => file in currentFiles && next.files[file] > currentFiles[file]);
-    console.log('naked files', Object.keys(next.files).length, '| new', added.length, '| covered since', removed.length, '| grown', grown.length);
+    console.log('naked files', Object.keys(next.files).length, '| new', added.length, '| covered since', covered.length, '| dropped', dropped.length, '| grown', grown.length);
     for (const file of added) console.log('  new     ', file, next.files[file]);
-    for (const file of removed) console.log('  covered ', file);
+    for (const file of covered) console.log('  covered ', file);
+    for (const file of dropped)
+        console.log('  dropped ', file, currentFiles[file], '->', markerCount(fs.readFileSync(path.join(REPO, file), 'utf8')), '(below the scope threshold now)');
     for (const file of grown) console.log('  grown   ', file, currentFiles[file], '->', next.files[file]);
     // A file that shrank leaves its recorded number above the tree, which quietly widens the tripwire
     // by the difference; nothing else reports it (2026-12-31 review).

@@ -2557,7 +2557,7 @@ read-files 补两处真正会漏的判定：
 
 ### 全量第一次是 EXIT=2，原因值得记
 
-第一次全量：`caught 218, survived 0, harness-error 1`，退出 2。那条 harness-error 是 `ratchet-gate-script-forgotten`：它的锚点写死在 `"scripts/mutate-gates.mjs": 489`，而我在同一轮重生成基线后这个数字变成 **511**，锚点命中 0 次。
+第一次全量：`caught 218, survived 0, harness-error 1`，退出 2。那条 harness-error 是 `ratchet-gate-script-forgotten`：它的锚点写死在 `"scripts/mutate-gates.mjs": 489`，而我在同一轮手改基线后这个数字变成 **511**，锚点命中 0 次。
 
 根因不是这条变异，也不是基线：是**锚点里写了会漂的数字**。10 分钟的全量跑才暴露它，代价太高。两处一起收：
 
