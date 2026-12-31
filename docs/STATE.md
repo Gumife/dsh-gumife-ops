@@ -129,14 +129,14 @@ As of: 2026-12-27T20:20
 改代码会让它红，改这里不会。别在别处复写这些数字。
 
 ```
-js_files 283
-js_lines 37675
+js_files 284
+js_lines 37720
 rust_files 191
 rust_lines 52498
-aux_files 417
-aux_lines 43798
-mutations 471
-mutated_files 141
-test_files 360
-tracked_files 1483
+aux_files 418
+aux_lines 43840
+mutations 472
+mutated_files 142
+test_files 361
+tracked_files 1485
 ```

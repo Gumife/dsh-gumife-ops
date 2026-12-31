@@ -53,12 +53,12 @@
 
 | 指标 | 实测（2026-12-28） | 复现方式 |
 |---|---|---|
-| `lib/` 文件 | 283 | 递归数 `lib/` 下的 `.js`/`.mjs`/`.cjs` |
-| `if (` 判定点 | 3,197 | 各文件里 `if (` 子串出现次数之和 |
-| 至少有一条变异指向的文件 | 102（36%） | `MUTATIONS` 的 `file` 去重后与 `lib/` 文件取交集 |
-| 这些文件持有的判定点 | 2,203（**69%**） | 同上，对这些文件求和 |
-| 测试文件 | 360 | `test/local/*.test.mjs` |
-| 其中 import 了 `lib/` 模块 | 286 | 出现 `from '../../lib/` 或 `import('../../lib/` |
+| `lib/` 文件 | 284 | 递归数 `lib/` 下的 `.js`/`.mjs`/`.cjs` |
+| `if (` 判定点 | 3,199 | 各文件里 `if (` 子串出现次数之和 |
+| 至少有一条变异指向的文件 | 103（36%） | `MUTATIONS` 的 `file` 去重后与 `lib/` 文件取交集 |
+| 这些文件持有的判定点 | 2,205（**69%**） | 同上，对这些文件求和 |
+| 测试文件 | 361 | `test/local/*.test.mjs` |
+| 其中 import 了 `lib/` 模块 | 287 | 出现 `from '../../lib/` 或 `import('../../lib/` |
 | 其余（不 import lib） | 74 | 上一行的补集 |
 
 后六项由 `test/local/mutation-naked-accounted.test.mjs` 按同一算法重算并比对。「行为断言 vs 只读源码文本」那层更细的分类基于正则，不纳入门禁；需要时现算，不要引用旧数。
@@ -179,7 +179,7 @@ node -e "import('./lib/client/row-form.js')"
 
 | 文件 | 判定 | 为什么不能单测 |
 |---|---|---|
-| `scripts/release.mjs` | 30 | `--dry-run` 在早退前已 spawn `bin/native-runtime.mjs check --staged` 校验 166 MB payload 收据，属于集成动作；pre-push 每次都跑它，单测再跑一遍只是重复昂贵子进程 |
+| `scripts/release.mjs` | 29 | `--dry-run` 在早退前已 spawn `bin/native-runtime.mjs check --staged` 校验 166 MB payload 收据，属于集成动作；pre-push 每次都跑它，单测再跑一遍只是重复昂贵子进程 |
 
 ### 第六类：必须真实宿主注册表（2026-12-28 补）
 

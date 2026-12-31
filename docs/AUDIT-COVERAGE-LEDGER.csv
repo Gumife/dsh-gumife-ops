@@ -279,3 +279,4 @@ tui/attention.js,57,read,directory closed file by file
 tui/panel.js,145,read,directory closed file by file
 tui/result.js,58,read,directory closed file by file
 workspace-preparation.js,202,read,read all 202 lines: reparse refusal, PSModulePath scrub, failure classification, PSModulePath scrub, failure classification
+release/tar-listing.js,45,read,read all 45 lines: the tar verdict names which fault happened -- missing tar, a tar that cannot start, or an unreadable archive -- so the release script blames the right thing

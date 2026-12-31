@@ -4728,3 +4728,11 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 
 - test/local/download-guard-bypass.test.mjs
 - test/local/spill-aside-visible.test.mjs
+
+## 第 241 轮：tar 判定的可测化（新增 `lib/release/tar-listing.js`）
+
+`lib/release/tar-listing.js` 通读：`classifyTarFailure(plain, listed)` 只做一件事——把「tar 列不出归档」的三种
+成因分开（启动失败并带 code、归档读不了、两种 tar 都失败），返回 `{ok}` 或 `{problem, next}`，由
+`scripts/release.mjs` 负责 `die`。配套 `test/local/tar-verdict.test.mjs`（5 条）与一条变异（把
+`plain.error !== undefined` 改成 `false`，让“没装 tar”退化成“归档读不了”）。
+

@@ -2,7 +2,7 @@
   "generator": "arch/scan.mjs",
   "root": "lib",
   "scanned": {
-    "files": 283,
+    "files": 284,
     "edges": 812,
     "excluded": [
       {
@@ -37,7 +37,7 @@
       "name": "foundation",
       "title": "Foundation — imports nothing from lib/",
       "maxDepth": 0,
-      "files": 83
+      "files": 84
     },
     {
       "name": "primitives",
@@ -376,6 +376,11 @@
         "specifier": "../lib/presets/preset-sync.js"
       },
       {
+        "from": "scripts/release.mjs",
+        "to": "release/tar-listing.js",
+        "specifier": "../lib/release/tar-listing.js"
+      },
+      {
         "from": "scripts/sync-preset-ops-ptc.mjs",
         "to": "presets/preset-sync.js",
         "specifier": "../lib/presets/preset-sync.js"
@@ -452,9 +457,10 @@
       "integration/index.js",
       "adapter/dsh/host.js",
       "presets/preset-sync.js",
+      "release/tar-listing.js",
       "kernel/tool-usage.js"
     ],
-    "reachable": 277,
+    "reachable": 278,
     "unreachable": [
       "adapter/dsh/types.js",
       "capabilities/types.js",
@@ -2470,6 +2476,15 @@
       "layer": "primitives",
       "indegree": 6,
       "outdegree": 1,
+      "generated": false
+    },
+    {
+      "id": "release/tar-listing.js",
+      "dir": "release",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 0,
+      "outdegree": 0,
       "generated": false
     },
     {

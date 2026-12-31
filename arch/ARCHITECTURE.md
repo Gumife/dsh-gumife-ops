@@ -15,7 +15,7 @@ JavaScript running in the host process.
 
 | what | count |
 | --- | --- |
-| lib/ JavaScript files | 283 |
+| lib/ JavaScript files | 284 |
 | lib/ import edges | 812 |
 | files in an import cycle | 0 |
 | modules exporting apply (one plugin each) | 18 |

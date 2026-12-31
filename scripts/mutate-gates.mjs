@@ -28,6 +28,15 @@ const TEST_HOME = mkdtempSync(path.join(tmpdir(), 'dsh-ops-mutate-home-'));
 /** Each entry: one deliberate break, and the gate that has to notice it. */
 export const MUTATIONS = [
     {
+        id: 'tar-verdict-names-the-fault',
+        what: 'a payload listing that never started is reported as an unreadable archive',
+        file: 'lib/release/tar-listing.js',
+        find: "    if (plain.error !== undefined) {",
+        replace: "    if (false) {",
+        command: ['--test', 'test/local/tar-verdict.test.mjs'],
+        gate: 'a missing tar says so, and keeps the install hint'
+    },
+    {
         id: 'error-notice-dangling-fact',
         what: 'an error notice appends an empty fact list and ends with a dangling separator',
         file: 'lib/projections/native/render.js',
