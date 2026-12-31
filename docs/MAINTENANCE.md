@@ -222,6 +222,14 @@ node --test test/local/state-numbers.test.mjs  # 报出 declared 与 measured �
 
 同理，一条测试写了却从没跑过（比如依赖 `cargo test` 的 Rust 守卫），它的价值只是「编译通过」，不能算证据。要么补一个可执行的等价物，要么在提交信息里写明它没跑过。
 
+### 8.4 测试跑过 ≠ 测试收干净
+
+`test/local/persistent-bash-adapter.test.mjs` 给每个用例建一个池键目录（`.scratch/ps-adapter-<pid>-<n>`，一批 9 个），`test/local/persistent-shell.test.mjs` 建 `.scratch/ps-temp`，两边**都从不删除**。后果不是用例失败，而是每跑一次套件就往 `.scratch` 留 9 个空目录；一天下来上千个，还长在别人的临时区里。
+
+它之所以难查，是因为名字**确实在源码里**（就在测试里），可我当时只搜了 `lib`/`bin`，又以一次静默失败的 grep 当成「0 命中」，于是往「外部进程在造垃圾」的方向找了半天。教训有两条：搜索工具返回空要先确认它真的跑了；临时目录的创建点要连 `test/` 一起搜。
+
+规则：**测试创建的目录由测试自己收**——`after()` 里 `rmSync(root, { recursive: true, force: true, maxRetries: 3 })`。判据是「清零后跑一遍，计数仍为零」，不是「用例绿了」。
+
 ### 8.1 CI 上的三个环境陷阱（本机永远看不到）
 
 GitHub 的 Windows runner 与这台机器有三处不同，每一处都让「本地全绿」变得没有意义：

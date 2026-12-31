@@ -1,7 +1,7 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { createPersistentShell } from '../../lib/shells/persistent-shell.js';
 
@@ -147,3 +147,6 @@ test('one parent serves many calls', { skip }, async () => {
         assert.equal(subject.stats().frames, 5);
     } finally { subject.close(); }
 });
+
+/** One shared root for the whole file, taken back at the end; it used to outlive the run. */
+after(() => { rmSync(TEMP_ROOT, { recursive: true, force: true, maxRetries: 3 }); });

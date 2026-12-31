@@ -1,17 +1,20 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 import { createPersistentBash } from '../../lib/shells/persistent-bash.js';
 import { healthSnapshot, resetHealth } from '../../lib/execution/resident-health.js';
 import path from 'node:path';
 
 let roots = 0;
+/** Every root this file made, so the teardown can take them back. */
+const created = [];
 /** Each test gets its own pool key: the module caches one pool per (binary, tempRoot). */
 function tempRoot() {
     roots += 1;
     const root = WORKSPACE_ROOT + '/.scratch/ps-adapter-' + process.pid + '-' + roots;
     mkdirSync(root, { recursive: true });
+    created.push(root);
     return root;
 }
 
@@ -212,4 +215,10 @@ test('the host exit status survives the adapter and names the death', async () =
         assert.deepEqual(healthSnapshot().channels.bash.reasons, { 'parent-died:exit-137': 1 });
     }
     finally { subject.close(); }
+});
+
+/** The pool key is a directory, and a directory a test creates is a directory the test owns: nine
+ *  of them per run used to stay behind under .scratch until someone noticed the count (2026-12-31). */
+after(() => {
+    for (const root of created) rmSync(root, { recursive: true, force: true, maxRetries: 3 });
 });
