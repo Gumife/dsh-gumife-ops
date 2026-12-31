@@ -16,10 +16,10 @@ Every number there is computed by the command; none is read from documentation.
 
 ## Baseline
 
-- **Version**: `0.6.0-local.19` here; upstream `main` is `0.5.11`. The local number advances on its own, so it **does not** name any upstream tag.
+- **Version**: `0.6.0-local.20` here; upstream `main` is `0.5.11`. The local number advances on its own, so it **does not** name any upstream tag.
 - **Install**: three routes, differing only in the **payload** (`runtime/`, which is not committed):
-  - **Release archive**: get the `.zip` / `.tar.gz` of `v0.6.0-local.19`, unpack it anywhere, and point the plugin panel's local-directory install (or `link:`) at it. The worker is inside; no Rust toolchain needed.
-  - **npm**: `npm i dsh-gumife-ops@local` (or the exact version). Only `win32-x64` is published, declared through `os`/`cpu`. Both `local` and `latest` point at it for now -- it is the only real version -- so a plain `npm i dsh-gumife-ops` gets it; pin `@0.6.0-local.19` to freeze the build.
+  - **Release archive**: get the `.zip` / `.tar.gz` of `v0.6.0-local.20`, unpack it anywhere, and point the plugin panel's local-directory install (or `link:`) at it. The worker is inside; no Rust toolchain needed.
+  - **npm**: `npm i dsh-gumife-ops@local` (or the exact version). Only `win32-x64` is published, declared through `os`/`cpu`. Both `local` and `latest` point at it for now -- it is the only real version -- so a plain `npm i dsh-gumife-ops` gets it; pin `@0.6.0-local.20` to freeze the build.
   - **A git clone will not work**: `runtime/win32-x64/*` is in `.gitignore` (the comment there says the payload is never committed), so a clone has no worker.
 
 ## How it differs from upstream

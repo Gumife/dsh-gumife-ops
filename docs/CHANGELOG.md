@@ -5,6 +5,20 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0-local.20] - 2026-12-31
+
+### Fixed
+- **A spill path is reported only when something reached it.** `read_limited` named `spillPath`
+  whenever a path was requested, even when `File::create` failed or a write did -- handing the
+  caller an address that held nothing, or a stale file from an earlier run. The path now survives
+  only if the file was created and every write succeeded.
+- **A failed `try_wait` is no longer reported as a signal.** The error branch broke the loop with no
+  status, and the JSON read "no status" as `signal: true`: an observation that never happened was
+  published as a fact. `signal` now requires an observed exit carrying no code.
+
+Both are covered by `cargo test --workspace` (`a_spill_path_that_cannot_be_created_is_not_reported`
+and the existing spill case).
+
 ## [0.6.0-local.19] - 2026-12-31
 
 ### Fixed
