@@ -239,6 +239,9 @@ pub fn run(request: &Request) -> Result<Value> {
         {
             let mut partial = snapshot.clone();
             partial.truncated = true;
+            // The spill file is still being appended by the reader that never finished; handing its
+            // path out would read as a complete copy while holding half the bytes (2026-12-31 review).
+            partial.spill = None;
             streams[index] = partial;
         }
     }

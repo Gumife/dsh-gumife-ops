@@ -169,9 +169,14 @@ for (const ext of ['zip', 'tar.gz']) {
 // empty listing used to pass the assertion below without a word.
 // MSYS tar reads `E:\path` as the remote host `E:` and fails, which is exactly what the hardened
 // check reports; before that it failed silently and this assertion never ran on Windows.
-const listingArgs = [process.platform === 'win32' ? '--force-local' : null, '-tzf',
-    archives.find((a) => a.ext === 'tar.gz').file].filter(Boolean)
-const listingResult = run('tar', listingArgs)
+const tarFile = archives.find((a) => a.ext === 'tar.gz').file
+// Two tar flavours disagree: GNU tar reads `E:\path` as the remote host `E:` and needs
+// `--force-local`, while Windows' bundled bsdtar rejects that option outright. Try the plain form
+// first and fall back to the flag, so the check depends on neither which tar is first in PATH
+// (2026-12-31 review).
+let listingResult = run('tar', ['-tzf', tarFile])
+if (listingResult.status !== 0)
+    listingResult = run('tar', ['--force-local', '-tzf', tarFile])
 if (listingResult.status !== 0)
     die('pack contents', 'tar could not list the archive (' + ((listingResult.stderr || '').trim().split(String.fromCharCode(10))[0] || 'no output') + '): nothing verified the payload is excluded', 'install tar, or list the archive another way before publishing')
 if (listingResult.stdout.includes('niubash/winuxcmd'))

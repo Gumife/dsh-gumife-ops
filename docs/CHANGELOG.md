@@ -5,6 +5,20 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0-local.18] - 2026-12-31
+
+### Fixed
+- **`release.mjs` no longer depends on which `tar` is first in PATH.** Windows ships bsdtar, which
+  rejects `--force-local` outright, while GNU tar needs it to treat `E:\path` as a file. The payload
+  check now tries the plain form and falls back to the flag, so neither flavour fails the release.
+- **A frame whose payload is exactly `MAX_FRAME_BYTES` is a legal frame.** The bounded reader judged
+  overflow by length alone, and because `take(limit + 1)` also consumes the newline it classified
+  that frame as oversized, then drained the *next* one -- one silent lost request per exact-boundary
+  frame. Only a line the cap actually cut now counts as overflow.
+- **A stream recovered from a stalled reader no longer advertises its spill file.** When a grandchild
+  holds the pipe, the fallback copied the published snapshot including `spill`, whose path was still
+  being appended; a caller following it read half a file that looked complete. The fallback keeps the
+  bytes and drops the path.
 ## [0.6.0-local.17] - 2026-12-31
 
 ### Fixed

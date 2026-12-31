@@ -120,7 +120,10 @@ fn read_frame(reader: &mut impl BufRead, limit: usize) -> std::io::Result<Option
     if read == 0 {
         return Ok(None);
     }
-    if line.len() > limit {
+    // A frame whose payload is exactly `limit` bytes still ends with its newline, and `take(limit+1)`
+    // reads that newline too: judging by length alone then reported an overflow for a legal frame and
+    // drained the *next* one (2026-12-31 review). Only a line the cap cut is an overflow.
+    if line.len() > limit && !line.ends_with(b"\n") {
         loop {
             let available = match reader.fill_buf() {
                 Ok(buffer) => buffer,

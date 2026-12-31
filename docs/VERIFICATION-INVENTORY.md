@@ -179,7 +179,7 @@ node -e "import('./lib/client/row-form.js')"
 
 | 文件 | 判定 | 为什么不能单测 |
 |---|---|---|
-| `scripts/release.mjs` | 28 | `--dry-run` 在早退前已 spawn `bin/native-runtime.mjs check --staged` 校验 166 MB payload 收据，属于集成动作；pre-push 每次都跑它，单测再跑一遍只是重复昂贵子进程 |
+| `scripts/release.mjs` | 29 | `--dry-run` 在早退前已 spawn `bin/native-runtime.mjs check --staged` 校验 166 MB payload 收据，属于集成动作；pre-push 每次都跑它，单测再跑一遍只是重复昂贵子进程 |
 
 ### 第六类：必须真实宿主注册表（2026-12-28 补）
 
