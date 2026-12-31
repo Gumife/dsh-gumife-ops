@@ -20,7 +20,7 @@ node scripts/session-brief.mjs
 - **版本**：本地 `0.6.0-local.20`，上游 `main` 当前 `0.5.11`。本地版本号在基线上独立递增，**不等于**上游任一 tag。
 - **安装**：三条路，差别只在**载荷**（`runtime/` 里那个 worker，它不入库）：
   - **Release 归档**：下 `v0.6.0-local.20` 的 `.zip` / `.tar.gz`，解压到任意目录，用插件面板的「本地目录」或 `link:` 指过去——**已含 worker**，不需要 Rust 工具链。
-  - **npm**：`npm i dsh-gumife-ops@local`（或写死版本号）。只发 `win32-x64`（`os`/`cpu` 已在包内声明）。`local` 与 `latest` 目前都指向它（这是唯一的真实版本），所以 `npm i dsh-gumife-ops` 直接装到；想锁住就写死 `@0.6.0-local.20`。
+  - **npm**：只发 `win32-x64`（`os`/`cpu` 已在包内声明）。装最新版用 `npm i dsh-gumife-ops@local`，想锁住就写死 `@0.6.0-local.20`。**`latest` 不跟着走**：npm 只在首个真实版本落地时自动打 `latest`，它现在还停在 `0.6.0-local.19`，所以裸写 `npm i dsh-gumife-ops` 拿到的是旧构建。
   - **git clone 不行**：`runtime/win32-x64/*` 被 `.gitignore` 排除（注释写着 payload「never committed」），克隆下来没有 worker。
 
 ## 和上游的区别
