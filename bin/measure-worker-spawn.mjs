@@ -29,7 +29,10 @@ for (let index = 0; index < RUNS; index += 1) {
 }
 
 const sorted = [...times].sort((a, b) => a - b);
-const median = sorted[Math.floor(sorted.length / 2)];
+const mid = sorted.length >> 1;
+// An even run count has no middle sample: taking the upper one reports a value one run above the
+// centre while still calling it the median (2026-12-31 review).
+const median = sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 console.log('runs   ' + RUNS + ' (first run pays the cold start)');
 console.log('min    ' + sorted[0].toFixed(1) + ' ms');
 console.log('median ' + median.toFixed(1) + ' ms');

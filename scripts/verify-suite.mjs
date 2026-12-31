@@ -50,9 +50,9 @@ const FAILURE_LOG = join(ROOT, "native", "target", "test-failure.log");
  * Suites that fail *under parallel load* rather than because of the code: they start real workers
  * and assert against tight timing budgets. Being listed buys a serial retry.
  *
- * The bar is real work, not merely a clock: `child-env.test.mjs` measures elapsed time too,
- * but against a fake child and with a 40x margin, so a busy machine cannot move it. Keeping such
- * a file out is the point -- every added name lengthens every failing run (checked 2026-12-28).
+ * The bar is real work, not merely a clock: `spawn-trace.test.mjs` records `spawnMs`/`waitMs`, but
+ * asserts only that they are numbers and not negative, so a busy machine cannot move it. Keeping
+ * such a file out is the point -- every added name lengthens every failing run (checked 2026-12-31).
  *
  * The names are checked against the tree, because a rename here would silently shrink the retry
  * set and turn a load-sensitive flake back into a red delivery gate.

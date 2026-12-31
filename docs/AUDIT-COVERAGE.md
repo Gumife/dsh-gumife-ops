@@ -4736,3 +4736,4 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 `scripts/release.mjs` 负责 `die`。配套 `test/local/tar-verdict.test.mjs`（5 条）与一条变异（把
 `plain.error !== undefined` 改成 `false`，让“没装 tar”退化成“归档读不了”）。
 
+- test/local/readme-facts.test.mjs

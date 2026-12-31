@@ -16,7 +16,7 @@ Every number there is computed by the command; none is read from documentation.
 
 ## Baseline
 
-- **Version**: `0.6.0-local.7` here; upstream `main` is `0.5.11`. The local number advances on its own, so it **does not** name any upstream tag.
+- **Version**: `0.6.0-local.18` here; upstream `main` is `0.5.11`. The local number advances on its own, so it **does not** name any upstream tag.
 - **Install**: `link:` into the profile, nothing else. The `npm i dsh-ops` command and the plugin market in upstream's docs install the upstream package, not this code.
 
 ## How it differs from upstream
@@ -82,7 +82,7 @@ The first installs the package, the **second one enables it**: a dependency with
 
 `runtime/win32-x64` alone is 152MB, so the shallow clone matters. `runtime/win32-x64` alone is 152MB, so the shallow clone matters.
 
-- **Requirements**: DSH `>=0.2.2-rc.1 <0.4.0-0`, Node `^22.19 || >=24`. Outside those ranges the host refuses to load it.
+- **Requirements**: DSH `>=0.2.2-rc.1 <0.5.0-0`, Node `^22.19 || >=24`. Outside those ranges the host refuses to load it.
 - **Platforms**: win32-x64, linux-x64, darwin-arm64 and darwin-x64 all ship a prebuilt worker in the package; the **bash payload is Windows only and no longer shipped**, so run `provision-shells --bash` once on Windows, and other platforms use the system bash and report that rung missing when there is none -- the file tools are unaffected.
 - **Not verified**: it has actually run on Windows x64 only, on one machine. The workers for other platforms are in the tree but untested, and installing on a second machine is untested too; treat those combinations as present but unproven, not as a promise.
 

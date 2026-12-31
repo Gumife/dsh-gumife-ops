@@ -143,10 +143,10 @@ js_files 284
 js_lines 37744
 rust_files 191
 rust_lines 52498
-aux_files 418
-aux_lines 43988
+aux_files 419
+aux_lines 44022
 mutations 473
 mutated_files 142
-test_files 361
-tracked_files 1484
+test_files 362
+tracked_files 1485
 ```
