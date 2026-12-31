@@ -174,12 +174,16 @@ const tarFile = archives.find((a) => a.ext === 'tar.gz').file
 // `--force-local`, while Windows' bundled bsdtar rejects that option outright. Try the plain form
 // first and fall back to the flag, so the check depends on neither which tar is first in PATH
 // (2026-12-31 review).
-let listingResult = run('tar', ['-tzf', tarFile])
-if (listingResult.status !== 0)
-    listingResult = run('tar', ['--force-local', '-tzf', tarFile])
-if (listingResult.status !== 0)
-    die('pack contents', 'tar could not list the archive (' + ((listingResult.stderr || '').trim().split(String.fromCharCode(10))[0] || 'no output') + '): nothing verified the payload is excluded', 'install tar, or list the archive another way before publishing')
-if (listingResult.stdout.includes('niubash/winuxcmd'))
+const plain = run('tar', ['-tzf', tarFile])
+// The plain failure is the only evidence about the archive: on bsdtar the fallback cannot succeed,
+// so replacing the first error with "option not supported" hides why the read failed -- and the
+// caller was then told to install a tar that is already installed (2026-12-31 review).
+const listed = plain.status === 0 ? plain : run('tar', ['--force-local', '-tzf', tarFile])
+if (listed.status !== 0)
+    die('pack contents', 'tar could not list the archive (' + ((plain.stderr || '').trim().split(String.fromCharCode(10))[0] || 'no output') + '): nothing verified the payload is excluded', 'open the archive with another tool and confirm it lists; the tar on PATH cannot read it')
+if (listed.stdout.trim() === '')
+    die('pack contents', 'tar listed nothing, so the payload check verified nothing', 'confirm the archive is not empty before publishing')
+if (listed.stdout.includes('niubash/winuxcmd'))
     die('pack contents', 'the archive carries the Niubash payload it is supposed to exclude')
 
 // 7. Unpack and run it. A green pack proves bytes exist, not that they work, and
