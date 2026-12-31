@@ -50,7 +50,7 @@ gh workflow run publish.yml --repo Gumife/dsh-gumife-ops -f dry_run=false   # �
 ## npm 渠道的两个事实
 
 - token 是仓库 secret `NPM_TOKEN`，granular、**30 天轮换**（当前这枚 2027-01-30 到期）。过期的表现是 401/403，不是静默成功。
-- 账号开着**暂存发布**：`npm publish` 先落 staging，registry 上出现占位版本 `0.0.0-stage`（描述写着 "Temporary package placeholder for staged publishing"），需在 npmjs.com 的 **Staged Packages** 点 Approve 才生效。**CI 发版同样如此**，即最后一步仍是一次人工点击。
+- 账号开着**暂存发布**：`npm publish` 先落 staging，registry 上出现占位版本 `0.0.0-stage`（描述写着 "Temporary package placeholder for staged publishing"），需在 npmjs.com 的 **Staged Packages** 点 Approve 才生效。**CI 发版同样如此**，即最后一步仍是一次人工点击。批准后占位版本 `0.0.0-stage` 仍留在 `versions` 里（`npm i <pkg>@0.0.0-stage` 可解析到它），要清掉得 `npm unpublish`。
 
 ## 更正：此前的版本描述的东西并不存在（2026-12-31）
 
