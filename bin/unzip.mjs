@@ -10,7 +10,7 @@
  * ship.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, posix, resolve, sep, win32 } from 'node:path'
 import { inflateRawSync } from 'node:zlib'
 
 const EOCD = 0x06054b50
@@ -62,6 +62,22 @@ function entryBytes(buffer, entry) {
 }
 
 /**
+ * Refuse an entry name that would land outside the destination.
+ *
+ * The name is untrusted text. It may use backslashes and carry a drive letter, neither of which a
+ * `/` split sees, and join() normalises the result before anything is written (2026-12-31 review).
+ * @param destination - the directory being unpacked into.
+ * @param name - the entry name as the archive carries it.
+ */
+export function assertInsideDestination(destination, name) {
+    const root = resolve(destination)
+    const inside = resolve(root, name)
+    if (name.split(/[\\/]/u).includes('..') || posix.isAbsolute(name) || win32.isAbsolute(name)
+        || /^[A-Za-z]:/u.test(name) || (inside !== root && !inside.startsWith(root + sep)))
+        throw new Error('refusing an entry outside the destination: ' + name)
+}
+
+/**
  * Unpack a zip into a directory, keeping the names it carries.
  * @param zipPath - the archive to unpack.
  * @param destination - the directory to unpack into; created as needed.
@@ -71,8 +87,7 @@ export function extractZip(zipPath, destination) {
     const { buffer, entries } = listZipEntries(zipPath)
     const written = []
     for (const entry of entries) {
-        if (entry.name.split('/').includes('..'))
-            throw new Error('refusing an entry outside the destination: ' + entry.name)
+        assertInsideDestination(destination, entry.name)
         const target = join(destination, entry.name)
         if (entry.name.endsWith('/')) {
             mkdirSync(target, { recursive: true })

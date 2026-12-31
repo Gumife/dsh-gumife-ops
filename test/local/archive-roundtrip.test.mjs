@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFil
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { collect, writeTarGz, writeZip } from '../../bin/zip.mjs';
-import { extractZip } from '../../bin/unzip.mjs';
+import { assertInsideDestination, extractZip } from '../../bin/unzip.mjs';
 
 const scratch = () => mkdtempSync(path.join(tmpdir(), 'archive-'));
 const entries = [
@@ -16,6 +16,16 @@ const entries = [
     { name: 'runtime/win32-x64/dsh-ops-worker.exe', data: Buffer.from([0x4d, 0x5a, 0x00, 0xff]) },
     { name: 'locale/empty.json', data: Buffer.alloc(0) },
 ];
+
+// The check that keeps an entry inside the destination has to answer for both separators: the
+// host that unpacks an archive is not the host that built it.
+test('an entry name that tries to leave the destination is refused on every platform', () => {
+    const base = path.join(scratch(), 'out');
+    mkdirSync(base, { recursive: true });
+    for (const name of ['..\\..\\escape.txt', '../../escape.txt', '/etc/passwd', 'C:escape.txt', 'a\\..\\b.txt'])
+        assert.throws(() => assertInsideDestination(base, name), /outside the destination/, name);
+    assert.doesNotThrow(() => assertInsideDestination(base, 'docs/升级与卸载.md'));
+});
 
 test('a zip written here reads back with its names, bytes and empty file intact', () => {
     const dir = scratch(), out = path.join(dir, 'a.zip');

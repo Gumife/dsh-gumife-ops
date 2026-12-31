@@ -94,7 +94,7 @@ disk-config.js,77,read,read all 77 lines: the disk schema and its bounds
 disk/measure.js,290,read,directory closed file by file
 disk/ownership.js,235,read,directory closed file by file
 disk/status.js,233,read,directory closed file by file
-download-guard/detect.js,296,read,read all 296 lines: sub-command split, flag parsing, per-downloader rules, conservative bail-out
+download-guard/detect.js,299,read,read all 299 lines: sub-command split, flag parsing, per-downloader rules, conservative bail-out
 download-guard/policy.js,88,read,read all 88 lines: forwarder rendering and the five allow exits before deny
 execution/batch-advice.js,72,read,directory closed file by file
 execution/boundary.js,17,read,directory closed file by file

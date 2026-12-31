@@ -94,7 +94,7 @@ lib/review/merge.js,50,read,1-50
 lib/review/process.js,14,read,1-14
 lib/tui/activity.js,155,read,1-155
 lib/tui/panel.js,145,read,1-145
-lib/download-guard/detect.js,296,read,1-296
+lib/download-guard/detect.js,299,read,1-299
 lib/disk/ownership.js,235,read,1-235
 lib/components/background/index.js,12,read,1-12
 lib/components/discovery/index.js,12,read,1-12
