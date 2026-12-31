@@ -69,6 +69,12 @@ test('every dense file either has a mutant or is a recorded blind spot', () => {
             if (marks > recorded + GROWTH_ALLOWANCE) {
                 violations.push(`${file} grew from ${recorded} to ${marks} markers without a mutant`);
             }
+            // The same allowance, in the other direction: a file that shrank leaves the recorded
+            // number above the tree, and every extra marker is room to grow before this gate speaks
+            // again (2026-12-31 review).
+            if (recorded - marks > GROWTH_ALLOWANCE) {
+                violations.push(`${file} shrank from ${recorded} to ${marks} markers; lower the recorded number by hand`);
+            }
         }
     }
     for (const file of Object.keys(baseline.files)) {

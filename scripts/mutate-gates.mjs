@@ -28,6 +28,15 @@ const TEST_HOME = mkdtempSync(path.join(tmpdir(), 'dsh-ops-mutate-home-'));
 /** Each entry: one deliberate break, and the gate that has to notice it. */
 export const MUTATIONS = [
     {
+        id: 'ratchet-recorded-too-high',
+        what: 'a recorded marker count sits far above the tree, so the tripwire has quietly widened',
+        file: 'ops-coverage/mutation-baseline.json',
+        find: '"lib/client.js": 403',
+        replace: '"lib/client.js": 500',
+        command: ['--test', 'test/local/mutation-coverage-ratchet.test.mjs'],
+        gate: 'every dense file either has a mutant or is a recorded blind spot'
+    },
+    {
         id: 'tar-verdict-names-the-fault',
         what: 'a payload listing that never started is reported as an unreadable archive',
         file: 'lib/release/tar-listing.js',

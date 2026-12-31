@@ -87,7 +87,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
     const shrank = Object.keys(next.files).filter((file) => file in currentFiles && next.files[file] < currentFiles[file]);
     console.log('naked files', Object.keys(next.files).length, '| new', added.length, '| covered since', covered.length, '| dropped', dropped.length, '| grown', grown.length, '| shrank', shrank.length);
     for (const file of added) console.log('  new     ', file, next.files[file]);
-    for (const file of covered) console.log('  covered ', file);
+    for (const file of covered) {
+        // A deleted file whose mutant entry still names it lands here; saying 'covered' would hide a
+        // stale mutant table behind good news (2026-12-31 review).
+        const gone = fs.existsSync(path.join(REPO, file)) ? '' : ' (the file is gone; the mutant table is stale)'
+        console.log('  covered ', file + gone);
+    }
     for (const file of dropped) {
         // The file may also have been deleted: reading it would end the whole report with an exception,
         // which is worse than the silence this branch exists to remove (2026-12-31 review).
