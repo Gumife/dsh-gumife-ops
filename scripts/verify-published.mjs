@@ -78,7 +78,7 @@ for (const ext of ['zip', 'tar.gz']) {
     const local = path.join(work, name + '.' + ext);
     const asset = release.assets.find((a) => a.name === name + '.' + ext);
     if (!asset) { console.error('  FAIL  ' + ext + ' -- not attached to the release'); failures += 1; continue; }
-    if (!comparable) { console.log('  ok    ' + ext + ' -- attached, ' + asset.size + ' bytes (bytes not compared)'); continue; }
+    if (!comparable) { console.log('  skip  ' + ext + ' -- attached, ' + asset.size + ' bytes; these bytes were not compared'); continue; }
     const localSha = sha256(local);
     const remoteSha = (asset.digest ?? '').replace('sha256:', '');
     if (remoteSha === '') { console.log('  skip  ' + ext + ' -- the release carries no digest'); continue; }

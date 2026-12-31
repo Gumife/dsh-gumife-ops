@@ -32,6 +32,13 @@ test('one substitution does not switch the detector off for the rest of the line
     assert.equal(inspectCommand('x=$(cat f)'), undefined, 'the substitution itself is not inspected');
 });
 
+// Blanking the substitution body rather than the whole segment matters for the download that
+// carries one in its own argument: `$(date)` in a filename used to make the segment disappear.
+test('a substitution inside the download argument does not hide the download', () => {
+    assert.ok(inspectCommand('curl -o p.exe https://x/a-$(date).exe'), 'a dated filename is still a download');
+    assert.ok(inspectCommand('wget -O r.bin https://x/r?t=$(date +%s)'), 'a cache-busting query is still a download');
+});
+
 test('a here-document still leaves the line alone, because its body is on the next lines', () => {
     assert.equal(inspectCommand('cat <<EOF\ncurl -o a https://x/a\nEOF'), undefined);
 });

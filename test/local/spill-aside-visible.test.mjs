@@ -18,8 +18,12 @@ test('a spill removal that left its aside file stays visible to the inventory', 
     mkdirSync(directory, { recursive: true });
     const kept = path.join(directory, spillFile('b'));
     const aside = kept + '.reclaim-m1';
+    // A second rename would have produced this shape; the inventory has to keep seeing it, or the
+    // file leaves every report for good (2026-12-31 review).
+    const twice = kept + '.reclaim-m1.reclaim-m2';
     writeFileSync(kept, 'x');
     writeFileSync(aside, 'x');
+    writeFileSync(twice, 'x');
 
     const inventory = cacheInventory({ home, tmpRoot, now: Date.now() });
     // The inventory resolves the temp root, so compare names rather than the constructed paths.
@@ -31,4 +35,5 @@ test('a spill removal that left its aside file stays visible to the inventory', 
     // from every later one.
     const asideItem = inventory.items.find((item) => path.basename(item.path) === path.basename(aside));
     assert.equal(asideItem?.aside, true, 'the aside is removed in place, never renamed twice: ' + JSON.stringify(asideItem));
+    assert.ok(spills.includes(path.basename(twice)), 'a name that was renamed twice is still listed: ' + JSON.stringify(spills));
 });
