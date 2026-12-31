@@ -10,7 +10,7 @@
  * (dirty tree, missing anchor, failed restore).
  */
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { countAnchor, replaceAnchor } from './anchor-match.mjs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -23,7 +23,36 @@ const TMP = path.join(ROOT, 'native', 'target', 'mutate-tmp');
 // The runner spawns `node --test` itself, so it needs the private home the suite harness gives its
 // own children: measured 2026-12-17, a mutation pass wrote 16 fake-worker records into the
 // operator's spawn trace.
-const TEST_HOME = mkdtempSync(path.join(tmpdir(), 'dsh-ops-mutate-home-'));
+// Created on first use, not at import. Two test files import this module only to read `MUTATIONS`, and
+// a temporary directory that cannot be created -- a locked or full %TEMP% -- then failed those tests
+// during import, with no assertion text and nothing naming the cause; it read as an intermittent
+// failure that went away on a retry. The directory was never removed either: 49 of them were sitting
+// in %TEMP% (2026-12-31 review).
+let testHome;
+const testHomePath = () => {
+    if (testHome === undefined) {
+        // Sweep what crashed runs left behind: those directories were never removed before the exit
+        // hook existed. A concurrent run is minutes old, so only day-old ones go.
+        for (const entry of readdirSync(tmpdir())) {
+            if (!entry.startsWith('dsh-ops-mutate-home-'))
+                continue
+            const stale = path.join(tmpdir(), entry)
+            try {
+                if (Date.now() - statSync(stale).mtimeMs > 86_400_000)
+                    rmSync(stale, { recursive: true, force: true })
+            }
+            catch {
+                // Another run may be using it right now; leaving it is the safe outcome.
+            }
+        }
+        testHome = mkdtempSync(path.join(tmpdir(), 'dsh-ops-mutate-home-'))
+    }
+    return testHome
+};
+process.once('exit', () => {
+    if (testHome !== undefined)
+        rmSync(testHome, { recursive: true, force: true });
+});
 
 /** Each entry: one deliberate break, and the gate that has to notice it. */
 export const MUTATIONS = [
@@ -4332,13 +4361,14 @@ function runCommand(args) {
     // several checks is reported against whichever one happens to fail first. The flag has to
     // come first: node hands everything after the script path to the script itself.
     const argv = gateArgv(args);
+    const home = testHomePath();
     const result = spawnSync(process.execPath, argv, {
         cwd: ROOT,
         encoding: 'utf8',
         env: {
             ...process.env, TEMP: TMP, TMP,
-            DSH_HOME: TEST_HOME,
-            DSH_OPS_SPAWN_TRACE_MARKER: path.join(TEST_HOME, 'no-trace.on'),
+            DSH_HOME: home,
+            DSH_OPS_SPAWN_TRACE_MARKER: path.join(home, 'no-trace.on'),
         },
         timeout: 600000,
     });
