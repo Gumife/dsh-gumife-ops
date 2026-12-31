@@ -127,6 +127,10 @@ As of: 2026-12-27T20:20
 
 **`bin/check-types.mjs` 有意跳过没有同名 `.js` 的 `.d.ts`**：那条 `continue` 被变异 `type-drift-sibling-skip-dropped` 守着，变异说明写的是「把无运行时的声明报成 stale 会让每条孤儿注解变成误报」。代价是死声明无人发现——`lib/settings/` 下一个声明（其实现已在 `c7b9306` 那次提交里删除）从那时起一直留到本轮才被删掉，期间类型门照常打印「every one of them still exported」。要收紧得先证明不存在合法的「只有声明、没有运行时」模块，属设计改动，未做。
 
+**`native/src/bash.rs` 的两处（本轮读码确认，未改）**：`native/src/bash.rs:52`/`:73` 在 spill 文件建不出来或写失败时丢掉错误，`:85` 仍把请求路径当作 `spillPath` 回传，于是回答里给出一个不存在（或上次运行遗留同名）的路径；`:210` 的 `try_wait` 观测失败与「被信号杀死」走同一分支，输出 `signal: true`。**本机改不了也验不了**：`cargo check --offline` 在 build script 阶段就失败（`could not compile io-extras (build script)` 等 10 个包），需要 MSVC 的 `link.exe`。改一段编译不了的原生代码等于把风险推给 CI，所以只记录。
+
+**`lib/shells/host-tool.js:110` 的 `sandbox.denied` 语义**：审批被拒时 catch 无条件写 `denied: false`。但该字段的两个消费方（`lib/shells/host-contract.js:55`、`lib/shells/jobs.js:49`）会把它渲染成「sandbox denied file access under … mode」，改成 `true` 反而会把「用户拒绝」说成「沙箱拒绝」。错误文本里已有 `APPROVAL_DENIED`，可判读，故不改，记录这处歧义。
+
 重开条件：能编译 native 的环境（VS Build Tools 的 `link.exe`）。届时应先补一条 `maxBytes` 取最小合法值时的分页推进用例，和一条孙进程持管道时的部分输出用例。
 
 ## 实测数字
