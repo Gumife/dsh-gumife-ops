@@ -5,6 +5,27 @@ All notable changes to this package are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0-local.19] - 2026-12-31
+
+### Fixed
+- **The download guard no longer goes quiet for a whole command.** Any `$` skipped inspection
+  outright; a substitution is now blanked instead of dropping the segment that carries it, so
+  `curl -o p.exe https://x/a-$(date).exe` is seen. Arithmetic (`$((1+1))`) is blanked too.
+- **A refusal no longer forwards a placeholder URL**, and a hit whose URL cannot be read back keeps
+  the hit rather than reporting no URL -- the policy reads an absent URL as an allow.
+- **`bin/unzip.mjs` refuses `..\..\` on Windows.** The check split on `/` only, and the existing
+  test used `../`, so it passed while a backslash name escaped the destination.
+- **pre-commit runs the ratchet for every scope it reads** (`bin/`, `arch/`, `.github/`) and prints
+  the gate's output instead of sending it to `/dev/null`.
+- **`mutate-gates.mjs` no longer creates its private home at import.** A locked `%TEMP%` failed two
+  test files during import, with no assertion text, and read as an intermittent failure.
+- **The reclaim inventory keeps seeing a spill file that was renamed twice**, and the shell's
+  per-instance directory is listed so a leaked one is visible.
+
+### Changed
+- **The export budget is the measured count, and the comparison is exact.** It sat at 992 against
+  951, so 41 exports could be added unnoticed; that slack is why the `orphan-export` mutation had
+  been surviving on CI. CI is green again.
 ## [0.6.0-local.18] - 2026-12-31
 
 ### Fixed
