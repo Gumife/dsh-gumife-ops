@@ -72,7 +72,9 @@ if [ -f test/local/mutation-coverage-ratchet.test.mjs ] && command -v node >/dev
     # The filter must name every scope the ratchet reads. `bin/` and `arch/` were missing, so a
     # commit that changed a file's density there skipped this check entirely and only CI noticed
     # (2026-12-31 review).
-    if git diff --cached --name-only | grep -qE '^(scripts/|lib/|bin/|arch/|ops-coverage/|test/)'; then
+    # `.github/` too: the ratchet's own cases read the workflow file, so a change there can move a
+    # recorded count without this gate ever running (2026-12-31 review).
+    if git diff --cached --name-only | grep -qE '^(scripts/|lib/|bin/|arch/|ops-coverage/|test/|\.github/)'; then
         if ! ratchet_output="$(node --test test/local/mutation-coverage-ratchet.test.mjs 2>&1)"; then
             printf '%s\n' "$ratchet_output" | grep -E 'AssertionError|grew from|shrank from|dropped below|no mutant names|has a mutant' | head -10 >&2
             echo "pre-commit: the mutation baseline no longer matches the tree" >&2
