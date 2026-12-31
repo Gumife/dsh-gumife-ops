@@ -8,12 +8,16 @@
  * about to be corrected -- and getting it wrong is silent until a gate says otherwise. It cost
  * half an evening of red-green loops to learn that (2026-12-30).
  *
- * The numbers themselves still need a person: this prints what `state-numbers` and the inventory
- * table still disagree with, and exits non-zero until they are corrected. It does not write them.
+ * The declared numbers are the exception: every figure `state-numbers` compares is derived from the
+ * tree, so the correction is never a judgement -- it is the number the gate just printed, and asking
+ * a person to retype it produces exactly the drift the gate exists to catch. That one is written and
+ * the gate re-run, so a wrong value can only fail twice, never pass silently. The inventory table is
+ * still a person's job: its answer is a judgement about what was read, not a count.
  *
  * Usage: node scripts/sync-all.mjs [--quiet]
  */
 import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -47,11 +51,18 @@ for (const [label, script, args] of STEPS) {
 }
 console.log('sync: the mechanical parts are in step');
 
-/** The parts a person still owns: the declared numbers. Printed, never written. */
 const CHECKS = ['state-numbers', 'mutation-naked-accounted'];
 let declared = 0;
 for (const name of CHECKS) {
-    const result = spawnSync(process.execPath, ['--test', path.join(ROOT, 'test', 'local', name + '.test.mjs')], { cwd: ROOT, encoding: 'utf8' });
+    const gateTest = () => spawnSync(process.execPath, ['--test', path.join(ROOT, 'test', 'local', name + '.test.mjs')], { cwd: ROOT, encoding: 'utf8' });
+    let result = gateTest();
+    if (result.status !== 0 && name === 'state-numbers') {
+        const told = rewriteDeclared(result.stdout + result.stderr);
+        if (told.length > 0) {
+            result = gateTest();
+            if (result.status === 0) console.log('  wrote ' + told.length + ' declared number(s) into docs/STATE.md: ' + told.join(', '));
+        }
+    }
     if (result.status === 0) {
         if (!QUIET) console.log('  ok    ' + name);
         continue;
@@ -63,7 +74,36 @@ for (const name of CHECKS) {
     console.log(at < 0 ? text.trim().split(String.fromCharCode(10)).slice(-6).join(String.fromCharCode(10)) : text.slice(at, at + 400).split(String.fromCharCode(10)).map((line) => '        ' + line.trim()).join(String.fromCharCode(10)));
 }
 if (declared > 0) {
-    console.log('declared numbers still disagree with the tree: edit docs/STATE.md and docs/VERIFICATION-INVENTORY.md by hand, then re-run');
+    console.log('declared numbers still disagree with the tree: edit docs/VERIFICATION-INVENTORY.md by hand, then re-run');
     process.exit(1);
 }
 console.log('sync: every declared number matches the tree');
+
+/**
+ * Rewrite the `## 实测数字` block from the drift the gate just printed.
+ *
+ * The input is the gate's own assertion text -- "key: declared N, measured M" -- so the only way to
+ * be wrong here is for the gate to be wrong, and the caller re-runs it to find out. Returns the keys
+ * that changed; an empty list means the block did not carry them (the gate then fails as before).
+ */
+function rewriteDeclared(driftText) {
+    const pairs = [...driftText.matchAll(/([a-z_]+): declared (\d+), measured (\d+)/g)].map((m) => [m[1], m[3]]);
+    if (pairs.length === 0) return [];
+    const wanted = new Map(pairs);
+    const doc = path.join(ROOT, 'docs', 'STATE.md');
+    const lines = readFileSync(doc, 'utf8').split(String.fromCharCode(10));
+    const heading = lines.findIndex((line) => line.startsWith('## 实测数字'));
+    if (heading < 0) return [];
+    const fence = lines.findIndex((line, i) => i > heading && line.trim() === '```');
+    if (fence < 0) return [];
+    const written = [];
+    for (let i = fence + 1; i < lines.length && lines[i].trim() !== '```'; i += 1) {
+        const key = lines[i].trim().split(/\s+/)[0];
+        if (!wanted.has(key)) continue;
+        lines[i] = key + ' ' + wanted.get(key);
+        written.push(key);
+    }
+    if (written.length === 0) return [];
+    writeFileSync(doc, lines.join(String.fromCharCode(10)));
+    return written;
+}

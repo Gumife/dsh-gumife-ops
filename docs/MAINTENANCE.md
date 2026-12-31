@@ -183,12 +183,15 @@ gh release view v$VER --json assets    # 读回 digest，与本地 sha256sum 逐
 
 ### 7.8 同步实测数字（**最后一步**，所有文件都就位之后）
 
-`docs/STATE.md` 的 `## 实测数字` 块必须等于树上真实的数字，判据只有一条：
+`docs/STATE.md` 的 `## 实测数字` 块必须等于树上真实的数字，判据只有一条命令：
 
 ```bash
-node ops-coverage/fix-ledgers.mjs --apply      # 两份 CSV 台账
-node --test test/local/state-numbers.test.mjs  # 报出 declared 与 measured 的差
+node scripts/sync-all.mjs
 ```
+
+它内部先 `fix-ledgers --apply` 修两份 CSV 台账，再把 `state-numbers` 报出的差**写回那个块**，然后重跑同一道 gate 自检——写错不可能通过，只会红两次。这条以前要人把差手抄进 `docs/STATE.md`，而抄写正是这道 gate 要防的东西（2026-12-31 改成自写）。
+
+`test/local/state-numbers.test.mjs` 仍是唯一的判据来源：CI 不跑 sync，所以数字漂了照样红。
 
 三个口径不同，别混：
 
