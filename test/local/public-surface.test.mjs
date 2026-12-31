@@ -90,7 +90,11 @@ import { test } from 'node:test';
 // the file it produces can be asserted without mounting the gate.
 // 986 -> 992: the transcript evidence module exports its six steps (slug, path, tail decode,
 // write-tool test, session test, tool list) so each can be pinned without mounting the gate.
-const BUDGET = 992;
+// 992 -> 951: the surface had shrunk to 951 while the ceiling stayed at the old number, so 41
+// exports could be added without this gate saying anything -- the mutation that adds one unused
+// export survived on CI for exactly that reason (2026-12-31 review). The number is now the
+// measured count and the comparison is exact, so a removal has to lower it in the same change.
+const BUDGET = 951;
 const IDENTIFIER = /[A-Za-z_$][A-Za-z0-9_$]*/g;
 const DECLARATION = /^export\s+(?:async\s+)?(?:function|class|const|let)\s+([A-Za-z0-9_$]+)/gm;
 
@@ -155,9 +159,9 @@ function surface() {
 
 test('the lib export surface stays inside its budget', () => {
     const names = surface();
-    assert.ok(names.length <= BUDGET,
+    assert.equal(names.length, BUDGET,
         'lib exports ' + names.length + ' names, budget ' + BUDGET
-        + ' - export only what another module or the package needs, and bump the budget in the same change');
+        + ' - export only what another module or the package needs, and change this number in the same change');
 });
 
 test('every export is used somewhere outside the file that declares it', () => {
