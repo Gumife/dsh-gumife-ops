@@ -183,8 +183,13 @@ if (listed.status !== 0) {
     // Three failures used to look identical: no tar at all (spawnSync reports no status and no
     // stderr), a tar that cannot read the archive, and a tar that rejects the flag. Naming which
     // one it is costs four lines (2026-12-31 review).
-    if (plain.error?.code === 'ENOENT')
-        die('pack contents', 'tar is not on PATH, so nothing inspected the archive', 'install tar, or run the release where the archive can be listed')
+    // Any failure to start tar leaves `status` and `stderr` empty, so `error` is the only evidence:
+    // a tar that exists but cannot execute (EACCES/EPERM) or output past maxBuffer (ENOBUFS) used to
+    // reach the archive branch and blame the archive (2026-12-31 review).
+    if (plain.error !== undefined) {
+        const code = String(plain.error?.code ?? 'unknown')
+        die('pack contents', 'tar could not be started (' + code + '), so nothing inspected the archive', code === 'ENOENT' ? 'install tar, or run the release where the archive can be listed' : 'tar is on PATH but could not run; check permissions and the output size')
+    }
     const first = (plain.stderr || '').trim().split(String.fromCharCode(10))[0]
     const second = listed === plain ? '' : (listed.stderr || '').trim().split(String.fromCharCode(10))[0]
     die('pack contents', 'tar could not list the archive (' + (first || second || 'no output') + '): nothing verified the payload is excluded', second !== '' && second !== first ? 'both tar forms failed (' + second + '); suspect the archive before the tool' : 'the tar on PATH cannot read this archive; confirm it is a valid .tar.gz')

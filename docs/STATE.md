@@ -119,6 +119,8 @@ As of: 2026-12-27T20:20
 
 `dsh-ops-windows-metadata` 本机 13 条用例中 8 条失败，错为 `code 5 拒绝访问`；**成因未证实**：该 crate 注释称不需要启用特权，本进程确实未提权，而 CI（`.github/workflows/ci.yml`）在 `windows-latest` 上跑同一条 `cargo test --workspace`。要定性只需一次提权对照。
 
+`scripts/release.mjs` 的变异基线从 56 记到 78（历轮新增的发布闸门）。**评审指出这是把门禁抬过检查点，而非它注释里说的“record why”**——基线文件是纯数字，理由只在提交信息里；且那四处新判断是纯字符串比较、可以测。更好的做法（未做）：把 tar 失败判定抽成 `classifyTarFailure(plain, listed)` 并配 1 条测试 + 1 条变异，release.mjs 会降到 65 markers、基线可保持 56。
+
 重开条件：能编译 native 的环境（VS Build Tools 的 `link.exe`）。届时应先补一条 `maxBytes` 取最小合法值时的分页推进用例，和一条孙进程持管道时的部分输出用例。
 
 ## 实测数字
@@ -132,7 +134,7 @@ js_lines 37675
 rust_files 191
 rust_lines 52498
 aux_files 417
-aux_lines 43793
+aux_lines 43798
 mutations 471
 mutated_files 141
 test_files 360
