@@ -52,6 +52,25 @@ gh workflow run publish.yml --repo Gumife/dsh-gumife-ops -f dry_run=false   # �
 - token 是仓库 secret `NPM_TOKEN`，granular、**30 天轮换**（当前这枚 2027-01-30 到期）。过期的表现是 401/403，不是静默成功。
 - 账号开着**暂存发布**：`npm publish` 先落 staging，registry 上出现占位版本 `0.0.0-stage`（描述写着 "Temporary package placeholder for staged publishing"），需在 npmjs.com 的 **Staged Packages** 点 Approve 才生效。**CI 发版同样如此**，即最后一步仍是一次人工点击。批准后占位版本 `0.0.0-stage` 仍留在 `versions` 里（`npm i <pkg>@0.0.0-stage` 可解析到它），要清掉得 `npm unpublish`。
 
+## 发完之后：两个 `latest` 要手工挪
+
+流水线只做两件事：`gh release create … --prerelease` 与 `npm publish --tag local`。所以**发完这一版，两个渠道的「最新」都还停在上一版**：
+
+- GitHub 的 Latest 只有 `prerelease=false` 的 release 能占，流水线硬写 `--prerelease`；
+- npm 的 `latest` 只在包里第一个真实版本落地时自动打一次，之后要人推。
+
+```bash
+# npm
+npm dist-tag add dsh-gumife-ops@<version> latest --registry=https://registry.npmjs.org
+# GitHub（先取 id）
+gh api repos/Gumife/dsh-gumife-ops/releases/tags/v<version> --jq .id
+gh api -X PATCH repos/Gumife/dsh-gumife-ops/releases/<id> -F prerelease=false -f make_latest=true
+```
+
+**这是一个需要人判断的动作，不是漏掉的步骤**：把 `--prerelease` 摘掉等于对外说「这个版本稳定」。本包只在 `win32-x64` 上跑过，愿不愿意这么宣是你的选择；不挪的代价是 Releases 页首推一个更旧的版本。
+
+核对：`npm view dsh-gumife-ops dist-tags` 与 `gh api repos/Gumife/dsh-gumife-ops/releases/latest --jq .tag_name`。dist-tag 写入后立刻回读可能仍是旧值（CDN 缓存），直接问 `https://registry.npmjs.org/-/package/dsh-gumife-ops/dist-tags` 最可靠。
+
 ## 更正：此前的版本描述的东西并不存在（2026-12-31）
 
 上一版 81 行描述的是一个 `.github/workflows/release.yml`：tag 触发、四平台矩阵、`SHA256SUMS`、npm「未实现」、以及一个 `scripts/apply-ruleset.mjs` 分支保护脚本。逐条核对结果：
