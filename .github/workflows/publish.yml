@@ -84,3 +84,20 @@ jobs:
           # --prerelease: the package has only ever run on one platform, and saying
           # 'latest' about it would claim more than that.
           gh release create "v$version" @assets --notes-file "docs/releases/v$version.md" --prerelease
+
+      # npm is the second channel for the same version, and it runs *after* the Release on purpose.
+      # The archive is the record: the release notes carry the digests, and an npm version cannot be
+      # republished once it exists. A failure here leaves a Release whose npm counterpart can still be
+      # pushed by hand; the other order would leave an npm version nobody can point at.
+      #
+      # Note: if the account has staged publishing on, this lands in the staging area and needs one
+      # approval on npmjs.com before it is live.
+      - name: Publish to npm
+        if: ${{ !inputs.dry_run }}
+        shell: pwsh
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # npm reads the token from a config line; the runner's own profile is the place for it.
+          Set-Content -Path (Join-Path $env:USERPROFILE '.npmrc') -Value "//registry.npmjs.org/:_authToken=$env:NODE_AUTH_TOKEN" -NoNewline
+          npm publish --tag local --registry=https://registry.npmjs.org
