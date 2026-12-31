@@ -31,7 +31,7 @@ test('rewriteDeclared refuses to touch the block when the gate did not name a ke
     const { doc, dir } = withDoc(['## 实测数字', '```', 'rust_lines 1', '```'].join(String.fromCharCode(10)));
     try {
         const before = readFileSync(doc, 'utf8');
-        assert.deepEqual(rewriteDeclared('no pairs here', doc), []);
+        assert.deepEqual(rewriteDeclared('update the block in docs/STATE.md: mutations: declared 1, measured 2', doc), []);
         assert.equal(readFileSync(doc, 'utf8'), before);
     } finally { rmSync(dir, { recursive: true, force: true }); }
 });
