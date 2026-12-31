@@ -1,0 +1,35 @@
+name: npm landing check
+
+# npm publish returns success once the registry accepts the upload. With staged publishing on, the
+# version stays private until a maintainer approves it with 2FA, so a green publish workflow is
+# not proof that the version is installable. This check runs on a schedule so the comparison does
+# not depend on anyone remembering to make it.
+#
+# A missing version opens one issue per release after the grace period. Closing that issue by hand
+# marks the version as never going to npm, and the check leaves it alone afterwards. When a version
+# appears, its open issue is commented on and closed. Run node scripts/check-npm-landing.mjs --dry-run
+# to look without writing.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Compare releases with npm versions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/check-npm-landing.mjs

@@ -4743,3 +4743,10 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 `scripts/sync-all.mjs` 的 `rewriteDeclared` 从 gate 的断言文本里读出「declared / measured」并写回 `docs/STATE.md`，再重跑同一 gate；本轮为它补一条纯测试（临时文件，不碰 docs/STATE.md）和一条变异 `state-number-writer-off-by-one`（写入值 +1，期望被抓住）。
 
 - `test/local/state-numbers-selfrepair.test.mjs`（37 行，read）
+
+## 第 244 轮：把 npm 上线检查写进流程
+
+`publish.yml` 在 `npm publish` 之后立刻查一次 registry 并把结果写进 run summary；新增 `.github/workflows/npm-landing.yml` 每天 03:17 UTC（也可手动触发）对比最近 30 天 release 与 npm 的 `versions`：超过 12 小时仍未上线就开 issue，上线后自动关闭对应 issue。纯判据在 `scripts/check-npm-landing.mjs`，配套 5 条测试与两条变异（草稿 release 未过滤、宽限边界多等一次）。
+
+- `scripts/check-npm-landing.mjs`（140 行，read）
+- `test/local/npm-landing.test.mjs`（46 行，read）

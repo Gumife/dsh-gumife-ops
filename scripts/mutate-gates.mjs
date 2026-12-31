@@ -4370,6 +4370,24 @@ export const MUTATIONS = [
         command: ["--test", "test/local/state-numbers-selfrepair.test.mjs"],
         gate: "rewriteDeclared writes the measured value the gate printed and leaves the rest alone",
     },
+    {
+        id: "npm-landing-draft-not-filtered",
+        what: "a draft release is counted as published, so a version nobody released yet lands in the comparison",
+        file: "scripts/check-npm-landing.mjs",
+        find: "        .filter((r) => r && !r.draft && typeof r.tag_name === 'string' && r.tag_name.startsWith('v'))",
+        replace: "        .filter((r) => r && typeof r.tag_name === 'string' && r.tag_name.startsWith('v'))",
+        command: ["--test", "test/local/npm-landing.test.mjs"],
+        gate: "releasedVersions keeps non-draft v-tags inside the window, newest first",
+    },
+    {
+        id: "npm-landing-grace-inclusive",
+        what: "a release missing for exactly the grace period is still grace, so the alert fires one run late",
+        file: "scripts/check-npm-landing.mjs",
+        find: "    return ageHours >= graceHours ? 'overdue' : 'grace';",
+        replace: "    return ageHours > graceHours ? 'overdue' : 'grace';",
+        command: ["--test", "test/local/npm-landing.test.mjs"],
+        gate: "landingVerdict keeps a missing version in grace before the boundary and overdue at it",
+    },
 ];
 
 /**

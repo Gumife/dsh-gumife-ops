@@ -47,10 +47,11 @@ gh workflow run publish.yml --repo Gumife/dsh-gumife-ops -f dry_run=false   # �
 3. **载荷不进仓库**：`runtime/` 由 CI 现编现塞。
 4. **发布前本机必须绿**：`npm run sync`、`node scripts/test-local.mjs`、`verify.ps1`，以及 `npm run verify:release` 与 `npm run check:client`（发布这条路 `prepack` 会点名这两道）。
 
-## npm 渠道的两个事实
+## npm 渠道的几个事实
 
 - token 是仓库 secret `NPM_TOKEN`，granular、**30 天轮换**（当前这枚 2027-01-30 到期）。过期的表现是 401/403，不是静默成功。
 - 账号开着**暂存发布**：`npm publish` 先落 staging，registry 上出现占位版本 `0.0.0-stage`（描述写着 "Temporary package placeholder for staged publishing"），需在 npmjs.com 的 **Staged Packages** 点 Approve 才生效。**CI 发版同样如此**，即最后一步仍是一次人工点击。批准后占位版本 `0.0.0-stage` 仍留在 `versions` 里（`npm i <pkg>@0.0.0-stage` 可解析到它）。
+- **上线由流程自动核对，不靠记性**：`publish.yml` 在 `npm publish` 之后立刻查一次 registry，把结果写进 run 的 summary；版本未公开会打 warning 并写明批准入口，不会让 step 失败（暂存发布本来就在等批准）。另有 `.github/workflows/npm-landing.yml` 每天 03:17 UTC 巡检最近 30 天的 release 与 registry 的 `versions`：超过 12 小时仍未上线就开 issue，上线后自动关闭对应 issue；手动关掉 issue 表示该版本不会上 npm，不再提醒。手动核对一条命令：`npm view <包名>@<version> version --registry=https://registry.npmjs.org`（返回版本号=已上线，E404=未上线）。
 
 **它删不掉，别再试（2026-12-31 实测三次，每次都换了一种凭据）：**
 

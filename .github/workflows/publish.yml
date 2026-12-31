@@ -101,3 +101,26 @@ jobs:
           # npm reads the token from a config line; the runner's own profile is the place for it.
           Set-Content -Path (Join-Path $env:USERPROFILE '.npmrc') -Value "//registry.npmjs.org/:_authToken=$env:NODE_AUTH_TOKEN" -NoNewline
           npm publish --tag local --registry=https://registry.npmjs.org
+
+      # npm publish returns success once the registry accepts the upload. With staged publishing on
+      # this account the version stays private until a maintainer approves it with 2FA, so the green
+      # check alone does not say whether the version is installable. This step names which happened;
+      # npm-landing.yml keeps checking after the run ends and opens an issue if it stays missing.
+      - name: Report npm landing
+        if: ${{ !inputs.dry_run }}
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          $spec = $pkg.name + '@' + $pkg.version
+          $null = npm view $spec version --registry=https://registry.npmjs.org 2>&1
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "npm: $spec is live on the registry"
+            "npm: $spec is live on the registry." | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+          } else {
+            Write-Host "::warning::npm accepted $spec but the version is not public yet. Staged publishing needs an approval with 2FA on npmjs.com (Staged Packages) or npm stage approve <stage-id>."
+            @(
+              "npm accepted $spec, but the version is not public yet.",
+              "Staged publishing needs an approval with 2FA on npmjs.com (Staged Packages) or npm stage approve <stage-id>.",
+              "npm-landing.yml checks the registry daily and opens an issue if the version is still missing 12 hours after the release."
+            ) | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+          }
