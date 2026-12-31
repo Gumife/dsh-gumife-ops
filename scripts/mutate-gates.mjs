@@ -4377,7 +4377,7 @@ export const MUTATIONS = [
         find: "        .filter((r) => r && !r.draft && typeof r.tag_name === 'string' && r.tag_name.startsWith('v'))",
         replace: "        .filter((r) => r && typeof r.tag_name === 'string' && r.tag_name.startsWith('v'))",
         command: ["--test", "test/local/npm-landing.test.mjs"],
-        gate: "releasedVersions keeps non-draft v-tags inside the window, newest first",
+        gate: "latestRelease picks the newest non-draft v-tag and ignores drafts and other tags",
     },
     {
         id: "npm-landing-grace-inclusive",
