@@ -22,7 +22,7 @@ export const BASELINE_PATH = path.join(REPO, 'ops-coverage', 'mutation-baseline.
 /** Each scope carries its own threshold: a 400-line generated client and a 90-line gate script are not the same debt. */
 export const SCOPES = Object.freeze({ lib: 50, scripts: 50, bin: 50, arch: 50 });
 // How much one uncovered file may grow before the ratchet calls it growth. It is per file, so the
-// real headroom is this times the number of recorded files -- measured 2026-12-28: ten files, nine
+// real headroom is this times the number of recorded files -- measured 2026-12-31: ten files, nine
 // of them exactly at their recorded count and the mutation table two markers up, leaving 198.
 // The allowance exists because `markerCount` is a coarse proxy: editing a message, adding a branch
 // to a covered part of the file, or adding one entry to the table moves it by a few. Without it
@@ -74,7 +74,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
     for (const file of removed) console.log('  covered ', file);
     for (const file of grown) console.log('  grown   ', file, currentFiles[file], '->', next.files[file]);
     if (process.argv.includes('--write')) {
+        // One `--write` rewrote all ten numbers: it absorbed unaudited growth into the baseline and
+        // silently reverted every hand decision (the recorded 312 for ptc.js, the corrected 1159
+        // here). It may add the files that became dense and drop the ones the table now covers;
+        // changing an existing number stays a hand edit, so the diff shows the intent (2026-12-31).
+        for (const file of Object.keys(next.files))
+            if (file in currentFiles)
+                next.files[file] = currentFiles[file];
         fs.writeFileSync(BASELINE_PATH, JSON.stringify(next, null, 2) + '\n');
-        console.log('written', BASELINE_PATH);
+        console.log('written', BASELINE_PATH, '| existing numbers kept; change them by hand');
     }
 }
