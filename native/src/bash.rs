@@ -50,6 +50,9 @@ fn read_limited(
     let mut total = 0u64;
     let mut truncated = false;
     let mut sink = spill.as_ref().and_then(|path| std::fs::File::create(path).ok());
+    // A path is not a spill until something is in it: a create that failed, or a write that did,
+    // leaves the caller holding an address that holds nothing (2026-12-31 review).
+    let mut spilled = sink.is_some();
     let mut buffer = [0u8; 16 * 1024];
     loop {
         let read = match source.read(&mut buffer) {
@@ -69,8 +72,11 @@ fn read_limited(
             truncated = true;
         }
         if let Some(file) = sink.as_mut() {
-            // The spill file is the honest copy: it keeps everything the cap dropped.
-            let _ = file.write_all(&buffer[..read]);
+            // The spill file is the honest copy: it keeps everything the cap dropped. A write that
+            // fails makes that a lie, so the path stops being reported.
+            if file.write_all(&buffer[..read]).is_err() {
+                spilled = false;
+            }
         }
         // Publish as we read. A grandchild can hold the write end of the pipe after the command
         // itself exits; a reader that only speaks at EOF then reports nothing at all, and the
@@ -79,10 +85,10 @@ fn read_limited(
             slot.text.clone_from(&text);
             slot.total = total;
             slot.truncated = truncated;
-            slot.spill.clone_from(&spill);
+            slot.spill = if spilled { spill.clone() } else { None };
         }
     }
-    Captured { text, total, truncated, spill: spill.filter(|_| total > 0) }
+    Captured { text, total, truncated, spill: if spilled && total > 0 { spill } else { None } }
 }
 
 /// Drain one stream on its own thread so a full pipe never deadlocks the other.
@@ -209,6 +215,8 @@ pub fn run(request: &Request) -> Result<Value> {
         match child.try_wait() {
             Ok(Some(status)) => break Some(status),
             Ok(None) => {}
+            // A wait that failed is not a signal: nothing was observed, and the child may still be
+            // running. Reporting `signal: true` there would put a fact where there is a gap.
             Err(_) => break None,
         }
         if deadline.is_some_and(|deadline| started.elapsed() >= deadline) {
@@ -250,7 +258,7 @@ pub fn run(request: &Request) -> Result<Value> {
     Ok(json!({
         "status": if timed_out { "timedout" } else { "completed" },
         "exitCode": exit_code,
-        "signal": status.and_then(|status| status.code()).is_none() && !timed_out,
+        "signal": matches!(status.as_ref().map(|status| status.code()), Some(None)) && !timed_out,
         "durationMs": duration,
         "timedOut": timed_out,
         "stdout": streams[0].value(),
@@ -361,5 +369,25 @@ mod tests {
         // The spill file is the whole stream: the cap only limits the answer.
         assert!(spilled.len() >= 16);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // A spill path that cannot be created is not a spill. Reporting it hands the caller an address
+    // that holds nothing -- or a stale file from an earlier run (2026-12-31 review).
+    #[test]
+    fn a_spill_path_that_cannot_be_created_is_not_reported() {
+        let dir = std::env::current_dir()
+            .expect("cwd")
+            .join("target")
+            .join(format!("bash-spill-missing-{}", std::process::id()));
+        // The directory is deliberately never created, so File::create cannot succeed.
+        let path = dir.join("stdout.txt");
+        let value = run(&request(json!({
+            "argv": shell_argv("echo hello"),
+            "maxBytes": 1024,
+            "stdoutSpill": path.to_string_lossy(),
+        })))
+        .expect("run");
+        assert_eq!(value["stdout"]["spillPath"], json!(null));
+        assert!(!path.exists());
     }
 }
