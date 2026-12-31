@@ -179,8 +179,16 @@ const plain = run('tar', ['-tzf', tarFile])
 // so replacing the first error with "option not supported" hides why the read failed -- and the
 // caller was then told to install a tar that is already installed (2026-12-31 review).
 const listed = plain.status === 0 ? plain : run('tar', ['--force-local', '-tzf', tarFile])
-if (listed.status !== 0)
-    die('pack contents', 'tar could not list the archive (' + ((plain.stderr || '').trim().split(String.fromCharCode(10))[0] || 'no output') + '): nothing verified the payload is excluded', 'open the archive with another tool and confirm it lists; the tar on PATH cannot read it')
+if (listed.status !== 0) {
+    // Three failures used to look identical: no tar at all (spawnSync reports no status and no
+    // stderr), a tar that cannot read the archive, and a tar that rejects the flag. Naming which
+    // one it is costs four lines (2026-12-31 review).
+    if (plain.error?.code === 'ENOENT')
+        die('pack contents', 'tar is not on PATH, so nothing inspected the archive', 'install tar, or run the release where the archive can be listed')
+    const first = (plain.stderr || '').trim().split(String.fromCharCode(10))[0]
+    const second = listed === plain ? '' : (listed.stderr || '').trim().split(String.fromCharCode(10))[0]
+    die('pack contents', 'tar could not list the archive (' + (first || second || 'no output') + '): nothing verified the payload is excluded', second !== '' && second !== first ? 'both tar forms failed (' + second + '); suspect the archive before the tool' : 'the tar on PATH cannot read this archive; confirm it is a valid .tar.gz')
+}
 if (listed.stdout.trim() === '')
     die('pack contents', 'tar listed nothing, so the payload check verified nothing', 'confirm the archive is not empty before publishing')
 if (listed.stdout.includes('niubash/winuxcmd'))

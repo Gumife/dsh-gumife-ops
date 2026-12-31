@@ -117,6 +117,8 @@ As of: 2026-12-27T20:20
 
 | `package.json` 的 `bench:*` | `bench/cli.mjs` **从未进入 git**（`git log --all -- bench` 为 0 条），目录也不在盘上；脚本的提示却写「repository-only…run from a dsh-ops checkout」，读起来像换个 checkout 就有。结果：克隆出来的仓库**跑不了任何基准** | 结构确定（历史与目录双重核对） |
 
+`dsh-ops-windows-metadata` 本机 13 条用例中 8 条失败，错为 `code 5 拒绝访问`；**成因未证实**：该 crate 注释称不需要启用特权，本进程确实未提权，而 CI（`.github/workflows/ci.yml`）在 `windows-latest` 上跑同一条 `cargo test --workspace`。要定性只需一次提权对照。
+
 重开条件：能编译 native 的环境（VS Build Tools 的 `link.exe`）。届时应先补一条 `maxBytes` 取最小合法值时的分页推进用例，和一条孙进程持管道时的部分输出用例。
 
 ## 实测数字
@@ -130,7 +132,7 @@ js_lines 37675
 rust_files 191
 rust_lines 52498
 aux_files 417
-aux_lines 43785
+aux_lines 43793
 mutations 471
 mutated_files 141
 test_files 360
