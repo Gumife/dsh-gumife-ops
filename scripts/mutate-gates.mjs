@@ -28,31 +28,61 @@ const TMP = path.join(ROOT, 'native', 'target', 'mutate-tmp');
 // during import, with no assertion text and nothing naming the cause; it read as an intermittent
 // failure that went away on a retry. The directory was never removed either: 49 of them were sitting
 // in %TEMP% (2026-12-31 review).
+const HOME_PREFIX = 'dsh-ops-mutate-home-';
 let testHome;
+/** A pid that is still there owns its directory; signals and retries are the rest of the story. */
+const stillRunning = (pid) => {
+    try {
+        process.kill(pid, 0);
+        return true;
+    }
+    catch {
+        return false;
+    }
+};
+const removeHome = (directory) => {
+    try {
+        // A timed-out run leaves a grandchild holding the directory; retrying briefly is what turns
+        // EPERM into a removed directory (2026-12-31 review).
+        rmSync(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+    }
+    catch {
+        // Still held: the next run's sweep will take it once its owner is gone.
+    }
+};
 const testHomePath = () => {
     if (testHome === undefined) {
-        // Sweep what crashed runs left behind: those directories were never removed before the exit
-        // hook existed. A concurrent run is minutes old, so only day-old ones go.
+        // Sweep what crashed runs left behind. A directory whose pid is gone, or one a day old, is
+        // nobody's; a live pid may be a run that has been going for hours (473 mutations, 600s each).
         for (const entry of readdirSync(tmpdir())) {
-            if (!entry.startsWith('dsh-ops-mutate-home-'))
+            if (!entry.startsWith(HOME_PREFIX))
                 continue
-            const stale = path.join(tmpdir(), entry)
+            const full = path.join(tmpdir(), entry)
+            const pid = Number(entry.slice(HOME_PREFIX.length).split('-')[0])
+            const owner = Number.isInteger(pid) && pid > 0 ? stillRunning(pid) : true
             try {
-                if (Date.now() - statSync(stale).mtimeMs > 86_400_000)
-                    rmSync(stale, { recursive: true, force: true })
+                if (!owner || Date.now() - statSync(full).mtimeMs > 86_400_000)
+                    removeHome(full)
             }
             catch {
-                // Another run may be using it right now; leaving it is the safe outcome.
+                // Vanished under us; nothing to do.
             }
         }
-        testHome = mkdtempSync(path.join(tmpdir(), 'dsh-ops-mutate-home-'))
+        testHome = mkdtempSync(path.join(tmpdir(), HOME_PREFIX + process.pid + '-'))
     }
     return testHome
 };
 process.once('exit', () => {
     if (testHome !== undefined)
-        rmSync(testHome, { recursive: true, force: true });
+        removeHome(testHome);
 });
+for (const signal of ['SIGINT', 'SIGTERM'])
+    process.once(signal, () => {
+        // `exit` does not fire for a signal, so an interrupted run used to leak its directory.
+        if (testHome !== undefined)
+            removeHome(testHome);
+        process.exit(130);
+    });
 
 /** Each entry: one deliberate break, and the gate that has to notice it. */
 export const MUTATIONS = [
