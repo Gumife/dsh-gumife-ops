@@ -80,8 +80,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
     console.log('naked files', Object.keys(next.files).length, '| new', added.length, '| covered since', covered.length, '| dropped', dropped.length, '| grown', grown.length);
     for (const file of added) console.log('  new     ', file, next.files[file]);
     for (const file of covered) console.log('  covered ', file);
-    for (const file of dropped)
-        console.log('  dropped ', file, currentFiles[file], '->', markerCount(fs.readFileSync(path.join(REPO, file), 'utf8')), '(below the scope threshold now)');
+    for (const file of dropped) {
+        // The file may also have been deleted: reading it would end the whole report with an exception,
+        // which is worse than the silence this branch exists to remove (2026-12-31 review).
+        const full = path.join(REPO, file)
+        const now = fs.existsSync(full) ? markerCount(fs.readFileSync(full, 'utf8')) : null
+        console.log('  dropped ', file, currentFiles[file], '->', now === null ? 'no such file' : now,
+            now === null ? '(the file is gone)' : '(below the scope threshold now)')
+    }
     for (const file of grown) console.log('  grown   ', file, currentFiles[file], '->', next.files[file]);
     // A file that shrank leaves its recorded number above the tree, which quietly widens the tripwire
     // by the difference; nothing else reports it (2026-12-31 review).
