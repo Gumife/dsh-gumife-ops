@@ -2,7 +2,7 @@
 
 [English](README.en.md) | 中文
 
-把 [`dsh-ops`](https://github.com/T-Auto/dsh-ops) 改成我日常顺手样子的一份自用 fork，用 `link:` 装进本机 DSH profile 直接跑。不发布 npm，改动由 AI 按我的要求完成——不承诺可用性，别用于生产。有问题欢迎开 issue，大佬们给点意见就行，纯瞎玩的。
+把 [`dsh-ops`](https://github.com/T-Auto/dsh-ops) 改成我日常顺手样子的一份自用 fork，开发时用 `link:` 装进本机 DSH profile 直接跑；发布物是 GitHub Release 归档，同时也以 `local` 标签发到 npm（预发布）。改动由 AI 按我的要求完成——不承诺可用性，别用于生产。有问题欢迎开 issue，大佬们给点意见就行，纯瞎玩的。
 
 
 ## 开工先跑一条命令
@@ -18,7 +18,10 @@ node scripts/session-brief.mjs
 ## 基线
 
 - **版本**：本地 `0.6.0-local.19`，上游 `main` 当前 `0.5.11`。本地版本号在基线上独立递增，**不等于**上游任一 tag。
-- **安装**：只能 `link:` 进 profile。上游文档里的 `npm i dsh-ops` 和插件市场装的是上游包，装不到这份代码。
+- **安装**：三条路，差别只在**载荷**（`runtime/` 里那个 worker，它不入库）：
+  - **Release 归档**：下 `v0.6.0-local.19` 的 `.zip` / `.tar.gz`，解压到任意目录，用插件面板的「本地目录」或 `link:` 指过去——**已含 worker**，不需要 Rust 工具链。
+  - **npm**：`npm i dsh-gumife-ops@local`（或写死版本号）。只发 `win32-x64`（`os`/`cpu` 已在包内声明），`latest` 标签**不**指向它。
+  - **git clone 不行**：`runtime/win32-x64/*` 被 `.gitignore` 排除（注释写着 payload「never committed」），克隆下来没有 worker。
 
 ## 和上游的区别
 

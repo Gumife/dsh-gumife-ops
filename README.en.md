@@ -2,7 +2,7 @@
 
 [中文](README.md) | English
 
-A personal fork of [`dsh-ops`](https://github.com/T-Auto/dsh-ops), installed into the local DSH profile with `link:` and run from source. Not published to npm. The changes were made by an AI at my request -- no promise that it works, do not run it in production. Bug reports are welcome; there is no promise to fix them and no pull requests.
+A personal fork of [`dsh-ops`](https://github.com/T-Auto/dsh-ops), installed into the local DSH profile with `link:` and run from source during development. What ships is the GitHub Release archive, plus a prerelease on npm under the `local` tag. The changes were made by an AI at my request -- no promise that it works, do not run it in production. Bug reports are welcome; there is no promise to fix them and no pull requests.
 
 ## One command before you touch anything
 
@@ -17,7 +17,10 @@ Every number there is computed by the command; none is read from documentation.
 ## Baseline
 
 - **Version**: `0.6.0-local.19` here; upstream `main` is `0.5.11`. The local number advances on its own, so it **does not** name any upstream tag.
-- **Install**: `link:` into the profile, nothing else. The `npm i dsh-ops` command and the plugin market in upstream's docs install the upstream package, not this code.
+- **Install**: three routes, differing only in the **payload** (`runtime/`, which is not committed):
+  - **Release archive**: get the `.zip` / `.tar.gz` of `v0.6.0-local.19`, unpack it anywhere, and point the plugin panel's local-directory install (or `link:`) at it. The worker is inside; no Rust toolchain needed.
+  - **npm**: `npm i dsh-gumife-ops@local` (or the exact version). Only `win32-x64` is published, declared through `os`/`cpu`; the `latest` tag does **not** point here.
+  - **A git clone will not work**: `runtime/win32-x64/*` is in `.gitignore` (the comment there says the payload is never committed), so a clone has no worker.
 
 ## How it differs from upstream
 
