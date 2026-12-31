@@ -68,7 +68,8 @@ if [ -f test/local/mutation-coverage-ratchet.test.mjs ] && command -v node >/dev
     if git diff --cached --name-only | grep -qE '^(scripts/|lib/|ops-coverage/|test/)'; then
         if ! node --test test/local/mutation-coverage-ratchet.test.mjs >/dev/null 2>&1; then
             echo "pre-commit: the mutation baseline no longer matches the tree" >&2
-            echo "pre-commit: node ops-coverage/mutation-baseline.mjs --write, then re-run the ratchet" >&2
+            echo "pre-commit: node ops-coverage/mutation-baseline.mjs --write syncs the entry list only" >&2
+            echo "pre-commit: a \"grew from X to Y\" line must be changed by hand in ops-coverage/mutation-baseline.json" >&2
             exit 1
         fi
     fi

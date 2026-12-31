@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Regenerate `ops-coverage/mutation-baseline.json`: the files dense enough to matter that still
+ * Sync the entry list of `ops-coverage/mutation-baseline.json`: the files dense enough to matter that still
  * have no mutant, per scope.
  *
  * Scopes are the directories a blocking check can live in, not just `lib/`: the mutation harness
@@ -9,8 +9,10 @@
  * a scope that is missing from the baseline, so adding a top-level directory cannot silently
  * create an unguarded one.
  *
- * `--write` rewrites the file; without it the script only reports the difference, so it cannot be
- * used to silence a failing ratchet.
+ * `--write` rewrites the entry set -- it may add a file that became dense and drop one the table now
+ * covers, but it never changes a recorded number; those are hand edits so the diff shows the intent.
+ * Without `--write` the script only reports the difference, so it cannot be used to silence a
+ * failing ratchet.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -73,6 +75,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
     for (const file of added) console.log('  new     ', file, next.files[file]);
     for (const file of removed) console.log('  covered ', file);
     for (const file of grown) console.log('  grown   ', file, currentFiles[file], '->', next.files[file]);
+    // A file that shrank leaves its recorded number above the tree, which quietly widens the tripwire
+    // by the difference; nothing else reports it (2026-12-31 review).
+    for (const file of Object.keys(next.files))
+        if (file in currentFiles && next.files[file] < currentFiles[file])
+            console.log('  shrank  ', file, currentFiles[file], '->', next.files[file], '(lower it by hand)');
     if (process.argv.includes('--write')) {
         // One `--write` rewrote all ten numbers: it absorbed unaudited growth into the baseline and
         // silently reverted every hand decision (the recorded 312 for ptc.js, the corrected 1159

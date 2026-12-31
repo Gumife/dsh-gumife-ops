@@ -3770,7 +3770,7 @@ naked 10 个文件现在全部有归属，`mutation-naked-accounted` 的“只�
 顺带记两条本轮踩到的：
 
 1. **CI 抓到了上一轮的锚点超限**：`live-links-unreadable-silent` 的 `find` 有 166 字符，超过“锚点单行不超过 120 字符”的门禁，`05c99c8f` 的 CI 因此红。本地把锚点改成 `if (error !== null)` 后通过（`45eb612a`）。门禁在本机能拦住的东西，CI 也会拦——反过来说，本地没跑那一遍门禁，就等于把红交给了 CI。
-2. **改变异表必须同时重算基线**：pre-commit 直接拒绝（`the mutation baseline no longer matches the tree`），因为新变异会让“哪些文件已被覆盖”的集合变化。顺序是 `mutation-baseline.mjs --write` → `fix-ledgers --apply` → 提交。
+2. **改变异表必须同时重算基线**：pre-commit 直接拒绝（`the mutation baseline no longer matches the tree`），因为新变异会让“哪些文件已被覆盖”的集合变化。顺序是 `mutation-baseline.mjs --write` → `fix-ledgers --apply` → 提交。（`--write` 只同步**条目集合**：新增变密的文件、删除已被覆盖的；`grew`/`shrank` 行的数字必须手改，否则它会原样写回。）
 
 ## 第 201 轮：交付门在缺少工具时会崩，崩完还报成功
 
