@@ -172,6 +172,7 @@
     "docs/CHANGELOG.md",
     "runtime",
     "!runtime/win32-x64/niubash",
+    "!runtime/**/*.old-*",
     "native/Cargo.toml",
     "native/Cargo.lock",
     "native/src",
@@ -272,6 +273,12 @@
     "typescript": "6.0.3",
     "yaml": "^2.9.1"
   },
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
   "engines": {
     "node": "^22.19 || >=24",
     "dsh": ">=0.2.2-rc.1 <0.5.0-0"
