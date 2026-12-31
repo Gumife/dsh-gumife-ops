@@ -39,45 +39,51 @@ const run = (label, script, args) => {
     return ok;
 };
 
-// Each step reads what the previous one wrote, so running the rest after a failure means they all
-// work from stale input; `sync-snapshots` is the bad one, because it copies the ledgers into docs/
-// and those copies then look authoritative. Stop at the first failure rather than leave a tree that
-// is half-updated and a message that says "stopped" about a loop that did not stop (2026-12-30).
-for (const [label, script, args] of STEPS) {
-    if (run(label, script, args))
-        continue;
-    console.error('sync stopped at "' + label + '": nothing after it ran, because each step reads what the previous one wrote')
-    process.exit(1);
-}
-console.log('sync: the mechanical parts are in step');
+export function main() {
+    // Each step reads what the previous one wrote, so running the rest after a failure means they all
+    // work from stale input; `sync-snapshots` is the bad one, because it copies the ledgers into docs/
+    // and those copies then look authoritative. Stop at the first failure rather than leave a tree that
+    // is half-updated and a message that says "stopped" about a loop that did not stop (2026-12-30).
+    for (const [label, script, args] of STEPS) {
+        if (run(label, script, args))
+            continue;
+        console.error('sync stopped at "' + label + '": nothing after it ran, because each step reads what the previous one wrote')
+        process.exit(1);
+    }
+    console.log('sync: the mechanical parts are in step');
 
-const CHECKS = ['state-numbers', 'mutation-naked-accounted'];
-let declared = 0;
-for (const name of CHECKS) {
-    const gateTest = () => spawnSync(process.execPath, ['--test', path.join(ROOT, 'test', 'local', name + '.test.mjs')], { cwd: ROOT, encoding: 'utf8' });
-    let result = gateTest();
-    if (result.status !== 0 && name === 'state-numbers') {
-        const told = rewriteDeclared(result.stdout + result.stderr);
-        if (told.length > 0) {
-            result = gateTest();
-            if (result.status === 0) console.log('  wrote ' + told.length + ' declared number(s) into docs/STATE.md: ' + told.join(', '));
+    const CHECKS = ['state-numbers', 'mutation-naked-accounted'];
+    let declared = 0;
+    for (const name of CHECKS) {
+        const gateTest = () => spawnSync(process.execPath, ['--test', path.join(ROOT, 'test', 'local', name + '.test.mjs')], { cwd: ROOT, encoding: 'utf8' });
+        let result = gateTest();
+        if (result.status !== 0 && name === 'state-numbers') {
+            const told = rewriteDeclared(result.stdout + result.stderr);
+            if (told.length > 0) {
+                result = gateTest();
+                if (result.status === 0) console.log('  wrote ' + told.length + ' declared number(s) into docs/STATE.md: ' + told.join(', '));
+            }
         }
+        if (result.status === 0) {
+            if (!QUIET) console.log('  ok    ' + name);
+            continue;
+        }
+        declared += 1;
+        const text = result.stdout + result.stderr;
+        const at = text.indexOf('AssertionError');
+        console.log('  TODO  ' + name);
+        console.log(at < 0 ? text.trim().split(String.fromCharCode(10)).slice(-6).join(String.fromCharCode(10)) : text.slice(at, at + 400).split(String.fromCharCode(10)).map((line) => '        ' + line.trim()).join(String.fromCharCode(10)));
     }
-    if (result.status === 0) {
-        if (!QUIET) console.log('  ok    ' + name);
-        continue;
+    if (declared > 0) {
+        console.log('declared numbers still disagree with the tree: edit docs/VERIFICATION-INVENTORY.md by hand, then re-run');
+        process.exit(1);
     }
-    declared += 1;
-    const text = result.stdout + result.stderr;
-    const at = text.indexOf('AssertionError');
-    console.log('  TODO  ' + name);
-    console.log(at < 0 ? text.trim().split(String.fromCharCode(10)).slice(-6).join(String.fromCharCode(10)) : text.slice(at, at + 400).split(String.fromCharCode(10)).map((line) => '        ' + line.trim()).join(String.fromCharCode(10)));
+    console.log('sync: every declared number matches the tree');
 }
-if (declared > 0) {
-    console.log('declared numbers still disagree with the tree: edit docs/VERIFICATION-INVENTORY.md by hand, then re-run');
-    process.exit(1);
-}
-console.log('sync: every declared number matches the tree');
+
+const INVOKED = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.dirname, 'sync-all.mjs');
+if (INVOKED) main();
+
 
 /**
  * Rewrite the `## 实测数字` block from the drift the gate just printed.
@@ -86,12 +92,11 @@ console.log('sync: every declared number matches the tree');
  * be wrong here is for the gate to be wrong, and the caller re-runs it to find out. Returns the keys
  * that changed; an empty list means the block did not carry them (the gate then fails as before).
  */
-function rewriteDeclared(driftText) {
+export function rewriteDeclared(driftText, docPath = path.join(ROOT, 'docs', 'STATE.md')) {
     const pairs = [...driftText.matchAll(/([a-z_]+): declared (\d+), measured (\d+)/g)].map((m) => [m[1], m[3]]);
     if (pairs.length === 0) return [];
     const wanted = new Map(pairs);
-    const doc = path.join(ROOT, 'docs', 'STATE.md');
-    const lines = readFileSync(doc, 'utf8').split(String.fromCharCode(10));
+    const lines = readFileSync(docPath, 'utf8').split(String.fromCharCode(10));
     const heading = lines.findIndex((line) => line.startsWith('## 实测数字'));
     if (heading < 0) return [];
     const fence = lines.findIndex((line, i) => i > heading && line.trim() === '```');
@@ -104,6 +109,6 @@ function rewriteDeclared(driftText) {
         written.push(key);
     }
     if (written.length === 0) return [];
-    writeFileSync(doc, lines.join(String.fromCharCode(10)));
+    writeFileSync(docPath, lines.join(String.fromCharCode(10)));
     return written;
 }

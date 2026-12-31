@@ -4737,3 +4737,9 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 `plain.error !== undefined` 改成 `false`，让“没装 tar”退化成“归档读不了”）。
 
 - test/local/readme-facts.test.mjs
+
+## 第 242 轮：实测数字自写路径的测试与变异
+
+`scripts/sync-all.mjs` 的 `rewriteDeclared` 从 gate 的断言文本里读出「declared / measured」并写回 `docs/STATE.md`，再重跑同一 gate；本轮为它补一条纯测试（临时文件，不碰 docs/STATE.md）和一条变异 `state-number-writer-off-by-one`（写入值 +1，期望被抓住）。
+
+- `test/local/state-numbers-selfrepair.test.mjs`（37 行，read）

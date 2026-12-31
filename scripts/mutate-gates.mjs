@@ -4361,6 +4361,15 @@ export const MUTATIONS = [
         command: ["--test","test/local/merged-marker-home.test.mjs","--test-name-pattern","a non-integer version marker"],
         gate: "a non-integer version marker is treated as the oldest row",
     },
+    {
+        id: "state-number-writer-off-by-one",
+        what: "the self-repair writes the measured value plus one, so the gate it promises to satisfy keeps drifting",
+        file: "scripts/sync-all.mjs",
+        find: "        lines[i] = key + ' ' + wanted.get(key);",
+        replace: "        lines[i] = key + ' ' + (Number(wanted.get(key)) + 1);",
+        command: ["--test", "test/local/state-numbers-selfrepair.test.mjs"],
+        gate: "rewriteDeclared writes the measured value the gate printed and leaves the rest alone",
+    },
 ];
 
 /**
