@@ -4388,6 +4388,15 @@ export const MUTATIONS = [
         command: ["--test", "test/local/npm-landing.test.mjs"],
         gate: "landingVerdict keeps a missing version in grace before the boundary and overdue at it",
     },
+    {
+        id: "grep-landing-ttl-ignored",
+        what: "a remembered hit never expires, so an inspect much later still reads the stale window",
+        file: "lib/execution/grep-landing.js",
+        find: "now - entry.at > TTL_MS",
+        replace: "now - entry.at < 0",
+        command: ["--test", "test/local/grep-landing.test.mjs"],
+        gate: "the window expires after its TTL and the first cluster decides it",
+    },
 ];
 
 /**

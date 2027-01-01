@@ -2,8 +2,8 @@
   "generator": "arch/scan.mjs",
   "root": "lib",
   "scanned": {
-    "files": 284,
-    "edges": 812,
+    "files": 285,
+    "edges": 813,
     "excluded": [
       {
         "path": "native/target",
@@ -37,7 +37,7 @@
       "name": "foundation",
       "title": "Foundation — imports nothing from lib/",
       "maxDepth": 0,
-      "files": 84
+      "files": 85
     },
     {
       "name": "primitives",
@@ -460,7 +460,7 @@
       "release/tar-listing.js",
       "kernel/tool-usage.js"
     ],
-    "reachable": 278,
+    "reachable": 279,
     "unreachable": [
       "adapter/dsh/types.js",
       "capabilities/types.js",
@@ -1395,7 +1395,16 @@
       "depth": 7,
       "layer": "surface",
       "indegree": 5,
-      "outdegree": 22,
+      "outdegree": 23,
+      "generated": false
+    },
+    {
+      "id": "execution/grep-landing.js",
+      "dir": "execution",
+      "depth": 0,
+      "layer": "foundation",
+      "indegree": 1,
+      "outdegree": 0,
       "generated": false
     },
     {
@@ -4331,6 +4340,11 @@
     },
     {
       "from": "execution/files.js",
+      "to": "execution/grep-landing.js",
+      "specifier": "./grep-landing.js"
+    },
+    {
+      "from": "execution/files.js",
       "to": "execution/next-step.js",
       "specifier": "./next-step.js"
     },
@@ -7262,7 +7276,7 @@
         "depth": 7,
         "layer": "surface",
         "indegree": 5,
-        "outdegree": 22,
+        "outdegree": 23,
         "generated": false
       },
       {

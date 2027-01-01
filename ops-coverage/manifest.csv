@@ -101,7 +101,7 @@ execution/boundary.js,17,read,directory closed file by file
 execution/call-effects.js,35,read,directory closed file by file
 execution/capability-cache.js,115,read,directory closed file by file
 execution/child-env.js,77,read,directory closed file by file
-execution/files.js,374,read,directory closed file by file
+execution/files.js,373,read,directory closed file by file
 execution/host-smoke.js,349,read,directory closed file by file
 execution/jobs.js,248,read,directory closed file by file
 execution/monitored.js,83,read,directory closed file by file
@@ -283,3 +283,4 @@ tui/panel.js,145,read,directory closed file by file
 tui/result.js,58,read,directory closed file by file
 workspace-preparation.js,185,read,read all 185 lines: reparse refusal, PSModulePath scrub, failure classification
 release/tar-listing.js,48,read,1-45
+execution/grep-landing.js,79,read,read all 79 lines: remembered grep hit lines per session; whole-file inspect rewritten to the padded first hit cluster within 5 minutes; explicit offset/limit and hex reads pass through; a file grep never named is untouched

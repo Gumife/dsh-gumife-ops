@@ -15,8 +15,8 @@ JavaScript running in the host process.
 
 | what | count |
 | --- | --- |
-| lib/ JavaScript files | 284 |
-| lib/ import edges | 812 |
+| lib/ JavaScript files | 285 |
+| lib/ import edges | 813 |
 | files in an import cycle | 0 |
 | modules exporting apply (one plugin each) | 18 |
 | Rust crates in the workspace | 13 |
@@ -43,7 +43,7 @@ Editing the bundle by hand is the failure mode this layer exists to name: bin/bu
 
 ## 3. Worker boundary — the JavaScript that talks to native code
 
-Owns: lib/execution/ — 25 scanned file(s); the deepest one is execution/monitored.js at depth 8 (layer surface).
+Owns: lib/execution/ — 26 scanned file(s); the deepest one is execution/monitored.js at depth 8 (layer surface).
 Protocol vocabulary: execution/protocol.js, imported by 12 file(s).
 
 Nothing in lib/ calls into Rust in-process. lib/execution/ speaks a protocol to a worker process built from native/, which is why this directory holds the transport, the resident/session lifetime, the spill file handling and the settlement of a call.

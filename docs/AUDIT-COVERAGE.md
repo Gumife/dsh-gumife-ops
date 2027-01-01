@@ -4750,3 +4750,9 @@ the fixture is not a link: {"moduleDir":"...\\profile\\node_modules\\dsh-memory"
 
 - `scripts/check-npm-landing.mjs`（131 行，read）
 - `test/local/npm-landing.test.mjs`（49 行，read）
+## 第 245 轮：grep 命中后按位置读
+
+`lib/execution/grep-landing.js` 记住同会话 grep 报出的命中行；随后对同一文件的整读（未指定 offset/limit、非 hex）被改写到命中簇 ±15 行的窗口（5 分钟过期），显式 offset/limit 与未搜过的文件照原样。接线在 `lib/execution/files.js` 的 dispatch 与 grep 返回处，并精简了 invoke 的注释压住 374 行预算。配套 `test/local/grep-landing.test.mjs`（4 条）与变异 `grep-landing-ttl-ignored`。
+
+- `lib/execution/grep-landing.js`（79 行，read）
+- `test/local/grep-landing.test.mjs`（39 行，read）

@@ -94,7 +94,7 @@ import { test } from 'node:test';
 // exports could be added without this gate saying anything -- the mutation that adds one unused
 // export survived on CI for exactly that reason (2026-12-31 review). The number is now the
 // measured count and the comparison is exact, so a removal has to lower it in the same change.
-const BUDGET = 951;
+const BUDGET = 955; // 951 -> 955: lib/execution/grep-landing.js exports TTL_MS, PAD_LINES, noteHits, landedArgs
 const IDENTIFIER = /[A-Za-z_$][A-Za-z0-9_$]*/g;
 const DECLARATION = /^export\s+(?:async\s+)?(?:function|class|const|let)\s+([A-Za-z0-9_$]+)/gm;
 
